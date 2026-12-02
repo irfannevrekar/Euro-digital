@@ -1,7 +1,7 @@
-import ImageBand from "../components/ImageBand";
 import LocationCard from "../components/LocationCard";
 import { locationContainerClass, locationGridClass } from "../components/locationStyles";
 import PageBanner from "../components/PageBanner";
+import TestimonialsSection from "../components/TestimonialsSection";
 import { regions } from "../data/regions";
 
 function OurPresence() {
@@ -14,7 +14,12 @@ function OurPresence() {
           <ul className={locationGridClass}>
             {regions.map((region) => (
               <li key={region.slug}>
-                <LocationCard to={region.path} compact>
+                <LocationCard
+                  to={region.path}
+                  image={region.image}
+                  imageAlt={region.imageAlt}
+                  compact
+                >
                   {region.name}
                 </LocationCard>
               </li>
@@ -23,7 +28,7 @@ function OurPresence() {
         </div>
       </section>
 
-      <ImageBand />
+      <TestimonialsSection />
     </div>
   );
 }
