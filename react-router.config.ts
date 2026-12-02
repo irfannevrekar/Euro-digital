@@ -1,4 +1,5 @@
 import type { Config } from "@react-router/dev/config";
+import { industryPaths } from "./src/data/industries";
 import { regionalPaths } from "./src/data/regions";
 
 export default {
@@ -25,5 +26,7 @@ export default {
     "/terms",
     // Our Presence, region pages and /services/<service>/<region> pages.
     ...regionalPaths,
+    // Dedicated industry pages under /services/industry-specific/<slug>.
+    ...industryPaths,
   ],
 } satisfies Config;

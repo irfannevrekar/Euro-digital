@@ -10,6 +10,8 @@ export type Region = {
   name: string;
   heading: string;
   intro: string;
+  image: string;
+  imageAlt: string;
   seo: SeoEntry;
 };
 
@@ -37,6 +39,8 @@ export const regions: Region[] = [
     heading: "AI Automation Company in Abu Dhabi",
     intro:
       "EuroDigital is an AI automation company headquartered in Abu Dhabi. We help local businesses automate customer conversations, lead follow-up and internal processes with AI agents, chatbots and voice agents that fit the way their teams already work.",
+    image: "/presence/abu-dhabi.jpg",
+    imageAlt: "Aldar Headquarters building in Abu Dhabi",
     seo: {
       title: "AI Automation Company in Abu Dhabi | Business Automation Services Abu Dhabi - Euro Digi",
       description:
@@ -52,6 +56,8 @@ export const regions: Region[] = [
     heading: "AI Automation Company in Dubai",
     intro:
       "EuroDigital is an AI automation agency helping Dubai businesses automate customer conversations, lead follow-up and day-to-day operations. We build AI agents, chatbots and voice agents around the systems you already use, then support them as your business grows.",
+    image: "/presence/dubai.jpg",
+    imageAlt: "Burj Khalifa and the Dubai skyline at sunset",
     seo: {
       title: "AI Automation Company in Dubai | AI Automation Agency Dubai - Euro Digi",
       description:
@@ -67,6 +73,8 @@ export const regions: Region[] = [
     heading: "AI Automation Agency in India",
     intro:
       "EuroDigital helps businesses in India automate business processes, customer conversations and workflows with AI. From AI voice agents and WhatsApp chatbots to custom AI integrations, we plan, build and support automation around the systems you already use.",
+    image: "/presence/india.jpg",
+    imageAlt: "Gateway of India monument on the waterfront",
     seo: {
       title: "AI Automation Agency in India | AI Automation Solutions Provider India - Euro Digi",
       description:
@@ -134,19 +142,63 @@ export const regionalServices: RegionalService[] = [
   },
 ];
 
-/** Region-page sections, following the site's existing solution categories. */
-export const regionalServiceGroups: { title: string; serviceSlugs: string[] }[] = [
+export const regionalTools: RegionalService[] = [
   {
-    title: "AI Business Automation",
-    serviceSlugs: ["ai-business-automation", "ai-addon-services", "industry-specific"],
+    slug: "website-builder",
+    title: "AI Website Builder",
+    seo: (name) => ({
+      title: `AI Website Builder in ${name} | Euro Digi`,
+      description: `Build conversion-focused websites and sales funnels in ${name} with Euro Digi's AI Website Builder.`,
+      keywords: `ai website builder ${name.toLowerCase()}, website builder in ${name.toLowerCase()}, ai web design ${name.toLowerCase()}`,
+    }),
   },
   {
-    title: "AI Customer Engagement",
-    serviceSlugs: ["ai-agent-talk-time", "ai-automated-chatbot"],
+    slug: "edcrm",
+    title: "ED-CRM",
+    seo: (name) => ({
+      title: `ED-CRM in ${name} | Sales & Marketing CRM - Euro Digi`,
+      description: `Manage leads, pipelines, customer communication and marketing automation in ${name} with Euro Digi's ED-CRM platform.`,
+      keywords: `ed-crm ${name.toLowerCase()}, ai crm in ${name.toLowerCase()}, sales automation crm ${name.toLowerCase()}`,
+    }),
   },
   {
+    slug: "emotionai",
+    title: "Emotion AI",
+    seo: (name) => ({
+      title: `Emotion AI in ${name} | Customer Sentiment Intelligence - Euro Digi`,
+      description: `Use Emotion AI in ${name} from Euro Digi to understand customer tone and sentiment for more responsive engagement.`,
+      keywords: `emotion ai ${name.toLowerCase()}, customer sentiment ai ${name.toLowerCase()}, ai voice assistant ${name.toLowerCase()}`,
+    }),
+  },
+];
+
+export const regionalSolutions: RegionalService[] = [
+  {
+    slug: "digital-marketing-and-promotions",
     title: "Digital Marketing and Promotions",
-    serviceSlugs: ["ai-business-promotion"],
+    seo: (name) => ({
+      title: `Digital Marketing and Promotions in ${name} | Euro Digi`,
+      description: `Bring campaigns, websites, CRM, and WhatsApp follow-up into one practical customer-acquisition system in ${name} with Euro Digi.`,
+      keywords: `digital marketing ${name.toLowerCase()}, digital marketing and promotions ${name.toLowerCase()}, ai marketing agency ${name.toLowerCase()}`,
+    }),
+  },
+  {
+    slug: "ai-customer-engagement",
+    title: "AI Customer Engagement",
+    seo: (name) => ({
+      title: `AI Customer Engagement in ${name} | Euro Digi`,
+      description: `Give customers faster, more consistent help across phone, chat, and messaging channels in ${name} with Euro Digi.`,
+      keywords: `ai customer engagement ${name.toLowerCase()}, ai support automation ${name.toLowerCase()}, customer engagement solutions ${name.toLowerCase()}`,
+    }),
+  },
+  {
+    slug: "ai-business-automation",
+    title: "AI Business Automation",
+    seo: (name) => ({
+      title: `AI Business Automation Solutions in ${name} | Euro Digi`,
+      description: `Reduce repetitive work and connect the processes your team relies on every day in ${name} with Euro Digi.`,
+      keywords: `ai business automation solutions ${name.toLowerCase()}, workflow automation ${name.toLowerCase()}, business automation ${name.toLowerCase()}`,
+    }),
   },
 ];
 
@@ -154,29 +206,74 @@ export function regionalServicePath(serviceSlug: string, regionSlug: string) {
   return `/services/${serviceSlug}/${regionSlug}`;
 }
 
+export function regionalToolPath(toolSlug: string, regionSlug: string) {
+  return `/products/${toolSlug}/${regionSlug}`;
+}
+
+export function regionalSolutionPath(solutionSlug: string, regionSlug: string) {
+  return `/solutions/${solutionSlug}/${regionSlug}`;
+}
+
+export type RegionalGroup = {
+  title: string;
+  items: { slug: string; title: string; path: (regionSlug: string) => string }[];
+};
+
+function toRegionalGroup(
+  title: string,
+  entries: RegionalService[],
+  buildPath: (slug: string, regionSlug: string) => string,
+): RegionalGroup {
+  return {
+    title,
+    items: entries.map((entry) => ({
+      slug: entry.slug,
+      title: entry.title,
+      path: (regionSlug) => buildPath(entry.slug, regionSlug),
+    })),
+  };
+}
+
+/** Region-page sections for all regional services, AI tools, and solutions. */
+export const regionalServiceGroups: RegionalGroup[] = [
+  toRegionalGroup("AI Business Automation", regionalServices, regionalServicePath),
+  toRegionalGroup("AI Tools", regionalTools, regionalToolPath),
+  toRegionalGroup("Solutions", regionalSolutions, regionalSolutionPath),
+];
+
 export function getRegion(slug: string) {
   return regions.find((region) => region.slug === slug);
 }
+
+const regionalCatalog = [
+  { entries: regionalServices, buildPath: regionalServicePath },
+  { entries: regionalTools, buildPath: regionalToolPath },
+  { entries: regionalSolutions, buildPath: regionalSolutionPath },
+];
 
 /** Every regional URL that should be prerendered and listed in the sitemap. */
 export const regionalPaths: string[] = [
   PRESENCE_PATH,
   ...regions.map((region) => region.path),
   ...regions.flatMap((region) =>
-    regionalServices.map((service) => regionalServicePath(service.slug, region.slug)),
+    regionalCatalog.flatMap(({ entries, buildPath }) =>
+      entries.map((entry) => buildPath(entry.slug, region.slug)),
+    ),
   ),
 ];
 
-/** SEO entries for the presence page, region pages and regional service pages, keyed by path. */
+/** SEO entries for the presence page, region pages and regional service/tool/solution pages, keyed by path. */
 export const regionalSeo: Record<string, SeoEntry> = {
   [PRESENCE_PATH]: presenceSeo,
   ...Object.fromEntries(regions.map((region) => [region.path, region.seo])),
   ...Object.fromEntries(
     regions.flatMap((region) =>
-      regionalServices.map((service) => [
-        regionalServicePath(service.slug, region.slug),
-        service.seo(region.name),
-      ]),
+      regionalCatalog.flatMap(({ entries, buildPath }) =>
+        entries.map((entry) => [
+          buildPath(entry.slug, region.slug),
+          entry.seo(region.name),
+        ]),
+      ),
     ),
   ),
 };

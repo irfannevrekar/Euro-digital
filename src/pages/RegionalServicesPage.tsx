@@ -1,13 +1,11 @@
-import ImageBand from "../components/ImageBand";
 import LocationCard from "../components/LocationCard";
 import { locationContainerClass, locationGridClass } from "../components/locationStyles";
 import PageBanner from "../components/PageBanner";
+import TestimonialsSection from "../components/TestimonialsSection";
 import {
   getRegion,
   PRESENCE_PATH,
   regionalServiceGroups,
-  regionalServicePath,
-  regionalServices,
 } from "../data/regions";
 
 const SITE_URL = "https://www.eurodigi.ai";
@@ -59,24 +57,20 @@ function RegionalServicesPage({ slug }: RegionalServicesPageProps) {
               <span className="mt-4.5 block h-0.75 w-10 bg-cyan-500" aria-hidden="true" />
 
               <ul className={`mt-7.25 ${locationGridClass}`}>
-                {group.serviceSlugs.map((serviceSlug) => {
-                  const service = regionalServices.find((item) => item.slug === serviceSlug);
-                  if (!service) return null;
-                  return (
-                    <li key={service.slug}>
-                      <LocationCard to={regionalServicePath(service.slug, region.slug)}>
-                        {`${service.title} ${region.name}`}
-                      </LocationCard>
-                    </li>
-                  );
-                })}
+                {group.items.map((item) => (
+                  <li key={item.slug}>
+                    <LocationCard to={item.path(region.slug)}>
+                      {`${item.title} ${region.name}`}
+                    </LocationCard>
+                  </li>
+                ))}
               </ul>
             </div>
           ))}
         </div>
       </section>
 
-      <ImageBand />
+      <TestimonialsSection />
     </div>
   );
 }

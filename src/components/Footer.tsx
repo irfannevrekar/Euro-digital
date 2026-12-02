@@ -25,6 +25,11 @@ const socialLinks = [
   { Icon: Twitter, href: "https://x.com/eurodigitaluae", label: "EuroDigital on X", hoverColor: "hover:text-[#1D9BF0]" },
 ];
 
+const phoneNumbers = [
+  { countryName: "UAE", display: "+971 55 511 3655", href: "tel:+971555113655" },
+  { countryName: "India", display: "+91 74074 05200", href: "tel:+917407405200" },
+];
+
 function Footer() {
   const { pathname } = useLocation();
   const showCallToAction = !pathsWithoutFooterCta.has(pathname.replace(/\/$/, "") || "/");
@@ -189,15 +194,25 @@ function Footer() {
                   Abu Dhabi, UAE
                   </span>
                 </p>
-                <div className="space-y-2">
-                  <a className="touch-target inline-flex items-center gap-2 hover:text-white transition-colors" href="mailto:support@eurodigital.site">
+                <div className="flex flex-col space-y-2">
+                  <a
+                    className="touch-target inline-flex items-center gap-2 hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 rounded"
+                    href="mailto:sales@edbizsol.com"
+                  >
                     <Mail aria-hidden="true" className="h-4 w-4 shrink-0 text-cyan-300" />
-                    support@eurodigital.site
+                    sales@edbizsol.com
                   </a>
-                  <a className="touch-target inline-flex items-center gap-2 hover:text-white transition-colors" href="tel:+971561874676">
-                    <Phone aria-hidden="true" className="h-4 w-4 shrink-0 text-cyan-300" />
-                    +971 56 187 4676
-                  </a>
+                  {phoneNumbers.map(({ countryName, display, href }) => (
+                    <a
+                      key={href}
+                      className="touch-target inline-flex items-center gap-2 hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 rounded"
+                      href={href}
+                    >
+                      <Phone aria-hidden="true" className="h-4 w-4 shrink-0 text-cyan-300" />
+                      <span>{display}</span>
+                      <span className="sr-only">({countryName})</span>
+                    </a>
+                  ))}
                 </div>
               </div>
             </div>

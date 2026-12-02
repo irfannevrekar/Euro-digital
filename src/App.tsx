@@ -12,6 +12,7 @@ import AIBusinessAutomation from './pages/AIBusinessAutomation'
 import AIBusinessPromotion from './pages/AIBusinessPromotion'
 import AIAutomatedChatbot from './pages/AIAutomatedChatbot'
 import IndustrySpecificAI from './pages/IndustrySpecificAI'
+import IndustryDetailPage from './pages/IndustryDetailPage'
 import FunnelBuilder from './pages/FunnelBuilder'
 import EDCRM from './pages/EDCRM'
 import AIBuilder from './pages/AIBuilder'
@@ -28,7 +29,8 @@ import AIBusinessAutomationSolutions from './pages/AIBusinessAutomationSolutions
 import RegionalServicesPage from './pages/RegionalServicesPage'
 import OurPresence from './pages/OurPresence'
 import RegionalServiceRoute from './components/RegionalServiceRoute'
-import { PRESENCE_PATH, regions, regionalServices } from './data/regions'
+import { PRESENCE_PATH, regions, regionalServices, regionalSolutions, regionalTools } from './data/regions'
+import { industries } from './data/industries'
 
 // Existing service pages, reused at /services/<service>/<region>.
 const servicePages: Record<string, ReactNode> = {
@@ -38,6 +40,20 @@ const servicePages: Record<string, ReactNode> = {
   'ai-automated-chatbot': <AIAutomatedChatbot />,
   'ai-addon-services': <AIAddonServices />,
   'industry-specific': <IndustrySpecificAI />,
+}
+
+// Existing product pages, reused at /products/<tool>/<region>.
+const productPages: Record<string, ReactNode> = {
+  'website-builder': <FunnelBuilder />,
+  edcrm: <EDCRM />,
+  emotionai: <AIBuilder />,
+}
+
+// Existing solution pages, reused at /solutions/<solution>/<region>.
+const solutionPages: Record<string, ReactNode> = {
+  'digital-marketing-and-promotions': <DigitalMarketingSolutions />,
+  'ai-customer-engagement': <AICustomerEngagementSolutions />,
+  'ai-business-automation': <AIBusinessAutomationSolutions />,
 }
 
 function App() {
@@ -56,6 +72,19 @@ function App() {
           <Route path="/solutions/digital-marketing-and-promotions" element={<DigitalMarketingSolutions />} />
           <Route path="/solutions/ai-customer-engagement" element={<AICustomerEngagementSolutions />} />
           <Route path="/solutions/ai-business-automation" element={<AIBusinessAutomationSolutions />} />
+          {regions.flatMap((region) =>
+            regionalSolutions.map((solution) => (
+              <Route
+                key={`${solution.slug}-${region.slug}`}
+                path={`/solutions/${solution.slug}/${region.slug}`}
+                element={
+                  <RegionalServiceRoute region={region} service={solution}>
+                    {solutionPages[solution.slug]}
+                  </RegionalServiceRoute>
+                }
+              />
+            )),
+          )}
           <Route path={PRESENCE_PATH} element={<OurPresence />} />
           {regions.map((region) => (
             <Route key={region.slug} path={region.path} element={<RegionalServicesPage slug={region.slug} />} />
@@ -71,6 +100,13 @@ function App() {
           <Route path="ai-automated-chatbot" element={<AIAutomatedChatbot />} />
           <Route path="ai-addon-services" element={<AIAddonServices />} />
           <Route path="industry-specific" element={<IndustrySpecificAI />} />
+          {industries.map((industry) => (
+            <Route
+              key={industry.slug}
+              path={`industry-specific/${industry.slug}`}
+              element={<IndustryDetailPage slug={industry.slug} />}
+            />
+          ))}
           {regions.flatMap((region) =>
             regionalServices.map((service) => (
               <Route
@@ -91,6 +127,19 @@ function App() {
           <Route path="website-builder" element={<FunnelBuilder />} />
           <Route path="edcrm" element={<EDCRM />} />
           <Route path="emotionai" element={<AIBuilder />} />
+          {regions.flatMap((region) =>
+            regionalTools.map((tool) => (
+              <Route
+                key={`${tool.slug}-${region.slug}`}
+                path={`${tool.slug}/${region.slug}`}
+                element={
+                  <RegionalServiceRoute region={region} service={tool}>
+                    {productPages[tool.slug]}
+                  </RegionalServiceRoute>
+                }
+              />
+            )),
+          )}
         </Route>
 
         {/* Legal Pages */}
