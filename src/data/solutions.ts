@@ -50,7 +50,7 @@ export const solutionGroups: SolutionGroup[] = [
         title: "WhatsApp Business API",
         description:
           "Turn WhatsApp into a full business workflow: a storefront, a payment channel, and a follow-up system, all running on intelligent automation.",
-        path: "https://www.eurodigital.marketing/",
+        path: "https://edcrm.ai/",
         external: true,
       },
     ],

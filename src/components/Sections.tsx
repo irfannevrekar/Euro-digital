@@ -260,7 +260,7 @@ const cards: Card[] = [
     highlight: "a full business workflow",
     video:
       "https://player.mediadelivery.net/play/661416/6a61d538-971f-4b67-898e-708a8dfa12ab",
-    link: "https://www.eurodigital.marketing/",
+    link: "https://edcrm.ai/",
     bookingUrl: SERVICE_BOOKING_URLS.whatsappApi,
     details: ["WhatsApp storefronts", "Payment and enquiry flows", "Automated follow-up"],
     icon: MessageCircle,

@@ -30,6 +30,27 @@ const phoneNumbers = [
   { countryName: "India", display: "+91 74074 05200", href: "tel:+917407405200" },
 ];
 
+const addresses = [
+  {
+    countryName: "UAE",
+    lines: [
+      "Euro Digital Technologies LLC",
+      "Mussafah Shabiya MBZ-12,",
+      "Building No. C-201, Office No. M-03,",
+      "Abu Dhabi, UAE",
+    ],
+  },
+  {
+    countryName: "India",
+    lines: [
+      "Der Deutsche Parkz, Level 6,",
+      "Subhash Nagar Rd, Bhandup (West),",
+      "Mumbai – 400078,",
+      "Maharashtra, India",
+    ],
+  },
+];
+
 function Footer() {
   const { pathname } = useLocation();
   const showCallToAction = !pathsWithoutFooterCta.has(pathname.replace(/\/$/, "") || "/");
@@ -185,22 +206,27 @@ function Footer() {
                 Contact Us
               </h3>
               <div className="space-y-4 text-[15px] text-white/70">
-                <p className="flex items-start gap-2 leading-relaxed">
-                  <MapPin aria-hidden="true" className="mt-1 h-4 w-4 shrink-0 text-cyan-300" />
-                  <span>
-                  Euro Digital Technologies LLC <br />
-                  Mussafah Shabiya MBZ-12, <br />
-                  Building No. C-201, Office No. M-03, <br />
-                  Abu Dhabi, UAE
-                  </span>
-                </p>
+                {addresses.map(({ countryName, lines }) => (
+                  <p key={countryName} className="flex items-start gap-2 leading-relaxed">
+                    <MapPin aria-hidden="true" className="mt-1 h-4 w-4 shrink-0 text-cyan-300" />
+                    <span>
+                      <span className="sr-only">{countryName} office: </span>
+                      {lines.map((line, index) => (
+                        <span key={line}>
+                          {line}
+                          {index < lines.length - 1 && <br />}
+                        </span>
+                      ))}
+                    </span>
+                  </p>
+                ))}
                 <div className="flex flex-col space-y-2">
                   <a
                     className="touch-target inline-flex items-center gap-2 hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 rounded"
-                    href="mailto:sales@edbizsol.com"
+                    href="mailto:sales@eurodigital.ae"
                   >
                     <Mail aria-hidden="true" className="h-4 w-4 shrink-0 text-cyan-300" />
-                    sales@edbizsol.com
+                    sales@eurodigital.ae
                   </a>
                   {phoneNumbers.map(({ countryName, display, href }) => (
                     <a

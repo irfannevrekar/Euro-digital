@@ -2,6 +2,8 @@ import { Links, Meta, Outlet, Scripts, ScrollRestoration } from "react-router";
 import { createElement, type ReactNode } from "react";
 import "../src/index.css";
 
+const GA_MEASUREMENT_ID = "G-J0GMS15LJ0";
+
 export function Layout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
@@ -9,6 +11,19 @@ export function Layout({ children }: { children: ReactNode }) {
         <meta charSet="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <meta name="google-site-verification" content="x0gjXxEa0yUk0u2hWhbNLM7O4LeucS-HNMlhkxP6xc0" />
+        {/*
+          Google tag (gtag.js). root.tsx renders the HTML for every route (index.html is not used by the
+          React Router build). The initial page_view comes from gtag('config'); client-side route changes
+          are recorded by GA4 enhanced measurement ("Page changes based on browser history events"), so
+          no manual page_view is sent here, which avoids duplicates.
+        */}
+        
+        <script async src={`https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`} />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${GA_MEASUREMENT_ID}');`,
+          }}
+        />
         <link rel="icon" type="image/svg+xml" href="/logo/logo.svg" />
         <link rel="preconnect" href="https://48yfcqwona.ucarecd.net" crossOrigin="anonymous" />
         <link rel="preconnect" href="https://2c3wn7zfav.ucarecd.net" crossOrigin="anonymous" />

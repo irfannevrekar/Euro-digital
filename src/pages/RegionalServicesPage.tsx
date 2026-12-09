@@ -59,9 +59,7 @@ function RegionalServicesPage({ slug }: RegionalServicesPageProps) {
               <ul className={`mt-7.25 ${locationGridClass}`}>
                 {group.items.map((item) => (
                   <li key={item.slug}>
-                    <LocationCard to={item.path(region.slug)}>
-                      {`${item.title} ${region.name}`}
-                    </LocationCard>
+                    <LocationCard to={item.path(region.slug)} title={`${item.title} ${region.name}`} />
                   </li>
                 ))}
               </ul>
