@@ -236,7 +236,7 @@ function toRegionalGroup(
 
 /** Region-page sections for all regional services, AI tools, and solutions. */
 export const regionalServiceGroups: RegionalGroup[] = [
-  toRegionalGroup("AI Business Automation", regionalServices, regionalServicePath),
+  toRegionalGroup("Services", regionalServices, regionalServicePath),
   toRegionalGroup("AI Tools", regionalTools, regionalToolPath),
   toRegionalGroup("Solutions", regionalSolutions, regionalSolutionPath),
 ];
@@ -261,6 +261,18 @@ export const regionalPaths: string[] = [
     ),
   ),
 ];
+
+const regionalPathSet = new Set(regionalPaths);
+
+/**
+ * Returns the regional version of an internal path (for example
+ * /services/ai-agent-talk-time -> /services/ai-agent-talk-time/dubai) when that
+ * regional page exists, otherwise the original path.
+ */
+export function regionalizePath(path: string, regionSlug: string) {
+  const regionalPath = `${path.replace(/\/$/, "")}/${regionSlug}`;
+  return regionalPathSet.has(regionalPath) ? regionalPath : path;
+}
 
 /** SEO entries for the presence page, region pages and regional service/tool/solution pages, keyed by path. */
 export const regionalSeo: Record<string, SeoEntry> = {

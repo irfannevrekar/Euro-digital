@@ -1,6 +1,5 @@
-/** 1270px content area: content starts 125px from the left on a 1520px viewport. */
-export const locationContainerClass = "mx-auto w-full max-w-325 px-3.75";
+/** Same content width as the industry cards section, so the card rows stay centred. */
+export const locationContainerClass = "mx-auto w-full max-w-7xl px-6 md:px-12";
 
-/** 370px tiles with 30px gutters on desktop; fluid columns below 1280px. */
-export const locationGridClass =
-  "grid gap-7.5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-[repeat(3,370px)]";
+/** Fluid columns: 1 on mobile, 2 on tablet, 3 on desktop. */
+export const locationGridClass = "grid gap-8 sm:grid-cols-2 lg:grid-cols-3";

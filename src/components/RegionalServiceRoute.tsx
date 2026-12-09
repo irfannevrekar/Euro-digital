@@ -1,6 +1,7 @@
 import { MapPin } from "lucide-react";
 import type { ReactNode } from "react";
 import Breadcrumbs from "./Breadcrumbs";
+import { RegionContext } from "../context/RegionContext";
 import { PRESENCE_PATH, type Region, type RegionalService } from "../data/regions";
 
 type RegionalServiceRouteProps = {
@@ -9,10 +10,14 @@ type RegionalServiceRouteProps = {
   children: ReactNode;
 };
 
-/** Shows an existing service page at /services/<service>/<region> with a regional breadcrumb bar. */
+/**
+ * Shows an existing service, product or solution page at its /<section>/<page>/<region> URL with a
+ * regional breadcrumb bar. The region is shared through RegionContext so links inside the page can
+ * stay within the region.
+ */
 function RegionalServiceRoute({ region, service, children }: RegionalServiceRouteProps) {
   return (
-    <>
+    <RegionContext.Provider value={region}>
       <div className="border-b border-slate-200 bg-slate-50">
         <div className="mx-auto flex max-w-7xl flex-col gap-2 px-6 py-3 sm:flex-row sm:items-center sm:justify-between md:px-8">
           <Breadcrumbs
@@ -31,7 +36,7 @@ function RegionalServiceRoute({ region, service, children }: RegionalServiceRout
         </div>
       </div>
       {children}
-    </>
+    </RegionContext.Provider>
   );
 }
 

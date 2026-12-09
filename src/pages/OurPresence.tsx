@@ -16,12 +16,11 @@ function OurPresence() {
               <li key={region.slug}>
                 <LocationCard
                   to={region.path}
+                  title={region.name}
                   image={region.image}
                   imageAlt={region.imageAlt}
-                  compact
-                >
-                  {region.name}
-                </LocationCard>
+                  titleAs="h2"
+                />
               </li>
             ))}
           </ul>

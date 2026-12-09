@@ -2285,6 +2285,82 @@ export function getIndustryBySlug(slug: string) {
 
 export const industryPaths: string[] = industries.map((industry) => industryPath(industry.slug));
 
+const industryMetaTags: Record<string, IndustryItem["seo"]> = {
+  "real-estate": {
+    title: "AI Automation for Real Estate UAE | AI Solutions for Real Estate Agencies UAE",
+    description: "Transform your real estate business with AI automation in UAE. Explore AI automation solutions for real estate agencies, AI property management automation, and intelligent AI solutions to streamline operations and boost efficiency.",
+    keywords: "ai automation for real estate uae, AI Automation Solutions for Real Estate uae, AI Solutions for Real Estate uae, AI Solutions for Real Estate Agencies UAE, AI Property Management Automation UAE",
+  },
+  healthcare: {
+    title: "AI Automation for Healthcare UAE | AI Patient Appointment Booking, AI Solutions for Healthcare UAE",
+    description: "Transform healthcare services with AI automation in UAE. Explore AI automation solutions for healthcare providers, intelligent AI solutions for healthcare, and AI patient appointment booking systems to streamline operations and enhance patient experiences.",
+    keywords: "ai automation for healthcare uae, AI Automation Solutions for Healthcare uae, AI Solutions for Healthcare uae, AI Patient Appointment Booking Uae",
+  },
+  "law-firms": {
+    title: "AI Automation Solutions for Law Firms UAE - Euro Digi",
+    description: "Streamline legal operations with AI automation for law firms in UAE. Discover AI automation solutions and intelligent AI solutions for law firms to improve efficiency, automate workflows, and enhance client management.",
+    keywords: "ai automation for law firms uae, AI Automation Solutions for law firms uae, AI Solutions for law firms uae",
+  },
+  restaurants: {
+    title: "AI Automation Solutions for Restaurants UAE - Euro Digi",
+    description: "Transform your restaurant business with AI automation in UAE. Discover AI automation solutions and intelligent AI solutions for restaurants to streamline operations, automate workflows, improve customer experiences, and boost efficiency.",
+    keywords: "ai automation for restaurants uae, AI Automation Solutions for restaurants uae, AI Solutions for restaurants uae",
+  },
+  education: {
+    title: "AI Automation Solutions for Education Industry UAE - Euro Digi",
+    description: "Transform the education sector with AI automation in UAE. Explore AI automation solutions and intelligent AI solutions for the education industry to streamline administrative tasks, enhance student experiences, and improve institutional efficiency.",
+    keywords: "ai automation for education uae, AI Automation Solutions for education industry uae, AI Solutions for education industry uae",
+  },
+  logistics: {
+    title: "AI Automation Solutions for Logistics UAE - Euro Digi",
+    description: "Optimize your logistics business with AI automation in UAE. Explore AI automation solutions and intelligent AI solutions for logistics to streamline supply chain operations, automate workflows, improve delivery efficiency, and enhance business productivity.",
+    keywords: "ai automation for logistics uae, AI Automation Solutions for Logistics uae, AI Solutions for Logistics uae",
+  },
+  "travel-agencies": {
+    title: "AI Automation Solutions for Travel Agencies UAE - Euro Digi",
+    description: "Transform your travel business with AI automation in UAE. Explore AI automation solutions and intelligent AI solutions for travel agencies to automate bookings, streamline operations, enhance customer experiences, and improve business efficiency.",
+    keywords: "ai automation for travel agencies uae, AI Automation Solutions for travel agencies uae, AI Solutions for travel agencies uae",
+  },
+  ecommerce: {
+    title: "AI Automation Solutions for Ecommerce UAE - Euro Digi",
+    description: "Boost your online store with AI automation in UAE. Explore AI automation solutions and intelligent AI solutions for ecommerce to automate business operations, streamline order management, enhance customer experiences, and drive sales growth.",
+    keywords: "ai automation for ecommerce uae, AI Automation Solutions for ecommerce uae, AI Solutions for ecommerce uae",
+  },
+  consultancy: {
+    title: "AI Automation Solutions for Consultancy Services UAE | Consultancy AI Agent UAE",
+    description: "Transform your consultancy business with AI automation in UAE. Explore AI automation solutions, intelligent AI solutions, and consultancy AI agents to streamline workflows, automate client management, improve productivity, and drive business growth.",
+    keywords: "ai automation for consultancy service uae, AI Automation Solutions for consultancy uae, AI Solutions for Consultancy uae, Consultancy AI agent uae",
+  },
+  "saas-company": {
+    title: "AI Automation Solutions for Saas Company UAE | Saas Company AI Agent UAE",
+    description: "Accelerate your SaaS business with AI automation in UAE. Explore AI automation solutions, intelligent AI solutions, and SaaS company AI agents to automate workflows, streamline operations, enhance customer support, and drive business growth.",
+    keywords: "ai automation for saas company uae, AI Automation Solutions for saas company uae, AI Solutions for saas company uae, Saas company AI agent uae",
+  },
+  "insurance-company": {
+    title: "AI Automation Solutions for Insurance Services UAE - Euro Digi",
+    description: "Transform your insurance business with AI automation in UAE. Explore AI automation solutions and intelligent AI solutions for insurance companies to automate claims processing, streamline policy management, enhance customer service, and improve operational efficiency.",
+    keywords: "ai automation for insurance service uae, AI Automation Solutions for insurance uae, AI Solutions for insurance uae",
+  },
+  "banking-system": {
+    title: "AI Automation Solutions for Banking Services UAE | Banking AI Agent UAE",
+    description: "Transform banking operations with AI automation in UAE. Explore AI solutions, AI automation solutions, and intelligent banking AI agents to streamline transactions, automate workflows, enhance customer experiences, and improve operational efficiency.",
+    keywords: "ai automation for banking service uae, AI Solutions for banking uae, AI Automation Solutions for banking uae, Banking AI agent uae",
+  },
+  "solar-companies": {
+    title: "AI Automation Solutions for Solar Industries UAE | Solar Industries AI Agent UAE",
+    description: "Transform your solar business with AI automation in UAE. Explore AI automation solutions, intelligent AI solutions, and solar industry AI agents to optimize energy operations, automate workflows, improve efficiency, and drive sustainable business growth.",
+    keywords: "ai automation for solar industries uae, AI Automation Solutions for solar industries uae, AI Solutions for solar industries uae, Solar Industries AI agent uae",
+  },
+  "digital-marketing": {
+    title: "AI Digital Marketing Services in UAE | AI Solutions for Marketing Company in UAE",
+    description: "Transform your marketing strategy with AI digital marketing services in UAE. Discover AI solutions for marketing companies and partner with an AI digital marketing agency to automate campaigns, optimize performance, enhance customer engagement, and drive business growth.",
+    keywords: "ai digital marketing services in uae, ai digital marketing company in uae, AI Solutions for marketing company in uae, ai digital marketing agency in uae",
+  },
+};
+
 export const industrySeo = Object.fromEntries(
-  industries.map((industry) => [industryPath(industry.slug), industry.seo]),
+  industries.map((industry) => [
+    industryPath(industry.slug),
+    industryMetaTags[industry.slug] ?? industry.seo,
+  ]),
 );
