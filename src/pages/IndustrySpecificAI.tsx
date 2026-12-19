@@ -20,9 +20,9 @@ function IndustrySpecificAI() {
         <div className="max-w-7xl mx-auto px-6 md:px-12">
           {/* Heading */}
           <div className="text-center mb-16">
-            <h2 className="text-4xl md:text-5xl font-bold text-slate-800 mb-4">
+            <h1 className="text-4xl md:text-5xl font-bold text-slate-800 mb-4">
               Everything Your Personal Secretary Should Do
-            </h2>
+            </h1>
             <p className="text-lg text-slate-600 max-w-3xl mx-auto">
               EuroDigital Delivers The Infrastructure, Tooling, And Expertise Needed To Bring Great AI Products To Market - Fast.
             </p>

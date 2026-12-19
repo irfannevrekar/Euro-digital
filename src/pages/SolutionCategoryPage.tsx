@@ -23,7 +23,7 @@ function SolutionCategoryPage({ slug }: SolutionCategoryPageProps) {
               <span className="h-2.5 w-2.5 rounded-full bg-cyan-400 shadow-[0_0_0_4px_rgba(34,211,238,0.15)]" />
               Solutions
             </p>
-            <h1 className="max-w-4xl text-4xl font-semibold leading-tight text-slate-900 md:max-w-none md:whitespace-nowrap md:text-5xl">
+            <h1 className="max-w-4xl text-4xl font-semibold leading-tight text-slate-900 md:max-w-none md:max-lg:text-balance md:text-5xl lg:whitespace-nowrap">
               {solution.title}
             </h1>
             <p className="mt-6 max-w-4xl text-justify text-xl leading-8 text-slate-600 md:text-2xl md:leading-9">
@@ -72,7 +72,7 @@ function SolutionCategoryPage({ slug }: SolutionCategoryPageProps) {
             <p className="mb-3 text-base font-bold uppercase tracking-[0.18em] text-blue-700">
               Services in this solution
             </p>
-            <h2 className="text-3xl font-semibold text-slate-900 md:whitespace-nowrap md:text-4xl">
+            <h2 className="text-3xl font-semibold text-slate-900 md:max-lg:text-balance md:text-4xl lg:whitespace-nowrap">
               Choose one service or connect them together
             </h2>
             <p className="mt-4 text-xl leading-9 text-slate-600">
