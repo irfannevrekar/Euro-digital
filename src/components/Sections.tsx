@@ -69,7 +69,7 @@ const categoryPillStyles = {
 function HoverProximityText({
   text,
   as: TextElement = "h2",
-  className = "text-3xl font-semibold md:whitespace-nowrap md:text-[3.25rem] lg:text-[3.5rem]",
+  className = "text-3xl font-semibold text-balance md:text-[3.25rem] lg:text-[3.5rem]",
   baseColor = "var(--text-primary)",
   hoverColor = "var(--primary-blue)",
   highlight,
@@ -412,10 +412,17 @@ function Sections({ onBookDemo }: SectionsProps) {
         style={{ color: "var(--primary-navy)" }}
       >
         <div className="max-w-7xl mx-auto px-6 md:px-12 space-y-6 text-center mb-14 md:mb-20">
-          <HoverProximityText text="Every business needs more than one solution" />
+          <HoverProximityText as="h1" text="Best AI Automation Company in the UAE for Enterprises" />
           <HoverProximityText
             as="p"
-            text="It needs one, tailor-made to how your industry actually works. Euro Digital Technologies gives you that: a complete, end-to-end AI business automation solution, built around you."
+            text="Euro Digital Technologies is one of the leading AI Automation Companies based in Abu Dhabi, UAE, offering end-to-end AI Business Automation solutions for various industries, including real estate, healthcare, consultancy firms, SaaS companies, insurance companies, BFSI, solar companies, digital marketing, ecommerce businesses, education, law firms and many more."
+            className="text-lg md:text-[23px] max-w-5xl mx-auto leading-relaxed"
+            baseColor="var(--text-secondary)"
+            hoverColor="var(--primary-green-darker)"
+          />
+          <HoverProximityText
+            as="p"
+            text="Euro Digital is your one-stop AI Business Solutions Company in the UAE, helping you manage your business with result-oriented services like AI automated chatbots and AI agent talk time, 100% customized to your business needs."
             className="text-lg md:text-[23px] max-w-5xl mx-auto leading-relaxed"
             baseColor="var(--text-secondary)"
             hoverColor="var(--primary-green-darker)"
@@ -692,16 +699,16 @@ function Sections({ onBookDemo }: SectionsProps) {
       >
         <div className="max-w-7xl mx-auto px-6 md:px-12 space-y-6 text-center mb-14 md:mb-20">
           <h2
-            className="text-4xl md:text-6xl lg:text-6xl font-semibold"
+            className="text-4xl md:text-6xl lg:text-6xl font-semibold text-balance"
             style={{ color: "var(--text-primary)" }}
           >
-            Industry-Specific AI Use Cases
+            AI Business Automation Solution for Industry-Specific AI Use Cases
           </h2>
           <p
             className="text-base md:text-[19px] max-w-4xl mx-auto leading-relaxed"
             style={{ color: "var(--text-secondary)" }}
           >
-            Practical and measurable impact across different business domains.
+            As one of the leading AI Business Automation Companies in the UAE, we have delivered proven, practical and measurable impact across different business domains.
           </p>
         </div>
 

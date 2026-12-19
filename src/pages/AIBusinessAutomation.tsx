@@ -41,12 +41,13 @@ function AIBusinessAutomation() {
         }}
       >
         <div className="max-w-7xl mx-auto px-6 md:px-8">
+          {/* The photo is 60% wide on large screens and shrinks to stay inside narrower windows. */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -20 }}
             transition={{ duration: 0.5 }}
-            className="grid md:grid-cols-[49%_60%] gap-12 items-center"
+            className="grid md:grid-cols-[49%_min(60%,1%_+_50vw_-_5rem)] gap-12 items-center"
           >
             <div className="space-y-3">
               <h1
