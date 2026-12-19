@@ -10,7 +10,7 @@
     "preview": "vite preview build/client"
   },
   "dependencies": {
-    "@react-router/node": "^7.18.2",
+    "@react-router/node": "^7.18.8",
     "@tailwindcss/vite": "^4.1.18",
     "framer-motion": "^12.23.26",
     "isbot": "^5",
@@ -18,13 +18,13 @@
     "nodemailer": "^10.0.10",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
-    "react-router": "^7.18.2",
-    "react-router-dom": "^7.18.2",
+    "react-router": "^7.18.8",
+    "react-router-dom": "^7.18.8",
     "tailwindcss": "^4.1.18"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.1",
-    "@react-router/dev": "^7.18.2",
+    "@react-router/dev": "^7.18.8",
     "@types/node": "^24.10.1",
     "@types/nodemailer": "^8.0.2",
     "@types/react": "^19.2.5",
