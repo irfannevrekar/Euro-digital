@@ -43,10 +43,9 @@ const addresses = [
   {
     countryName: "India",
     lines: [
-      "Der Deutsche Parkz, Level 6,",
-      "Subhash Nagar Rd, Bhandup (West),",
-      "Mumbai – 400078,",
-      "Maharashtra, India",
+      "Phoenix Paragon Plaza 1b 13",
+      "LBS Marg, Kurla West,",
+      "Mumbai, Maharashtra, 400070",
     ],
   },
 ];
