@@ -2,6 +2,9 @@ import { defineConfig } from "vite";
 import { reactRouter } from "@react-router/dev/vite";
 import tailwindcss from "@tailwindcss/vite";
 import contactHandler from "./api/contact";
+import paymentCheckoutHandler from "./api/payment/checkout";
+import paymentCouponHandler from "./api/payment/coupon";
+import paymentStatusHandler from "./api/payment/status";
 import type { ViteDevServer } from "vite";
 
 function readRequestBody(request: NodeJS.ReadableStream) {
@@ -60,7 +63,48 @@ function localApiMiddleware() {
   };
 }
 
+const paymentHandlers = {
+  "/api/payment/checkout": paymentCheckoutHandler,
+  "/api/payment/coupon": paymentCouponHandler,
+  "/api/payment/status": paymentStatusHandler,
+};
+
+/** Runs the payment endpoints during development, as Vercel does once deployed. */
+function localPaymentApi() {
+  return {
+    name: "local-api-payment",
+    configureServer(server: ViteDevServer) {
+      server.middlewares.use(async (request, response, next) => {
+        const url = new URL(request.url ?? "/", "http://localhost");
+        const handler = paymentHandlers[url.pathname as keyof typeof paymentHandlers];
+
+        if (!handler) {
+          next();
+          return;
+        }
+
+        const { method, headers } = request;
+        const query = Object.fromEntries(url.searchParams);
+
+        await handler(
+          { method, headers, query, body: await readRequestBody(request) },
+          {
+            setHeader: (name, value) => response.setHeader(name, value),
+            status: (statusCode) => ({
+              json: (payload) => {
+                response.statusCode = statusCode;
+                response.setHeader("Content-Type", "application/json");
+                response.end(JSON.stringify(payload));
+              },
+            }),
+          },
+        );
+      });
+    },
+  };
+}
+
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [localApiMiddleware(), reactRouter(), tailwindcss()],
+  plugins: [localApiMiddleware(), localPaymentApi(), reactRouter(), tailwindcss()],
 });

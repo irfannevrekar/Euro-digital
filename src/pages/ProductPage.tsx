@@ -5,6 +5,7 @@ import FAQ from "../components/FAQ";
 import ServiceHeroVideo from "../components/ServiceHeroVideo";
 import { getFAQsByServiceId } from "../data/faqData";
 import { BOOKING_URL as bookingUrl, openBookingModal } from "../constants/booking";
+import { paymentLink } from "../constants/payment";
 
 type ProductPlan = {
   name: string;
@@ -1613,6 +1614,7 @@ function ProductPage({
                           openBookingModal();
                         }
                       }}
+                      {...(plan.checkoutUrl && paymentLink(title, plan.name))}
                       className="mt-7"
                     >
                       <button
@@ -1680,6 +1682,7 @@ function ProductPage({
                               openBookingModal();
                             }
                           }}
+                          {...(plan.checkoutUrl && paymentLink(title, plan.name))}
                         >
                           <button className="bg-[#18b6e3] text-white px-5 py-2.5 rounded-lg font-semibold text-sm transition-colors cursor-pointer">
                             {plan.price === "Custom" ? "Contact Sales" : "Buy now"}
@@ -1798,6 +1801,7 @@ function ProductPage({
                               openBookingModal();
                             }
                           }}
+                          {...(plan.checkoutUrl && paymentLink(title, plan.name))}
                           className="mt-auto block"
                         >
                           <button
@@ -1872,6 +1876,7 @@ function ProductPage({
                             openBookingModal();
                           }
                         }}
+                        {...(plan.checkoutUrl && paymentLink(title, plan.name))}
                       >
                         <button className="w-full cursor-pointer rounded-lg bg-[#18b6e3] px-4 py-3 text-sm font-bold text-white transition-colors hover:bg-[#109dca]">
                           {plan.price === "Custom" ? "Contact Sales" : "Buy now"}

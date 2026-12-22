@@ -3,6 +3,7 @@ import FAQ from "../components/FAQ";
 import { getFAQsByServiceId } from "../data/faqData";
 import ServiceHeroVideo from "../components/ServiceHeroVideo";
 import { openBookingModal } from "../constants/booking";
+import { paymentLink } from "../constants/payment";
 import {
   ArrowRight,
   Building2,
@@ -32,8 +33,6 @@ function getFirstYearEstimate(setupPrice: string, monthlyPrice: string) {
 
 const CHATBOT_SETUP_CHECKOUT_URL =
   "https://buy.stripe.com/3cIfZb8zH8ir79KakecEw0h";
-const AI_ENHANCED_CHECKOUT_URL =
-  "https://buy.stripe.com/dRm3cpeY5buDfGg63YcEw01";
 
 function AIAutomatedChatbot() {
   const prefersReducedMotion = useReducedMotion();
@@ -140,9 +139,9 @@ function AIAutomatedChatbot() {
       badge: "AI powered",
       setupPrice: "$600",
       setupLabel: "one-time integration",
-      price: "$99",
+      price: "$97",
       priceDetail: "per month",
-      setupCheckoutUrl: AI_ENHANCED_CHECKOUT_URL,
+      setupCheckoutUrl: CHATBOT_SETUP_CHECKOUT_URL,
       features: [
         "Everything in the selected platform plan",
         "AI-powered conversations",
@@ -389,6 +388,7 @@ function AIAutomatedChatbot() {
                       <>
                         <a
                           href={plan.setupCheckoutUrl}
+                          {...paymentLink(serviceData.title, plan.name)}
                           target="_blank"
                           rel="noopener noreferrer"
                           aria-label={`Open payment link for ${plan.name}`}

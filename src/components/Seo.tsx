@@ -1,6 +1,7 @@
 import { useLocation } from "react-router-dom";
 import { industrySeo } from "../data/industries";
 import { regionalSeo } from "../data/regions";
+import { industryPaymentSeo } from "../utils/industryQuote";
 
 const SITE_URL = "https://www.eurodigi.ai";
 
@@ -128,6 +129,7 @@ const pageSeo: Record<string, PageSeo> = {
   },
   ...regionalSeo,
   ...industrySeo,
+  ...industryPaymentSeo,
 };
 
 const organizationSchema = {

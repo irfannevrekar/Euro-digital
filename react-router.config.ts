@@ -1,6 +1,7 @@
 import type { Config } from "@react-router/dev/config";
 import { industryPaths } from "./src/data/industries";
 import { regionalPaths } from "./src/data/regions";
+import { industryPaymentPaths } from "./src/utils/industryQuote";
 
 export default {
   ssr: false,
@@ -28,5 +29,7 @@ export default {
     ...regionalPaths,
     // Dedicated industry pages under /services/industry-specific/<slug>.
     ...industryPaths,
+    // Payment pages under /payment/<slug>.
+    ...industryPaymentPaths,
   ],
 } satisfies Config;
