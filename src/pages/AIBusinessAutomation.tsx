@@ -3,6 +3,7 @@ import FAQ from "../components/FAQ";
 import { getFAQsByServiceId } from "../data/faqData";
 import ServiceHeroVideo from "../components/ServiceHeroVideo";
 import { openBookingModal } from "../constants/booking";
+import { paymentLink } from "../constants/payment";
 
 function AIBusinessAutomation() {
   const serviceData = {
@@ -155,6 +156,7 @@ function AIBusinessAutomation() {
                 <div className="flex gap-3 mb-8">
                   <a
                     href="https://buy.stripe.com/5kQ4gtaHPcyH8dOcsmcEw00"
+                    {...paymentLink(serviceData.title, "AI Startup")}
                     target="_blank"
                     rel="noopener noreferrer"
                   >
@@ -233,6 +235,7 @@ function AIBusinessAutomation() {
                 <div className="flex gap-3 mb-8">
                   <a
                     href="https://buy.stripe.com/dRm3cpeY5buDfGg63YcEw01"
+                    {...paymentLink(serviceData.title, "AI Business")}
                     target="_blank"
                     rel="noopener noreferrer"
                   >

@@ -3,6 +3,7 @@ import { Monitor, PhoneCall } from "lucide-react";
 import FAQ from "../components/FAQ";
 import { getFAQsByServiceId } from "../data/faqData";
 import { openBookingModal } from "../constants/booking";
+import { paymentLink } from "../constants/payment";
 
 function AIAgentTalkTime() {
   const serviceData = {
@@ -189,6 +190,7 @@ function AIAgentTalkTime() {
                   </div>
                   <a
                     href="https://buy.stripe.com/fZu00d17ffKTgKkfEycEw0b"
+                    {...paymentLink(serviceData.title, "AI Startup Talk time")}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="mt-auto w-full rounded-full px-5 py-3 text-center font-semibold text-white shadow-lg transition hover:brightness-110"
@@ -261,6 +263,7 @@ function AIAgentTalkTime() {
                   </div>
                   <a
                     href="https://buy.stripe.com/4gMeV75nv9mvbq0eAucEw0c"
+                    {...paymentLink(serviceData.title, "AI Business Talk time")}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="mt-auto w-full rounded-full px-5 py-3 text-center font-semibold text-white shadow-lg transition hover:brightness-110"
@@ -341,6 +344,7 @@ function AIAgentTalkTime() {
                   </div>
                   <a
                     href="https://buy.stripe.com/bJe14h8zHaqzbq0fEycEw0d"
+                    {...paymentLink(serviceData.title, "AI Professional Talk time")}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="mt-auto w-full rounded-full px-5 py-3 text-center font-semibold text-white shadow-lg transition hover:brightness-110"
@@ -432,6 +436,7 @@ function AIAgentTalkTime() {
                 </ul>
                 <a
                   href={plan.checkoutUrl}
+                  {...paymentLink(serviceData.title, plan.name)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="mt-auto w-full rounded-full px-5 py-3 text-center font-semibold text-white shadow-lg transition hover:brightness-110"

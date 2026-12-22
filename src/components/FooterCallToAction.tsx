@@ -1,7 +1,23 @@
 import { ArrowRight } from "lucide-react";
+import { Link, useLocation } from "react-router-dom";
 import { openBookingModal } from "../constants/booking";
+import { industries, industryPath } from "../data/industries";
+import { industryPaymentPath } from "../utils/industryQuote";
+
+const buttonClass =
+  "touch-target touch-feedback inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-lg bg-cyan-400 px-5 py-3 text-sm font-bold text-slate-950 shadow-sm transition hover:-translate-y-0.5 hover:bg-cyan-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-700 focus-visible:ring-offset-2";
 
 function FooterCallToAction() {
+  const path = useLocation().pathname.replace(/\/+$/, "");
+  const industry = industries.find(({ slug }) => industryPath(slug) === path);
+
+  const consultation = (
+    <button type="button" onClick={openBookingModal} className={buttonClass}>
+      Book a consultation
+      <ArrowRight className="h-4 w-4" aria-hidden="true" />
+    </button>
+  );
+
   return (
     <section aria-labelledby="footer-cta-title" className="relative isolate overflow-hidden bg-slate-100 px-6 py-8 md:px-12 md:py-12">
       <div className="pointer-events-none absolute -right-20 -top-28 -z-0 h-72 w-72 rounded-full bg-cyan-300/20 blur-3xl" aria-hidden="true" />
@@ -18,14 +34,19 @@ function FooterCallToAction() {
             Talk with our team about the right services and next steps for your business.
           </p>
         </div>
-        <button
-          type="button"
-          onClick={openBookingModal}
-          className="touch-target touch-feedback inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-lg bg-cyan-400 px-5 py-3 text-sm font-bold text-slate-950 shadow-sm transition hover:-translate-y-0.5 hover:bg-cyan-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-700 focus-visible:ring-offset-2"
-        >
-          Book a consultation
-          <ArrowRight className="h-4 w-4" aria-hidden="true" />
-        </button>
+        {/* "Buy Now" belongs to the 14 industry pages; every other page keeps the one button. */}
+        {industry ? (
+          <div className="flex shrink-0 flex-col gap-3 lg:flex-row">
+            {consultation}
+            {/* Buttons take the page font (index.css), so the link does too, to look the same. */}
+            <Link to={industryPaymentPath(industry.slug)} className={`${buttonClass} [font:inherit]!`}>
+              Buy Now
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+          </div>
+        ) : (
+          consultation
+        )}
       </div>
     </section>
   );

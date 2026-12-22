@@ -13,12 +13,14 @@ import AIBusinessPromotion from './pages/AIBusinessPromotion'
 import AIAutomatedChatbot from './pages/AIAutomatedChatbot'
 import IndustrySpecificAI from './pages/IndustrySpecificAI'
 import IndustryDetailPage from './pages/IndustryDetailPage'
+import IndustryCheckoutPage from './pages/IndustryCheckoutPage'
 import FunnelBuilder from './pages/FunnelBuilder'
 import EDCRM from './pages/EDCRM'
 import AIBuilder from './pages/AIBuilder'
 import PrivacyPolicy from './pages/PrivacyPolicy'
 import TermsAndConditions from './pages/TermsAndConditions'
 import ScrollToTop from './components/ScrollToTop'
+import PaymentModal from './components/PaymentModal'
 import LoginRedirect from './pages/LoginRedirect'
 import About from './pages/About'
 import Seo from './components/Seo'
@@ -31,6 +33,7 @@ import OurPresence from './pages/OurPresence'
 import RegionalServiceRoute from './components/RegionalServiceRoute'
 import { PRESENCE_PATH, regions, regionalServices, regionalSolutions, regionalTools } from './data/regions'
 import { industries } from './data/industries'
+import { industryPaymentPath } from './utils/industryQuote'
 
 // Existing service pages, reused at /services/<service>/<region>.
 const servicePages: Record<string, ReactNode> = {
@@ -89,6 +92,13 @@ function App() {
           {regions.map((region) => (
             <Route key={region.slug} path={region.path} element={<RegionalServicesPage slug={region.slug} />} />
           ))}
+          {industries.map((industry) => (
+            <Route
+              key={industry.slug}
+              path={industryPaymentPath(industry.slug)}
+              element={<IndustryCheckoutPage key={industry.slug} industry={industry} />}
+            />
+          ))}
         </Route>
 
         {/* Services with Nested Routes */}
@@ -146,6 +156,7 @@ function App() {
         <Route path="/privacy" element={<PrivacyPolicy />} />
         <Route path="/terms" element={<TermsAndConditions />} />
       </Routes>
+      <PaymentModal />
     </>
   )
 }

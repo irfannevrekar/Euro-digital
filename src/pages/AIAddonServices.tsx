@@ -4,6 +4,7 @@ import { getFAQsByServiceId } from "../data/faqData";
 import ServiceHeroVideo from "../components/ServiceHeroVideo";
 import { ArrowRight, Check } from "lucide-react";
 import { openBookingModal } from "../constants/booking";
+import { paymentLink } from "../constants/payment";
 
 function AIAddonServices() {
   const serviceData = {
@@ -183,7 +184,7 @@ function AIAddonServices() {
                     <small>{detail}</small>
                     <div className="pricing-actions">
                       {checkoutUrl && (
-                        <a className="pricing-buy" href={checkoutUrl}>
+                        <a className="pricing-buy" href={checkoutUrl} {...paymentLink(serviceData.title, `${name} Avatar`)}>
                           Buy now
                         </a>
                       )}
