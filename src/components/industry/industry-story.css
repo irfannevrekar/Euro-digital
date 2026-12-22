@@ -1,0 +1,146 @@
+/*
+ * Industry pages, from "The problem" down.
+ * Every rule is scoped to an .ind- class, so nothing here reaches the hero,
+ * the header/footer or any other page.
+ */
+
+.ind-story {
+  --ind-accent: var(--primary-blue);
+  --ind-deep: #0e7490;
+  --ind-soft: #ecfaff;
+  --ind-good: var(--primary-green);
+  --ind-navy: var(--primary-navy-dark);
+}
+
+.ind-story[data-accent="blue"] {
+  --ind-accent: var(--primary-blue-light);
+  --ind-deep: #1d4ed8;
+  --ind-soft: #eef6ff;
+}
+
+.ind-story[data-accent="green"] {
+  --ind-accent: var(--primary-green-light);
+  --ind-deep: #3f6d16;
+  --ind-soft: #f4faea;
+}
+
+/* Graphics: grey and dashed = an enquiry going cold, accent = live, green = done. */
+.ind-g {
+  --g-ink: #3f4d66;
+  --g-faint: #7d8ca5;
+  --g-line: #aab7ca;
+  --g-fill: #dde4ee;
+  --g-surface: #ffffff;
+  --g-on: var(--ind-accent);
+  --g-on-ink: var(--ind-navy);
+  --g-good: var(--ind-good);
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.ind-g[data-tone="dark"] {
+  --g-ink: #c6d3e8;
+  --g-faint: #7085aa;
+  --g-line: #3d5180;
+  --g-fill: #1c2b58;
+  --g-surface: #14224d;
+}
+
+/* Text stays put; only artwork eases in as it scrolls into view. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .ind-rise {
+      animation: ind-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 5% entry 65%;
+    }
+  }
+
+  /* Short bursts that start when the artwork is on screen and replay on hover. */
+  .ind-live[data-live="true"] .ind-bar {
+    animation: ind-bar 0.9s ease-in-out 5 alternate;
+  }
+
+  .ind-live[data-live="true"] .ind-pulse {
+    animation: ind-pulse 1.5s ease-in-out 3;
+  }
+
+  .ind-live[data-live="true"] .ind-ring {
+    animation: ind-ring 1.6s ease-out 3;
+  }
+
+  .ind-live:hover .ind-bar,
+  .ind-live:hover .ind-pulse,
+  .ind-live:hover .ind-ring {
+    animation-iteration-count: infinite;
+  }
+}
+
+.ind-pulse {
+  opacity: 0;
+}
+
+.ind-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+}
+
+.ind-bar {
+  transform-origin: center;
+}
+
+@keyframes ind-rise {
+  from {
+    opacity: 0.25;
+    transform: translateY(28px);
+  }
+}
+
+@keyframes ind-bar {
+  to {
+    transform: scaleY(0.4);
+  }
+}
+
+@keyframes ind-pulse {
+  0% {
+    left: 0;
+    opacity: 0;
+  }
+  20%,
+  80% {
+    opacity: 1;
+  }
+  100% {
+    left: 100%;
+    opacity: 0;
+  }
+}
+
+@keyframes ind-ring {
+  from {
+    transform: scale(0.8);
+    opacity: 0.7;
+  }
+  to {
+    transform: scale(1.7);
+    opacity: 0;
+  }
+}
+
+/* Questions: native disclosure, so answers stay in the page and findable. */
+.ind-question > summary {
+  list-style: none;
+}
+
+.ind-question > summary::-webkit-details-marker {
+  display: none;
+}
+
+.ind-question[open] .ind-question-sign {
+  transform: rotate(45deg);
+  background-color: var(--ind-navy);
+  color: #ffffff;
+}
