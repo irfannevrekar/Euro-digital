@@ -24,7 +24,10 @@ export function SectionHeading({ eyebrow, title, wide = false }: { eyebrow: stri
 
 const widths = [480, 800, 1200, 1600];
 
-function photoUrl({ id, bottomStrip }: PhotoSource, width: number) {
+function photoUrl({ id, source, bottomStrip }: PhotoSource, width: number) {
+  if (source === "pexels") {
+    return `https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg?auto=compress&cs=tinysrgb&w=${width}`;
+  }
   const strip = bottomStrip ? `&ar=${bottomStrip}&crop=bottom` : "";
   return `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${width}&q=70${strip}`;
 }

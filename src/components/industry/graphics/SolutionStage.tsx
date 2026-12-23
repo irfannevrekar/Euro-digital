@@ -1,19 +1,19 @@
 import {
-  ArrowDown, AudioLines, CalendarCheck, Check, Globe, LayoutTemplate, Megaphone, Mic, TrendingUp,
+  AudioLines, Check, Globe, LayoutTemplate, Megaphone, Mic, TrendingUp,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import type { ComponentType } from "react";
-import type { IndustryDetailedSolution } from "../../../data/industries";
+import type { IndustryDetailedSolution, IndustrySampleCall } from "../../../data/industries";
 import type { IndustryVisuals, SolutionVisual } from "../../../data/industryVisuals";
-import { Live, Photo } from "../StoryParts";
+import { Live, Photo, Unbroken } from "../StoryParts";
 import { FacebookLogo, InstagramLogo, WhatsAppLogo } from "./BrandLogos";
-import EmblemGraphic from "./EmblemGraphic";
 import Motif from "./Motif";
 
 type StageProps<Kind extends SolutionVisual["stage"]> = {
   visual: Extract<SolutionVisual, { stage: Kind }>;
   visuals: IndustryVisuals;
   solution: IndustryDetailedSolution;
+  call: IndustrySampleCall;
   dark: boolean;
 };
 
@@ -31,56 +31,73 @@ function Stroke({ className = "" }: { className?: string }) {
   return <span className={`block h-2 rounded-full bg-slate-200 ${className}`} />;
 }
 
-/** The call: a live line, the topics it covers, and what gets booked at the end. */
-function CallStage({ visual, visuals, solution, dark }: StageProps<"call">) {
-  const Booked = visual.steps[3];
-  const Record = visual.record ?? CalendarCheck;
+/** The day and time a call was booked for, as a page torn off a calendar. */
+function BookedFor({ when }: { when: string }) {
+  const [day, ...time] = when.split(" ");
   return (
-    <Live className={`relative overflow-hidden rounded-3xl p-5 text-white shadow-[0_30px_70px_-35px_rgb(11_21_56/0.8)] ring-1 ring-white/15 sm:p-7 ${dark ? "bg-[#16244f]" : "bg-(--ind-navy)"}`}>
-      <Motif emblem={visuals.emblem} className="inset-0 text-white opacity-[0.07]" />
-      <div className="relative">
-        <div className="flex items-center gap-3 sm:gap-4">
-          <span className="relative flex h-14 w-14 shrink-0 sm:h-16 sm:w-16">
-            <span className="ind-ring absolute inset-0 rounded-full border-2 border-(--ind-accent)" />
-            <Bubble icon={AudioLines} className="h-full w-full bg-(--ind-accent) text-(--ind-navy)" />
-          </span>
-          <span className="flex h-12 min-w-0 flex-1 items-center justify-between gap-[2px] overflow-hidden">
-            {wave.map((height, index) => (
-              <span
-                key={index}
-                className="ind-bar w-1 shrink rounded-full bg-(--ind-accent)"
-                style={{ height: `${height}%`, opacity: 0.4 + height / 170, animationDelay: `${(index % 7) * 90}ms` }}
-              />
-            ))}
-          </span>
-          <Bubble icon={visuals.lead} className="h-14 w-14 border border-white/30 bg-white/10 text-white sm:h-16 sm:w-16" />
-        </div>
+    <span className="block w-[6.5rem] shrink-0 overflow-hidden rounded-lg bg-white text-center shadow-[0_10px_24px_-12px_rgb(11_21_56/0.6)] ring-1 ring-slate-300">
+      <span className="block bg-(--ind-navy) py-0.5 text-[13px] font-bold leading-5 text-white">{day}</span>
+      <span className="block py-1.5 text-lg font-bold leading-6">{time.join(" ")}</span>
+    </span>
+  );
+}
 
-        <div className="mt-6 grid gap-3 sm:grid-cols-[1.1fr_1fr] sm:gap-4">
-          <div className="flex items-center justify-center rounded-2xl bg-gradient-to-b from-white/[0.12] to-white/[0.03] p-5 ring-1 ring-white/10 sm:p-4">
-            <EmblemGraphic emblem={visuals.emblem} tone="dark" className="max-w-[17rem]" />
-          </div>
-          <div className="grid content-center gap-2.5 min-[380px]:grid-cols-2 sm:grid-cols-1">
-            {visual.topics.map(({ label, icon: Icon }) => (
-              <span key={label} className="flex items-center gap-2.5 rounded-xl bg-white/[0.08] px-3 py-2.5 text-sm font-medium leading-5 text-slate-100 ring-1 ring-white/10 sm:px-3.5">
-                <Icon className="h-4 w-4 shrink-0 text-(--ind-accent)" />
-                <span className="min-w-0 flex-1">{label}</span>
-                <Check className="hidden h-4 w-4 shrink-0 text-(--ind-good) sm:block" />
-              </span>
-            ))}
-          </div>
-        </div>
+/** The call as it happens: who is on the line, what they say, what the agent notes down and what gets booked. */
+function CallStage({ visual, visuals, solution, call, dark }: StageProps<"call">) {
+  const [, reply, offer] = call.messages;
+  const [result, when] = call.outcome.split(" · ");
+  const [, calling, understood] = solution.steps;
+  return (
+    <Live className={`@container relative overflow-hidden rounded-3xl text-white shadow-[0_30px_70px_-35px_rgb(11_21_56/0.8)] ring-1 ring-white/15 ${dark ? "bg-[#16244f]" : "bg-(--ind-navy)"}`}>
+      <div className="flex items-center gap-3 px-4 py-3 sm:gap-4 sm:px-6">
+        <span className="relative flex h-10 w-10 shrink-0 @xs:h-11 @xs:w-11">
+          <span className="ind-ring absolute inset-0 rounded-full border-2 border-white" />
+          <Bubble icon={AudioLines} className="h-full w-full bg-white text-(--ind-navy)" />
+        </span>
+        <span className="min-w-0 flex-1 @lg:flex-none">
+          <span className="block font-bold leading-6">{calling}</span>
+          <span className="block text-[13px] leading-5 text-slate-300">{call.subtitle}</span>
+        </span>
+        <span className="hidden h-9 min-w-0 flex-1 items-center justify-between gap-[2px] overflow-hidden @lg:flex">
+          {wave.map((height, index) => (
+            <span
+              key={index}
+              className="ind-bar w-[3px] shrink rounded-full bg-white"
+              style={{ height: `${height}%`, animationDelay: `${(index % 7) * 90}ms` }}
+            />
+          ))}
+        </span>
+        <span className="shrink-0 rounded-full bg-white/10 px-3 py-1 text-[11px] font-semibold leading-5 text-slate-200">Sample call</span>
+      </div>
 
-        <span className="mx-auto my-1.5 flex h-9 w-9 items-center justify-center text-(--ind-accent)">
-          <ArrowDown className="h-5 w-5" />
+      <div className="h-48 bg-white/10 sm:h-52 @2xl:h-80">
+        <Photo photo={visuals.photos.call} sizes="(min-width: 1024px) 560px, 100vw" />
+      </div>
+
+      <div className="relative px-4 pb-4 sm:px-6 sm:pb-5">
+        <span className="relative -mt-8 ml-auto block w-fit max-w-[85%] text-pretty rounded-2xl rounded-br-sm bg-white px-4 py-2.5 text-[15px] font-medium leading-[1.375rem] text-(--ind-navy) shadow-[0_14px_30px_-14px_rgb(2_6_23/0.8)]">
+          {reply.text}
+        </span>
+        <span className="mt-2.5 flex items-end gap-2.5">
+          <Bubble icon={AudioLines} className="h-8 w-8 bg-white text-(--ind-navy)" />
+          <span className="max-w-[88%] text-pretty rounded-2xl rounded-bl-sm bg-white/[0.14] px-4 py-2.5 text-[15px] leading-[1.375rem]">{offer.text}</span>
         </span>
 
-        <div className="flex items-center gap-4 rounded-2xl bg-white p-3.5 text-(--ind-navy) sm:p-4">
-          <Bubble icon={Booked} className="h-12 w-12 bg-(--ind-good) text-(--ind-navy)" />
-          <span className="flex-1 text-lg font-bold leading-6">{solution.steps[3]}</span>
-          <span className="flex h-12 items-center border-l-2 border-dashed border-slate-300 pl-4 pr-1.5 text-(--ind-deep)">
-            <Record className="h-6 w-6" />
-          </span>
+        <div className="mt-4 grid rounded-2xl bg-white text-(--ind-navy) @xs:grid-cols-[minmax(0,1fr)_auto]">
+          <div className="self-center p-4">
+            <span className="block text-[15px] font-bold leading-6"><Unbroken text={understood} /></span>
+            <span className="mt-1.5 grid gap-x-4 gap-y-1 @lg:grid-cols-[auto_auto] @lg:justify-start">
+              {visual.topics.map(({ label }) => (
+                <span key={label} className="flex items-start gap-1.5 text-sm leading-5 text-slate-700">
+                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-lime-700" strokeWidth={2.75} />{label}
+                </span>
+              ))}
+            </span>
+          </div>
+          <div className="flex items-center gap-4 border-t border-slate-200 p-4 @xs:w-36 @xs:flex-col @xs:justify-center @xs:gap-2 @xs:border-l @xs:border-t-0 @xs:p-3 @xs:text-center @lg:w-44 @lg:px-2">
+            {when ? <BookedFor when={when} /> : <WhatsAppLogo className="h-11 w-11 shrink-0" />}
+            <span className="text-balance text-[15px] font-bold leading-5">{result}</span>
+          </div>
         </div>
       </div>
     </Live>
@@ -167,7 +184,7 @@ const channels: { label: string; icon: ComponentType<{ className?: string }> }[]
 /** The assistant: four channels feeding one conversation. */
 function OmniStage({ visual, visuals }: StageProps<"omni">) {
   return (
-    <Live className="relative overflow-hidden rounded-3xl bg-(--ind-soft) p-4 ring-1 ring-slate-200 sm:p-8">
+    <Live className="relative overflow-hidden rounded-3xl bg-(--ind-soft) p-4 ring-1 ring-slate-200 sm:p-6">
       <Motif emblem={visuals.emblem} className="inset-0 text-(--ind-deep) opacity-[0.1]" />
       <div className="relative grid grid-cols-[4.25rem_minmax(0,1fr)] sm:grid-cols-[7rem_minmax(0,1fr)]">
         <div className="relative flex flex-col py-4">
@@ -187,26 +204,26 @@ function OmniStage({ visual, visuals }: StageProps<"omni">) {
           ))}
         </div>
 
-        <div className="ml-4 rounded-2xl bg-white p-4 shadow-[0_24px_50px_-30px_rgb(11_21_56/0.6)] ring-1 ring-slate-200 sm:ml-6 sm:p-5">
-          <span className="flex items-center gap-3 border-b border-slate-100 pb-3.5">
+        <div className="ml-4 rounded-2xl bg-white p-4 shadow-[0_24px_50px_-30px_rgb(11_21_56/0.6)] ring-1 ring-slate-200 sm:ml-6">
+          <span className="flex items-center gap-3 border-b border-slate-100 pb-3.5 sm:pb-3">
             <Bubble icon={visuals.lead} className="h-10 w-10 bg-(--ind-navy) text-white" />
             <span className="min-w-0 flex-1 space-y-1.5"><Stroke className="w-24 max-w-full" /><Stroke className="w-14 max-w-[60%]" /></span>
             <Bubble icon={Mic} className="h-10 w-10 bg-(--ind-accent) text-(--ind-navy)" />
           </span>
-          <span className="ml-auto mt-4 block w-3/5 space-y-1.5 rounded-2xl rounded-br-sm bg-slate-100 p-3"><Stroke className="bg-slate-300" /><Stroke className="w-2/3 bg-slate-300" /></span>
+          <span className="ml-auto mt-4 block w-3/5 space-y-1.5 rounded-2xl rounded-br-sm bg-slate-100 p-3 sm:mt-3 sm:p-2.5"><Stroke className="bg-slate-300" /><Stroke className="w-2/3 bg-slate-300" /></span>
           <span className="mt-3 block rounded-2xl rounded-bl-sm bg-(--ind-navy) p-3">
-            <span className="mb-2 block h-28 overflow-hidden rounded-lg bg-white/10 sm:h-36">
+            <span className={`mb-2 block h-28 overflow-hidden rounded-lg bg-white/10 ${visual.shares.length > 3 ? "" : "sm:h-32"}`}>
               <Photo photo={visuals.photos.share} sizes="380px" />
             </span>
-            <span className="grid gap-2">
+            <span className="grid gap-2 sm:gap-1.5">
               {visual.shares.map(({ label, icon: Icon }) => (
-                <span key={label} className="flex items-center gap-2.5 rounded-lg bg-white/10 px-3 py-2 text-[13px] font-medium leading-5 text-white sm:text-sm">
+                <span key={label} className="flex items-center gap-2.5 rounded-lg bg-white/10 px-3 py-2 text-[13px] font-medium leading-5 text-white sm:py-1.5 sm:text-sm">
                   <Icon className="h-4 w-4 shrink-0 text-(--ind-accent)" />{label}
                 </span>
               ))}
             </span>
           </span>
-          <span className="mt-4 flex flex-wrap gap-2 border-t border-slate-100 pt-4">
+          <span className="mt-4 flex flex-wrap gap-2 border-t border-slate-100 pt-4 sm:mt-3 sm:pt-3">
             {visual.captures.map((label) => (
               <span key={label} className="inline-flex items-center gap-1.5 rounded-md bg-lime-50 px-2.5 py-1.5 text-xs font-semibold text-(--ind-navy) ring-1 ring-lime-200 sm:text-[13px]">
                 <Check className="h-3.5 w-3.5 text-lime-700" />{label}
