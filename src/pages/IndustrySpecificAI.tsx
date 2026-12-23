@@ -13,6 +13,7 @@ function IndustrySpecificAI() {
         videoUrl="https://player.mediadelivery.net/play/661416/78158008-7515-443f-a183-a54a8d3b3a3f"
         overlayTitle="Ready to Explore Industry Specific AI?"
         ctaLink="https://link.quickadpro.com/widget/bookings/web-booking-euro"
+        thumbnail="/servicesImages/industry-specific-ai-thumbnail.webp"
       />
 
       {/* Industry Use Cases Section */}
