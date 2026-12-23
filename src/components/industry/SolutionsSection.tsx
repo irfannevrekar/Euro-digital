@@ -1,7 +1,7 @@
 import { CheckCircle2, ChevronRight, FileAudio, FileText, Gauge, Inbox, LayoutTemplate, Megaphone, MessageSquare, PhoneCall, TrendingUp } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import type { ComponentType } from "react";
-import type { IndustryDetailedSolution, IndustryItem } from "../../data/industries";
+import type { IndustryDetailedSolution, IndustryItem, IndustrySampleCall } from "../../data/industries";
 import type { IndustryVisuals, SolutionVisual } from "../../data/industryVisuals";
 import { WhatsAppLogo } from "./graphics/BrandLogos";
 import SolutionStage from "./graphics/SolutionStage";
@@ -48,9 +48,9 @@ function FlowDiagram({ steps, icons, dark }: { steps: string[]; icons: LucideIco
   );
 }
 
-type SolutionProps = { solution: IndustryDetailedSolution; visual: SolutionVisual; visuals: IndustryVisuals; index: number };
+type SolutionProps = { solution: IndustryDetailedSolution; call: IndustrySampleCall; visual: SolutionVisual; visuals: IndustryVisuals; index: number };
 
-function Solution({ solution, visual, visuals, index }: SolutionProps) {
+function Solution({ solution, call, visual, visuals, index }: SolutionProps) {
   const dark = index === 1;
   const artFirst = index === 1;
   const Icon = stageIcons[visual.stage];
@@ -86,7 +86,7 @@ function Solution({ solution, visual, visuals, index }: SolutionProps) {
             </ul>
           </div>
           <div className={`ind-rise min-w-0 ${artFirst ? "lg:order-1" : ""}`}>
-            <SolutionStage visual={visual} visuals={visuals} solution={solution} dark={dark} />
+            <SolutionStage visual={visual} visuals={visuals} solution={solution} call={call} dark={dark} />
           </div>
         </div>
 
@@ -126,7 +126,7 @@ function SolutionsSection({ industry, visuals }: { industry: IndustryItem; visua
         <SectionHeading eyebrow="What we build for you" title="Three solutions, set up, trained and managed by our team" wide />
       </div>
       {industry.solutions.map((solution, index) => (
-        <Solution key={solution.number} solution={solution} visual={visuals.solutions[index]} visuals={visuals} index={index} />
+        <Solution key={solution.number} solution={solution} call={industry.sampleCall} visual={visuals.solutions[index]} visuals={visuals} index={index} />
       ))}
     </section>
   );

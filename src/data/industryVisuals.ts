@@ -38,9 +38,10 @@ export interface AddonVisual {
   icon: LucideIcon;
 }
 
-/** An images.unsplash.com photo id, and the part to keep in view when it is cropped. */
+/** An images.unsplash.com photo id (or a Pexels one), and the part to keep in view when it is cropped. */
 export interface Photo {
   id: string;
+  source?: "pexels";
   focus?: string;
   /** Width:height of the strip to keep from the bottom, for photos with people low in the frame. */
   bottomStrip?: string;
@@ -61,7 +62,7 @@ export interface LandingPage {
 type Four<T> = [T, T, T, T];
 
 export type SolutionVisual =
-  | { stage: "call"; topics: Label[]; steps: Four<LucideIcon>; /** Where the result lands; a calendar unless set. */ record?: LucideIcon }
+  | { stage: "call"; topics: Label[]; steps: Four<LucideIcon> }
   | { stage: "campaign"; page: LandingPage; report: Label[]; steps: Four<LucideIcon> }
   | { stage: "omni"; shares: Label[]; captures: string[]; steps: Four<LucideIcon> };
 
@@ -73,7 +74,7 @@ export interface IndustryVisuals {
   accent: "cyan" | "blue" | "green";
   emblem: Emblem;
   lead: LucideIcon;
-  photos: { problem: Photo; campaign: Photo; share: Photo; closing: Photo };
+  photos: { problem: Photo; call: Photo; campaign: Photo; share: Photo; closing: Photo };
   challenges: [Challenge, Challenge, Challenge];
   /** Only where the before/after rows cover different ground from the problems. */
   shifts?: [Challenge, Challenge, Challenge];
@@ -97,6 +98,7 @@ export const industryVisuals: Record<string, IndustryVisuals> = {
     lead: Building2,
     photos: {
       problem: { id: "1512453979798-5ea266f8880c", focus: "50% 45%" },
+      call: { id: "7698737", source: "pexels", focus: "50% 5%" },
       campaign: { id: "1512917774080-9991f1c4c750" },
       share: { id: "1545324418-cc1a3fa10c00" },
       closing: { id: "1582407947304-fd86f028f716", focus: "70% 60%" },
@@ -138,6 +140,7 @@ export const industryVisuals: Record<string, IndustryVisuals> = {
     lead: HeartPulse,
     photos: {
       problem: { id: "1758691462119-792279713969", focus: "50% 28%" },
+      call: { id: "3767367", source: "pexels", focus: "50% 32%" },
       campaign: { id: "1568359730364-d3fad2a80b80", focus: "20% 40%" },
       share: { id: "1629909613654-28e377c37b09" },
       closing: { id: "1758691463582-11aea602cd4a", focus: "50% 25%" },
@@ -184,6 +187,7 @@ export const industryVisuals: Record<string, IndustryVisuals> = {
     lead: Briefcase,
     photos: {
       problem: { id: "1758518730037-a16581a040e8", focus: "50% 28%" },
+      call: { id: "20148736", source: "pexels", focus: "50% 4%" },
       campaign: { id: "1758518731468-98e90ffd7430", focus: "68% 20%" },
       share: { id: "1758520144427-ddb02ac74e9d", focus: "60% 40%" },
       closing: { id: "1758518727477-3885839edee7", focus: "40% 25%" },
@@ -229,6 +233,7 @@ export const industryVisuals: Record<string, IndustryVisuals> = {
     lead: LayoutDashboard,
     photos: {
       problem: { id: "1758873269013-d914addd5d3b", focus: "50% 30%" },
+      call: { id: "5717741", source: "pexels", focus: "50% 46%" },
       campaign: { id: "1580894736036-7a68513983ec", focus: "6% 50%" },
       share: { id: "1730134322176-862f1cf9bc9f" },
       closing: { id: "1758691737492-48e8fdd336f7", focus: "55% 35%" },
@@ -274,6 +279,7 @@ export const industryVisuals: Record<string, IndustryVisuals> = {
     lead: ShieldCheck,
     photos: {
       problem: { id: "1665827488748-2d3a94d5bf19", focus: "60% 73%", bottomStrip: "8:3" },
+      call: { id: "7793677", source: "pexels", focus: "50% 5%" },
       campaign: { id: "1609220136736-443140cffec6", focus: "60% 30%" },
       share: { id: "1449965408869-eaa3f722e40d" },
       closing: { id: "1511895426328-dc8714191300", focus: "50% 80%" },
@@ -319,6 +325,7 @@ export const industryVisuals: Record<string, IndustryVisuals> = {
     lead: Landmark,
     photos: {
       problem: { id: "1579686939780-64a2684e0cd1", focus: "50% 68%" },
+      call: { id: "8428087", source: "pexels", focus: "50% 20%" },
       campaign: { id: "1758523671819-06a0f1941520", focus: "50% 40%" },
       share: { id: "1556742077-0a6b6a4a4ac4" },
       closing: { id: "1768402873162-bc882403ec03", focus: "50% 60%" },
@@ -364,6 +371,7 @@ export const industryVisuals: Record<string, IndustryVisuals> = {
     lead: Sun,
     photos: {
       problem: { id: "1674606071893-2a9023075f70", focus: "50% 45%" },
+      call: { id: "3760263", source: "pexels", focus: "50% 8%" },
       campaign: { id: "1508514177221-188b1cf16e9d", focus: "50% 85%" },
       share: { id: "1624397640148-949b1732bb0a", focus: "30% 20%" },
       closing: { id: "1613665813446-82a78c468a1d", focus: "30% 60%" },
@@ -409,6 +417,7 @@ export const industryVisuals: Record<string, IndustryVisuals> = {
     lead: Megaphone,
     photos: {
       problem: { id: "1586732711591-12c04655338f", focus: "50% 55%" },
+      call: { id: "4471227", source: "pexels", focus: "50% 42%" },
       campaign: { id: "1758613655304-48776efb25d8", focus: "70% 50%" },
       share: { id: "1690191863988-f685cddde463" },
       closing: { id: "1664277497087-51787d2b9d15", focus: "50% 45%" },
@@ -450,6 +459,7 @@ export const industryVisuals: Record<string, IndustryVisuals> = {
     lead: ShoppingCart,
     photos: {
       problem: { id: "1758525223677-b718f428fc87", focus: "50% 35%" },
+      call: { id: "4127621", source: "pexels", focus: "50% 12%" },
       campaign: { id: "1758274251774-131c170e9cd9", focus: "45% 30%" },
       share: { id: "1441986300917-64674bd600d8" },
       closing: { id: "1794941437452-4abd10d9d58a", focus: "60% 45%" },
@@ -469,7 +479,6 @@ export const industryVisuals: Record<string, IndustryVisuals> = {
           { label: "Returns", icon: RotateCcw },
         ],
         steps: [ShoppingCart, Phone, MessageSquare, Package],
-        record: Truck,
       },
       { stage: "campaign", page: { heading: "Products and offers", fields: ["Offer", "Collection", "Product details"], action: "Order" }, report: [spend, { label: "Orders", icon: ShoppingBag }, { label: "Carts recovered", icon: ShoppingCart }], steps: [Megaphone, ShoppingBag, Sparkles, Package] },
       {
@@ -497,6 +506,7 @@ export const industryVisuals: Record<string, IndustryVisuals> = {
     lead: GraduationCap,
     photos: {
       problem: { id: "1562774053-701939374585", focus: "50% 45%" },
+      call: { id: "7065271", source: "pexels", focus: "50% 10%" },
       campaign: { id: "1571260899304-425eee4c7efc", focus: "68% 30%" },
       share: { id: "1498243691581-b145c3f54a5a" },
       closing: { id: "1541339907198-e08756dedf3f", focus: "50% 70%" },
@@ -543,6 +553,7 @@ export const industryVisuals: Record<string, IndustryVisuals> = {
     lead: Scale,
     photos: {
       problem: { id: "1780396070926-5abdd2a7928a", focus: "50% 55%" },
+      call: { id: "4149075", source: "pexels", focus: "50% 2%" },
       campaign: { id: "1589829545856-d10d557cf95f", focus: "82% 40%" },
       share: { id: "1681505526188-b05e68c77582" },
       closing: { id: "1623008946073-ad1c850ad0dd", focus: "50% 40%" },
@@ -588,6 +599,7 @@ export const industryVisuals: Record<string, IndustryVisuals> = {
     lead: Container,
     photos: {
       problem: { id: "1494412574643-ff11b0a5c1c3", focus: "50% 55%" },
+      call: { id: "8553926", source: "pexels", focus: "50% 0%" },
       campaign: { id: "1553413077-190dd305871c" },
       share: { id: "1586528116311-ad8dd3c8310d" },
       closing: { id: "1578575437130-527eed3abbec", focus: "60% 50%" },
@@ -640,6 +652,7 @@ export const industryVisuals: Record<string, IndustryVisuals> = {
     lead: UtensilsCrossed,
     photos: {
       problem: { id: "1646678259199-08bf2a6510f3", focus: "50% 74%" },
+      call: { id: "4753645", source: "pexels", focus: "50% 30%" },
       campaign: { id: "1681270496598-13c5365730c8" },
       share: { id: "1424847651672-bf20a4b0982b" },
       closing: { id: "1723744910051-da35a92321af", focus: "45% 45%" },
@@ -686,6 +699,7 @@ export const industryVisuals: Record<string, IndustryVisuals> = {
     lead: Plane,
     photos: {
       problem: { id: "1567994200289-a98293394b69", focus: "50% 62%" },
+      call: { id: "3764486", source: "pexels", focus: "50% 82%" },
       campaign: { id: "1507525428034-b723cf961d3e" },
       share: { id: "1476514525535-07fb3b4ae5f1" },
       closing: { id: "1436491865332-7a61a109cc05", focus: "60% 50%" },

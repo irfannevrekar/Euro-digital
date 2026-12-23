@@ -64,6 +64,9 @@ const ghlRows = [
   { feature: "DOCUMENT SIGNING", replaces: ["ED", "DS"], otherTools: "$47/MONTHLY", edcrmPrice: "$49", edcrmTier: "ED-CRM" },
   { feature: "GRAY-LABELED MOBILE APP", replaces: [], otherTools: "UNIQUE TO HIGHLEVEL", edcrmPrice: "Included", edcrmTier: "All plans" },
 ];
+// Phones: three columns, with "Replaces" on a second line. From md: all five columns side by side.
+const ghlGridColumns =
+  "grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1.07fr)] md:grid-cols-[1.35fr_1.15fr_1fr_1fr_0.4fr] xl:grid-cols-[1.35fr_1fr_1fr_1.15fr_0.55fr]";
 const ghlIconColors = [
   "bg-orange-500",
   "bg-blue-500",
@@ -217,11 +220,11 @@ const GrowthSolutionSection = memo(function GrowthSolutionSection() {
     if (activeTab.name === "Nurture") {
       return (
         <div className="absolute left-[8%] top-[32%] flex w-[86%] items-start gap-3">
-          <div className="rounded-lg border border-slate-200 bg-white px-5 py-4 text-sm font-black text-blue-500 shadow-sm">
+          <div className="rounded-lg border border-slate-200 bg-white px-5 py-4 text-sm font-black text-blue-500 shadow-sm max-[359px]:px-3">
             Contact Created
             <div className="text-xs text-slate-500">New Lead Added</div>
           </div>
-          <div className="rounded-lg border border-dashed border-blue-200 bg-blue-50 px-7 py-5 text-sm font-black text-blue-500">
+          <div className="rounded-lg border border-dashed border-blue-200 bg-blue-50 px-7 py-5 text-sm font-black text-blue-500 max-[359px]:px-3">
             Add New Trigger
           </div>
         </div>
@@ -230,7 +233,7 @@ const GrowthSolutionSection = memo(function GrowthSolutionSection() {
 
     if (activeTab.name === "Close") {
       return (
-        <div className="absolute left-[36%] top-[35%] w-48 rounded-xl bg-white text-slate-900 shadow-xl">
+        <div className="absolute left-1/2 top-[35%] w-48 -translate-x-1/2 sm:left-[36%] sm:translate-x-0 rounded-xl bg-white text-slate-900 shadow-xl">
           <div className="grid grid-cols-2 border-b border-slate-200 px-5 py-3 text-xs font-black text-slate-400">
             <span>Amount</span>
             <span>Status</span>
@@ -247,7 +250,7 @@ const GrowthSolutionSection = memo(function GrowthSolutionSection() {
 
     if (activeTab.name === "Evangelize") {
       return (
-        <div className="absolute left-[42%] top-[20%] flex w-48 flex-col items-center">
+        <div className="absolute left-1/2 top-[20%] flex w-48 -translate-x-1/2 sm:left-[42%] sm:translate-x-0 flex-col items-center">
           <div className="w-full rounded-md border border-slate-200 bg-white px-4 py-3 text-xs font-black text-slate-500 shadow-sm">
             Payment Received
           </div>
@@ -261,7 +264,7 @@ const GrowthSolutionSection = memo(function GrowthSolutionSection() {
 
     if (activeTab.name === "Reactivate") {
       return (
-        <div className="absolute left-[34%] top-[18%] flex w-48 flex-col items-center">
+        <div className="absolute left-1/2 top-[18%] flex w-48 -translate-x-1/2 sm:left-[34%] sm:translate-x-0 flex-col items-center">
           <div className="w-full rounded-md border border-slate-200 bg-white px-4 py-3 text-xs font-black text-slate-500 shadow-sm">
             <span className="text-blue-500">Trigger</span>
             <br />
@@ -345,8 +348,8 @@ const GrowthSolutionSection = memo(function GrowthSolutionSection() {
 
             <div className="relative min-h-[315px] overflow-hidden bg-gradient-to-r from-transparent via-white/40 to-transparent">
               {activeTab.name === "Capture" ? (
-                <>
-              <div className="absolute left-[11%] top-[25%] flex items-start gap-3">
+                <div className="flex min-h-[315px] flex-col justify-center gap-4 sm:contents">
+              <div className="flex items-start gap-3 sm:absolute sm:left-[11%] sm:top-[25%]">
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-slate-200 bg-white text-xl shadow-sm">
                   ↑↑
                 </span>
@@ -357,7 +360,7 @@ const GrowthSolutionSection = memo(function GrowthSolutionSection() {
                 </div>
               </div>
 
-              <div className="absolute right-[5%] top-[47%] flex items-center gap-3">
+              <div className="flex items-center gap-3 self-end sm:absolute sm:right-[5%] sm:top-[47%]">
                 <div className="rounded-full border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-800 shadow-sm">
                   Yes, is 2 PM next Tuesday free?
                 </div>
@@ -370,7 +373,7 @@ const GrowthSolutionSection = memo(function GrowthSolutionSection() {
                 />
               </div>
 
-              <div className="absolute left-[11%] top-[64%] flex items-start gap-3">
+              <div className="flex items-start gap-3 sm:absolute sm:left-[11%] sm:top-[64%]">
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-slate-200 bg-white text-xl shadow-sm">
                   ↑↑
                 </span>
@@ -380,7 +383,7 @@ const GrowthSolutionSection = memo(function GrowthSolutionSection() {
                   next Tuesday. Thank you!
                 </div>
               </div>
-                </>
+                </div>
               ) : (
                 renderVisual()
               )}
@@ -392,20 +395,26 @@ const GrowthSolutionSection = memo(function GrowthSolutionSection() {
   );
 });
 
+// Lets "$99/MONTHLY" wrap after the slash on narrow screens.
+function breakAfterSlash(text: string) {
+  const [first, ...rest] = text.split("/");
+  return rest.length ? <>{first}/<wbr />{rest.join("/")}</> : text;
+}
+
 function GhlPricingTable() {
   return (
-    <div className="mx-auto w-full max-w-7xl overflow-hidden rounded-b-2xl border-t-[7px] border-[#0f8bd8] bg-[#061421] px-5 pb-14 pt-8 text-white shadow-2xl md:px-14 md:pb-16">
+    <div className="mx-auto w-full max-w-7xl overflow-hidden rounded-b-2xl border-t-[7px] border-[#0f8bd8] bg-[#061421] px-3 pb-14 pt-8 text-white shadow-2xl md:px-4 md:pb-16 lg:px-6 xl:px-14">
       <h2 className="mb-8 text-center text-3xl font-black tracking-wide text-slate-100 md:text-[36px]">
         What&apos;s included with ED-CRM
       </h2>
 
-      <div className="min-w-[920px]">
-        <div className="grid grid-cols-[1.35fr_1fr_1fr_1.15fr_0.55fr] items-center px-5 pb-4 text-base font-black tracking-wide text-slate-100 md:text-lg">
+      <div>
+        <div className={`grid items-center px-2.5 pb-4 text-xs font-black sm:px-3 tracking-wide text-slate-100 sm:text-base md:px-4 lg:px-5 lg:text-lg ${ghlGridColumns}`}>
           <div>Features</div>
-          <div>Replaces</div>
-          <div>Other tools</div>
-          <div className="text-[#18b6e3]">ED-CRM</div>
-          <div className="text-right text-sm font-black">
+          <div className="max-md:hidden">Replaces</div>
+          <div className="max-md:px-1 max-[359px]:px-0">Other tools</div>
+          <div className="text-[#18b6e3] max-md:px-1.5">ED-CRM</div>
+          <div className="text-right text-sm font-black max-md:hidden">
             <span className="text-yellow-300">↑</span><span className="text-cyan-300">↑</span><span className="text-green-400">↑</span>
           </div>
         </div>
@@ -414,23 +423,24 @@ function GhlPricingTable() {
           {ghlRows.map((row, rowIndex) => (
             <div
               key={row.feature}
-              className="grid min-h-[44px] grid-cols-[1.35fr_1fr_1fr_1.15fr_0.55fr] items-center rounded-[9px] border border-white/7 bg-[#121f2b] px-5 text-[11px] font-black tracking-wide text-slate-100 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] md:text-xs"
+              className={`grid min-h-[44px] items-center rounded-[9px] border border-white/7 bg-[#121f2b] px-2.5 text-[10px] font-black tracking-wide text-slate-100 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] max-md:gap-y-1.5 max-md:py-2 sm:px-3 sm:text-[11px] md:px-4 md:text-xs lg:px-5 ${ghlGridColumns}`}
             >
-              <div className="border-r border-white/8 pr-4">{row.feature}</div>
-              <div className="flex items-center gap-2 border-r border-white/8 px-4">
+              <div className="border-white/8 pr-1 max-[359px]:tracking-normal md:border-r md:pr-4">{breakAfterSlash(row.feature)}</div>
+              <div className="flex items-center gap-1.5 border-white/8 max-md:order-1 max-md:col-span-2 md:border-r md:px-3 xl:gap-2 xl:px-4">
+                {row.replaces.length > 0 && <span className="mr-1 text-slate-400 md:hidden">Replaces</span>}
                 {row.replaces.map((logo, logoIndex) => (
                   <span
                     key={`${row.feature}-${logo}-${logoIndex}`}
-                    className={`flex h-6 w-6 items-center justify-center rounded-full border-2 border-white text-[9px] font-black leading-none text-white shadow-md ${ghlIconColors[(rowIndex + logoIndex) % ghlIconColors.length]}`}
+                    className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 border-white text-[9px] font-black leading-none text-white shadow-md ${ghlIconColors[(rowIndex + logoIndex) % ghlIconColors.length]}`}
                   >
                     {logo}
                   </span>
                 ))}
               </div>
-              <div className="border-r border-white/8 px-5 text-slate-300">{row.otherTools}</div>
-              <div className="border-r border-white/8 px-4">
-                <div className="inline-flex flex-col gap-0.5 rounded-md bg-[#0a1a28] px-3 py-1.5 ring-1 ring-[#18b6e3]/25">
-                  <span className="text-sm leading-none text-[#1fc2ee] md:text-base">
+              <div className="border-white/8 px-1 text-slate-300 max-[359px]:px-0 max-[359px]:tracking-normal md:border-r md:px-3 xl:px-5">{breakAfterSlash(row.otherTools)}</div>
+              <div className="border-white/8 md:border-r md:px-3 xl:px-4">
+                <div className="inline-flex flex-col gap-0.5 rounded-md bg-[#0a1a28] px-1.5 py-1.5 md:px-3 ring-1 ring-[#18b6e3]/25">
+                  <span className="text-sm leading-none text-[#1fc2ee] max-[359px]:text-xs md:text-base">
                     {row.edcrmPrice}
                     {row.edcrmPrice.startsWith("$") && (
                       <span className="ml-1 text-[9px] font-bold uppercase text-slate-400">/mo</span>
@@ -441,7 +451,7 @@ function GhlPricingTable() {
                   </span>
                 </div>
               </div>
-              <div className="flex justify-end">
+              <div className="flex justify-end max-md:order-1">
                 <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#162a34] text-[#1fc2ee] shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)]">
                   <Check className="h-4 w-4 stroke-[3]" />
                 </span>
@@ -449,19 +459,19 @@ function GhlPricingTable() {
             </div>
           ))}
 
-          <div className="grid min-h-[48px] grid-cols-[1.35fr_1fr_1fr_1.15fr_0.55fr] items-center rounded-[9px] border border-white/7 bg-[#121f2b] px-5 text-[12px] font-black tracking-wide text-slate-100">
-            <div className="border-r border-white/8 pr-4" />
-            <div className="border-r border-white/8 px-4 text-center text-[#1fc2ee]">OVERALL PRICE</div>
-            <div className="border-r border-white/8 px-5 text-slate-300">$1,600+ PER MONTH</div>
-            <div className="border-r border-white/8 px-4">
-              <div className="inline-flex flex-col gap-0.5 rounded-md bg-[#0a1a28] px-3 py-1.5 ring-1 ring-[#18b6e3]/35">
+          <div className={`grid min-h-[48px] items-center rounded-[9px] border border-white/7 bg-[#121f2b] px-2.5 text-[11px] font-black tracking-wide text-slate-100 max-md:py-2 sm:px-3 md:px-4 md:text-[12px] lg:px-5 ${ghlGridColumns}`}>
+            <div className="border-r border-white/8 pr-4 max-md:hidden" />
+            <div className="border-white/8 pr-2 text-[#1fc2ee] md:border-r md:px-3 md:text-center xl:px-4">OVERALL PRICE</div>
+            <div className="border-white/8 px-1 text-slate-300 max-[359px]:px-0 max-[359px]:tracking-normal md:border-r md:px-3 xl:px-5">$1,600+ PER MONTH</div>
+            <div className="border-white/8 md:border-r md:px-3 xl:px-4">
+              <div className="inline-flex flex-col gap-0.5 rounded-md bg-[#0a1a28] px-1.5 py-1.5 md:px-3 ring-1 ring-[#18b6e3]/35">
                 
                 <span className="text-lg leading-none text-[#1fc2ee] md:text-xl">
                   $49<span className="ml-1 text-[9px] font-bold uppercase text-slate-400">/mo</span>
                 </span>
               </div>
             </div>
-            <div className="flex items-end justify-end gap-1 text-[#1fc2ee]">
+            <div className="flex items-end justify-end gap-1 text-[#1fc2ee] max-md:hidden">
               <span className="pb-3 text-[10px]">$</span>
               <span className="text-3xl leading-none">49</span>
             </div>

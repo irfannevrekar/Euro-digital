@@ -256,7 +256,7 @@ function Hero() {
         </span>
       </button>
 
-      <div className="absolute inset-x-0 bottom-8 z-20 flex justify-center gap-3">
+      <div className="pointer-events-none absolute inset-x-0 bottom-8 z-20 flex justify-center gap-3 max-[389px]:bottom-2">
         {slides[currentSlide].video && (
           <>
             <button
@@ -276,7 +276,7 @@ function Hero() {
                   setIsVideoMuted(true);
                 }
               }}
-              className="touch-target touch-feedback mt-6 inline-flex items-center gap-2 rounded-full border border-white/35 bg-black/25 px-4 py-2 text-sm font-medium text-white backdrop-blur-sm transition-colors hover:bg-black/40"
+              className="touch-target touch-feedback pointer-events-auto mt-6 inline-flex items-center gap-2 rounded-full border border-white/35 bg-black/25 px-4 py-2 text-sm font-medium text-white backdrop-blur-sm transition-colors hover:bg-black/40 max-[359px]:px-2.5 max-[359px]:text-xs"
               aria-label={isVideoMuted ? "Turn video voice on" : "Mute video voice"}
               aria-pressed={!isVideoMuted}
             >
@@ -290,7 +290,7 @@ function Hero() {
             <button
               type="button"
               onClick={toggleFullscreen}
-              className="touch-target touch-feedback mt-6 inline-flex items-center gap-2 rounded-full border border-white/35 bg-black/25 px-4 py-2 text-sm font-medium text-white backdrop-blur-sm transition-colors hover:bg-black/40"
+              className="touch-target touch-feedback pointer-events-auto mt-6 inline-flex items-center gap-2 rounded-full border border-white/35 bg-black/25 px-4 py-2 text-sm font-medium text-white backdrop-blur-sm transition-colors hover:bg-black/40 max-[359px]:px-2.5 max-[359px]:text-xs"
               aria-label={isFullscreen ? "Exit fullscreen" : "View video fullscreen"}
               aria-pressed={isFullscreen}
             >

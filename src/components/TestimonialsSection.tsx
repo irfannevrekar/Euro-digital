@@ -148,7 +148,7 @@ function TestimonialsSection() {
             type="button"
             onClick={() => setIndex((currentIndex) => Math.max(currentIndex - 1, 0))}
             disabled={activePage === 0}
-            className="touch-target touch-feedback absolute left-0 top-1/2 z-10 hidden -translate-x-[175%] -translate-y-1/2 items-center justify-center rounded-full border border-white/10 bg-white text-2xl text-slate-800 shadow-lg transition-colors hover:bg-slate-100 disabled:cursor-not-allowed disabled:bg-slate-400 disabled:opacity-60 lg:flex"
+            className="touch-target touch-feedback absolute left-0 top-1/2 z-10 hidden -translate-x-[125%] -translate-y-1/2 items-center justify-center rounded-full border border-white/10 bg-white text-2xl text-slate-800 shadow-lg transition-colors hover:bg-slate-100 disabled:cursor-not-allowed disabled:bg-slate-400 disabled:opacity-60 lg:flex xl:-translate-x-[175%]"
             aria-label="Previous testimonials"
           >
             ‹
@@ -157,7 +157,7 @@ function TestimonialsSection() {
             type="button"
             onClick={() => setIndex((currentIndex) => Math.min(currentIndex + 1, totalPages - 1))}
             disabled={activePage === totalPages - 1}
-            className="touch-target touch-feedback absolute right-0 top-1/2 z-10 hidden translate-x-[175%] -translate-y-1/2 items-center justify-center rounded-full border border-white/10 bg-white text-2xl text-slate-800 shadow-lg transition-colors hover:bg-slate-100 disabled:cursor-not-allowed disabled:bg-slate-400 disabled:opacity-60 lg:flex"
+            className="touch-target touch-feedback absolute right-0 top-1/2 z-10 hidden translate-x-[125%] -translate-y-1/2 items-center justify-center rounded-full border border-white/10 bg-white text-2xl text-slate-800 shadow-lg transition-colors hover:bg-slate-100 disabled:cursor-not-allowed disabled:bg-slate-400 disabled:opacity-60 lg:flex xl:translate-x-[175%]"
             aria-label="Next testimonials"
           >
             ›
