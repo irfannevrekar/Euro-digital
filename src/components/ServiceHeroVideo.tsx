@@ -6,12 +6,13 @@ interface ServiceHeroVideoProps {
   videoUrl: string;
   overlayTitle: string;
   ctaLink: string;
+  thumbnail?: string;
 }
 
-const ServiceHeroVideo = ({ videoUrl, overlayTitle, ctaLink }: ServiceHeroVideoProps) => {
+const ServiceHeroVideo = ({ videoUrl, overlayTitle, ctaLink, thumbnail }: ServiceHeroVideoProps) => {
   if (isBunnyStreamUrl(videoUrl)) {
     return (
-      <ServiceHeroBunny videoUrl={videoUrl} overlayTitle={overlayTitle} />
+      <ServiceHeroBunny videoUrl={videoUrl} overlayTitle={overlayTitle} thumbnail={thumbnail} />
     );
   }
 
