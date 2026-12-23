@@ -93,6 +93,7 @@ function Header() {
   const servicesCloseTimerRef = useRef<number | null>(null);
   const aiToolsCloseTimerRef = useRef<number | null>(null);
   const solutionsCloseTimerRef = useRef<number | null>(null);
+  const solutionsPressRef = useRef<{ isMouse: boolean; wasOpen: boolean } | null>(null);
 
   useEffect(() => {
     const handleResize = () => {
@@ -148,6 +149,13 @@ function Header() {
   const openSolutions = () => {
     if (solutionsCloseTimerRef.current) window.clearTimeout(solutionsCloseTimerRef.current);
     setIsSolutionsOpen(true);
+  };
+
+  // Pointing at or tapping the button already opens the menu, so the click that follows must not close it again.
+  const handleSolutionsClick = () => {
+    const press = solutionsPressRef.current;
+    solutionsPressRef.current = null;
+    setIsSolutionsOpen((open) => (press ? press.isMouse || !press.wasOpen : !open));
   };
 
   const scheduleSolutionsClose = () => {
@@ -283,14 +291,17 @@ function Header() {
               className="touch-target flex items-center gap-1 rounded-full px-3 py-2 text-sm font-semibold tracking-wide text-slate-700 transition-colors hover:bg-slate-50 hover:text-blue-700"
               aria-expanded={isSolutionsOpen}
               aria-haspopup="true"
-              onClick={() => setIsSolutionsOpen((open) => !open)}
+              onPointerDown={(event) => {
+                solutionsPressRef.current = { isMouse: event.pointerType === "mouse", wasOpen: isSolutionsOpen };
+              }}
+              onClick={handleSolutionsClick}
             >
               Solutions
               <ChevronDown className={`h-4 w-4 transition-transform ${isSolutionsOpen ? "rotate-180" : ""}`} />
             </button>
 
             <div
-              className={`absolute -left-72 w-[680px] pt-3 transition-all duration-200 ${isSolutionsOpen ? "visible translate-y-0 opacity-100" : "pointer-events-none invisible translate-y-2 opacity-0"}`}
+              className={`absolute -left-72 w-[680px] pt-3 max-lg:-right-32 max-lg:left-auto transition-all duration-200 ${isSolutionsOpen ? "visible translate-y-0 opacity-100" : "pointer-events-none invisible translate-y-2 opacity-0"}`}
             >
               <div className="grid grid-cols-3 gap-3 rounded-2xl border border-gray-100 bg-white p-4 shadow-2xl">
                 {solutionGroups.map((group) => (
