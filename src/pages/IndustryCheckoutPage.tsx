@@ -13,7 +13,7 @@ import SolutionOptions from "../components/checkout/SolutionOptions";
 import { industryPricing } from "../data/industryPricing";
 import type { IndustryItem } from "../data/industries";
 import { findCustomerErrors, type Customer, type CustomerErrors } from "../utils/checkoutCustomer";
-import { quoteOrder, type Coupon, type Selection } from "../utils/industryQuote";
+import { getPrices, quoteOrder, type Coupon, type Selection } from "../utils/industryQuote";
 
 const emptyCustomer: Customer = { email: "", fullName: "", company: "", phone: "", referralCode: "", couponCode: "" };
 
@@ -67,6 +67,7 @@ function IndustryCheckoutPage({ industry }: { industry: IndustryItem }) {
   const selection = picked ?? {
     solutions: readPositions(params.get("solution"), industry.solutions.length),
     addons: readPositions(params.get("addon"), industry.addons.length),
+    chatbots: Number(params.get("chatbots")) || undefined,
   };
 
   const [customer, setCustomer] = useState(emptyCustomer);
@@ -94,7 +95,21 @@ function IndustryCheckoutPage({ industry }: { industry: IndustryItem }) {
   }, []);
 
   const toggleSolution = (position: number) => {
-    setPicked({ ...selection, solutions: toggle(selection.solutions, position) });
+    // A solution sold in sizes starts at its first size each time it is ticked.
+    const hasSizes = getPrices(industry).solutions[position - 1].sizes.length > 1;
+    setPicked({
+      ...selection,
+      solutions: toggle(selection.solutions, position),
+      chatbots: hasSizes ? undefined : selection.chatbots,
+    });
+    setSolutionError(undefined);
+    setFormError(undefined);
+  };
+
+  /** Picking a size also chooses the solution it belongs to. */
+  const pickSize = (position: number, chatbots?: number) => {
+    const { solutions } = selection;
+    setPicked({ ...selection, solutions: solutions.includes(position) ? solutions : toggle(solutions, position), chatbots });
     setSolutionError(undefined);
     setFormError(undefined);
   };
@@ -260,7 +275,7 @@ function IndustryCheckoutPage({ industry }: { industry: IndustryItem }) {
 
               <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_24rem]">
                 <div className="grid min-w-0 gap-6">
-                  <SolutionOptions industry={industry} selected={selection.solutions} onToggle={toggleSolution} error={solutionError} />
+                  <SolutionOptions industry={industry} selection={selection} onToggle={toggleSolution} onPickSize={pickSize} error={solutionError} />
                   <AddonOptions industry={industry} selected={selection.addons} onToggle={toggleAddon} />
                   <StepCard step={3} title="Your details">
                     <CustomerFields customer={customer} errors={errors} onChange={changeField} onBlur={leaveField} />

@@ -1,8 +1,8 @@
 import { ChevronDown, Megaphone, MessageSquare, PhoneCall } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
-import { industryPricing, type SolutionKind } from "../../data/industryPricing";
+import { industryPricing, type SolutionKind, type SolutionPrice } from "../../data/industryPricing";
 import type { IndustryItem } from "../../data/industries";
-import { formatPrice, getPrices } from "../../utils/industryQuote";
+import { findSize, formatChatbots, formatPrice, getPrices, type Selection } from "../../utils/industryQuote";
 import { CheckBox, MiniLabel, StepCard, TickList } from "./CheckoutParts";
 
 const icons: Record<SolutionKind, LucideIcon> = {
@@ -13,12 +13,31 @@ const icons: Record<SolutionKind, LucideIcon> = {
 
 type SolutionOptionsProps = {
   industry: IndustryItem;
-  selected: number[];
+  selection: Selection;
   onToggle: (position: number) => void;
+  onPickSize: (position: number, chatbots?: number) => void;
   error?: string;
 };
 
-function SolutionOptions({ industry, selected, onToggle, error }: SolutionOptionsProps) {
+function SizeOption({ size, checked, onChange }: { size: SolutionPrice; checked: boolean; onChange: () => void }) {
+  return (
+    <label
+      className={`flex min-h-11 cursor-pointer items-center gap-2.5 rounded-xl border-[1.5px] bg-white px-3.5 py-2.5 transition-colors motion-reduce:transition-none ${checked ? "border-cyan-700" : "border-slate-200 hover:border-slate-400"}`}
+    >
+      <input
+        type="radio"
+        name="chatbots"
+        checked={checked}
+        onChange={onChange}
+        className="h-[1.125rem] w-[1.125rem] shrink-0 cursor-pointer accent-(--primary-navy-dark) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-700"
+      />
+      <span className="whitespace-nowrap text-[0.9375rem] font-bold text-slate-900">{formatChatbots(size.chatbots ?? 1)}</span>
+      <span className="ml-auto whitespace-nowrap text-[0.8125rem] text-slate-500">{formatPrice(size.setup)} one-time setup</span>
+    </label>
+  );
+}
+
+function SolutionOptions({ industry, selection, onToggle, onPickSize, error }: SolutionOptionsProps) {
   const prices = getPrices(industry).solutions;
   const { bundle } = industryPricing;
 
@@ -31,9 +50,10 @@ function SolutionOptions({ industry, selected, onToggle, error }: SolutionOption
       <div className="grid gap-4">
         {industry.solutions.map((solution, index) => {
           const position = index + 1;
-          const { kind, setup, monthly } = prices[index];
+          const { kind, sizes } = prices[index];
+          const { setup, monthly, chatbots } = findSize(sizes, selection.chatbots);
           const Icon = icons[kind];
-          const checked = selected.includes(position);
+          const checked = selection.solutions.includes(position);
           const id = `solution-${position}`;
 
           return (
@@ -67,6 +87,19 @@ function SolutionOptions({ industry, selected, onToggle, error }: SolutionOption
                   <span className="text-[0.8125rem] text-slate-500">+ {formatPrice(setup)} one-time setup</span>
                 </span>
               </label>
+
+              {sizes.length > 1 && (
+                <div role="radiogroup" aria-label={`Number of chatbots in ${solution.title}`} className="mx-4 mb-5 grid gap-2.5 sm:mx-5 md:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+                  {sizes.map((size) => (
+                    <SizeOption
+                      key={size.chatbots}
+                      size={size}
+                      checked={checked && size.chatbots === chatbots}
+                      onChange={() => onPickSize(position, size.chatbots)}
+                    />
+                  ))}
+                </div>
+              )}
 
               <details className="group mx-4 border-t border-dashed border-slate-200 sm:mx-5">
                 <summary aria-label={`What's included in ${solution.title}`} className="inline-flex min-h-11 cursor-pointer list-none items-center gap-1.5 rounded py-3 text-sm font-semibold text-cyan-700 hover:underline [&::-webkit-details-marker]:hidden">

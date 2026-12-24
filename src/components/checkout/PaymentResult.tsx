@@ -1,7 +1,7 @@
 import { CircleCheck, Clock } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { formatFils } from "../../utils/industryQuote";
+import { formatCents } from "../../utils/industryQuote";
 
 type Result = { paid: boolean; total: number; reference: string | null };
 
@@ -40,7 +40,7 @@ function PaymentResult({ sessionId, industryTitle }: { sessionId: string; indust
           <p className="my-4 leading-relaxed text-slate-700">
             <span className="inline-block rounded-xl border border-slate-200 bg-slate-50 px-4 py-2 font-bold text-slate-900">
               {result.reference && `Order ${result.reference} · `}
-              {formatFils(result.total)}
+              {formatCents(result.total)}
             </span>
           </p>
           <p className="leading-relaxed text-slate-700">

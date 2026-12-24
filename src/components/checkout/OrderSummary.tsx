@@ -2,7 +2,7 @@ import { LoaderCircle, Lock, ShieldCheck } from "lucide-react";
 import { Link } from "react-router-dom";
 import { industryPricing } from "../../data/industryPricing";
 import type { IndustryItem } from "../../data/industries";
-import { formatFils, formatPrice, getPrices, type Coupon, type Quote, type Selection } from "../../utils/industryQuote";
+import { findSize, formatCents, formatChatbots, formatPrice, getPrices, type Coupon, type Quote, type Selection } from "../../utils/industryQuote";
 import { Eyebrow } from "./CheckoutParts";
 
 type OrderSummaryProps = {
@@ -34,8 +34,8 @@ const row = (label: string, value: string, labelTone = "text-slate-500", valueTo
   </div>
 );
 
-const monthlyRow = (label: string, fils: number) =>
-  row(label, `${formatFils(fils)} per month incl. VAT`, "text-[0.8125rem] text-slate-500", "text-[0.8125rem] text-slate-900 max-[374px]:whitespace-normal");
+const monthlyRow = (label: string, cents: number) =>
+  row(label, `${formatCents(cents)} per month incl. VAT`, "text-[0.8125rem] text-slate-500", "text-[0.8125rem] text-slate-900 max-[374px]:whitespace-normal");
 
 function Totals({ quote, coupon }: { quote: Quote; coupon?: Coupon }) {
   const green = "text-green-700";
@@ -44,12 +44,12 @@ function Totals({ quote, coupon }: { quote: Quote; coupon?: Coupon }) {
 
   return (
     <dl className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-2 text-[0.9375rem]">
-      {row("One-time setup", formatFils(quote.setup))}
-      {row("First month", formatFils(quote.solutionsMonthly + quote.addonsMonthly))}
-      {quote.bundle > 0 && row(`All-three bundle (−${quote.bundlePercent}%)`, `−${formatFils(quote.bundle)}`, green, green)}
-      {quote.discount > 0 && row(couponLabel, `−${formatFils(quote.discount)}`, green, green)}
-      {row(`VAT (${industryPricing.vatPercent}%)`, formatFils(quote.vat))}
-      {row("Due today", formatFils(quote.dueToday), due, due)}
+      {row("One-time setup", formatCents(quote.setup))}
+      {row("First month", formatCents(quote.solutionsMonthly + quote.addonsMonthly))}
+      {quote.bundle > 0 && row(`All-three bundle (−${quote.bundlePercent}%)`, `−${formatCents(quote.bundle)}`, green, green)}
+      {quote.discount > 0 && row(couponLabel, `−${formatCents(quote.discount)}`, green, green)}
+      {row(`VAT (${industryPricing.vatPercent}%)`, formatCents(quote.vat))}
+      {row("Due today", formatCents(quote.dueToday), due, due)}
       {monthlyRow("Then, from next month", quote.nextMonthly)}
       {quote.discountedMonths > 0 &&
         Number.isFinite(quote.discountedMonths) &&
@@ -78,8 +78,9 @@ function OrderSummary({ industry, selection, quote, coupon, error, isSending }: 
           {hasSolution ? (
             <>
               {selection.solutions.map((position) => {
-                const { setup, monthly } = prices.solutions[position - 1];
-                return line(industry.solutions[position - 1].title, `Setup ${formatPrice(setup)} one-time`, monthly);
+                const { setup, monthly, chatbots } = findSize(prices.solutions[position - 1].sizes, selection.chatbots);
+                const note = `${chatbots ? `${formatChatbots(chatbots)} · ` : ""}Setup ${formatPrice(setup)} one-time`;
+                return line(industry.solutions[position - 1].title, note, monthly);
               })}
               {selection.addons.map((position) => line(industry.addons[position - 1].title, "Add-on", prices.addons[position - 1]))}
             </>
@@ -103,7 +104,7 @@ function OrderSummary({ industry, selection, quote, coupon, error, isSending }: 
       >
         <ButtonIcon className={`h-4 w-4 shrink-0 ${isSending ? "animate-spin motion-reduce:animate-none" : ""}`} aria-hidden="true" />
         <span className="font-bold">
-          {isSending ? "Processing…" : hasSolution ? `Pay ${formatFils(quote.dueToday)}` : "Pay"}
+          {isSending ? "Processing…" : hasSolution ? `Pay ${formatCents(quote.dueToday)}` : "Pay"}
         </span>
       </button>
       <p className="mt-3.5 flex gap-2 text-[0.8125rem] leading-normal text-slate-500">
