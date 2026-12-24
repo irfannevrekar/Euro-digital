@@ -6,6 +6,8 @@ import ClosingSection from "./ClosingSection";
 import FoundationSection from "./FoundationSection";
 import "./industry-story.css";
 import JourneySection from "./JourneySection";
+import PhoneStory from "./phone/PhoneStory";
+import { usePhoneLayout } from "./phone/usePhoneLayout";
 import ProblemSection from "./ProblemSection";
 import QuestionsSection from "./QuestionsSection";
 import SolutionsSection from "./SolutionsSection";
@@ -19,8 +21,10 @@ function IndustryStory({ industry }: { industry: IndustryItem }) {
   // A new industry still shows all its content before it has artwork of its own.
   const visuals = industryVisuals[industry.slug] ?? industryVisuals.consultancy;
 
-  return (
-    <div className="ind-story" data-accent={visuals.accent}>
+  const isPhone = usePhoneLayout();
+
+  const story = (className: string) => (
+    <div className={className} data-accent={visuals.accent}>
       <ProblemSection industry={industry} visuals={visuals} />
       <SolutionsSection industry={industry} visuals={visuals} />
       <BeforeAfterSection industry={industry} visuals={visuals} />
@@ -30,6 +34,13 @@ function IndustryStory({ industry }: { industry: IndustryItem }) {
       <QuestionsSection industry={industry} visuals={visuals} />
       <ClosingSection industry={industry} visuals={visuals} />
     </div>
+  );
+
+  return (
+    <>
+      {isPhone !== true && story("ind-story max-md:hidden")}
+      {isPhone !== false && <PhoneStory industry={industry} visuals={visuals} />}
+    </>
   );
 }
 

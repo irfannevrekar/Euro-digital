@@ -74,7 +74,8 @@ export interface IndustryVisuals {
   accent: "cyan" | "blue" | "green";
   emblem: Emblem;
   lead: LucideIcon;
-  photos: { problem: Photo; call: Photo; campaign: Photo; share: Photo; closing: Photo };
+  /** `sharePhone` replaces `share` in the phone version only. */
+  photos: { problem: Photo; call: Photo; campaign: Photo; share: Photo; sharePhone?: Photo; closing: Photo };
   challenges: [Challenge, Challenge, Challenge];
   /** Only where the before/after rows cover different ground from the problems. */
   shifts?: [Challenge, Challenge, Challenge];
@@ -101,6 +102,7 @@ export const industryVisuals: Record<string, IndustryVisuals> = {
       call: { id: "7698737", source: "pexels", focus: "50% 5%" },
       campaign: { id: "1512917774080-9991f1c4c750" },
       share: { id: "1545324418-cc1a3fa10c00" },
+      sharePhone: { id: "1560448204-e02f11c3d0e2" },
       closing: { id: "1582407947304-fd86f028f716", focus: "70% 60%" },
     },
     challenges: [

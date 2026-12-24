@@ -3,10 +3,10 @@ import { useRef } from "react";
 import type { ReactNode } from "react";
 import type { Photo as PhotoSource } from "../../data/industryVisuals";
 
-/** Keeps words such as "sign-ups" whole, so a heading never breaks at the hyphen. */
-export function Unbroken({ text }: { text: string }) {
+/** Keeps words such as "sign-ups" whole, so a heading never breaks at the hyphen. `always` is for small text, which fits on every phone. */
+export function Unbroken({ text, always = false }: { text: string; always?: boolean }) {
   return text.split(/(\S+-\S+)/).map((part, index) =>
-    index % 2 ? <span key={index} className="min-[380px]:whitespace-nowrap">{part}</span> : part,
+    index % 2 ? <span key={index} className={always ? "whitespace-nowrap" : "min-[380px]:whitespace-nowrap"}>{part}</span> : part,
   );
 }
 
