@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { cardAt, hintOnce, prefersStillness, showDistance } from "./sliding";
+import { cardAt, cardMoves, followTrack, hintOnce, prefersStillness } from "./sliding";
 
 /** Where the top of the tabs comes to rest when a tab is chosen: just below the site header. */
 const openAt = 72;
@@ -8,9 +8,12 @@ const openAt = 72;
  * Panels side by side in a sideways-scrolling track, one in view at a time. The browser does the moving.
  * This keeps everything else in step with the finger:
  *
- * - --at on the tabs says which panel is in view (1.5 is halfway from the second to the third), so their highlight glides.
- * - --away on each panel says how far it is from the middle, from 0 to 1, so pictures shrink and words fade.
- * - The frame is always as tall as the panel in view, down to the end of its words.
+ * - The tabs' highlight glides to the panel coming into view.
+ * - Pictures shrink and words fade on their way out.
+ * - The frame ends where the words of the panel in view end, and the sections below it move along.
+ *
+ * Sizes are measured beforehand, and the page is only laid out at the beginning and end of a slide, because doing either on
+ * every frame makes phones stutter.
  *
  * Swiping, or tapping the part of a neighbouring picture that shows, leaves the page where it is. Choosing a tab also
  * takes the page to the beginning of that panel.
@@ -35,30 +38,55 @@ export function useSwipePanels() {
     if (!startMark || !tabsBox || !frameBox || !trackBox || !row) return;
 
     const panels = Array.from(row.querySelectorAll<HTMLElement>("[role=tabpanel]"));
+    const last = panels.length - 1;
     const words = panels.map((panel) => panel.lastElementChild as HTMLElement);
     const stops = Array.from(trackBox.querySelectorAll<HTMLElement>("[data-stop]"));
+
+    // The highlight glides one way and its labels the other, so every letter it passes over stays in place.
+    const highlight = tabsBox.querySelector<HTMLElement>(".ind-tabs-lit")!;
+    const highlightedLabels = highlight.firstElementChild as HTMLElement;
+    const glide = (distance: string): Keyframe[] => [{ transform: "translateX(0)" }, { transform: `translateX(calc(${distance}))` }];
+    const cards = followTrack(trackBox, [
+      ...cardMoves(panels),
+      [highlight, glide(`${last} * (100% + var(--gap))`)],
+      [highlightedLabels, glide(`${-last} * (100% + var(--gap)) / ${panels.length}`)],
+    ]);
+    /** The sections below the frame that can be seen, while they move along with a slide. */
+    let below: HTMLElement[] = [];
+    let belowMoves: ReturnType<typeof followTrack> | undefined;
+
+    /** From one panel to the next. */
+    let step = 0;
+    /** How tall the frame is by itself: as tall as the longest panel. */
+    let tallest = 0;
+    /** From the top of each panel to the end of its words. */
+    let heights = panels.map(() => 0);
     let current = 0;
     let target: number | null = null;
     /** How far each panel is moved down. Zero, except for a short panel beside a much longer one. */
     let lowered = panels.map(() => 0);
+    /** Whether a slide has begun, and whether the last one has ended. A touch halfway begins a new one before that. */
+    let sliding = false;
+    let settled = true;
     let touching = false;
     let timer = 0;
 
-    const step = () => (stops.length > 1 ? stops[1].offsetLeft - stops[0].offsetLeft : 0);
     // There is no width while the phone layout is hidden, for instance just after turning the phone.
-    const position = () => Math.min(Math.max(trackBox.scrollLeft / (step() || 1), 0), panels.length - 1);
+    const position = () => Math.min(Math.max(trackBox.scrollLeft / (step || 1), 0), last);
     const motion = (): ScrollBehavior => (prefersStillness() ? "instant" : "smooth");
     const pastStart = () => Math.max(0, openAt - startMark.getBoundingClientRect().top);
 
-    const heightOf = (index: number) => words[index].getBoundingClientRect().bottom - panels[index].getBoundingClientRect().top;
+    // A margin instead of a height: that moves what is below without laying out the panels again.
+    const endFrameAt = (height: number) => {
+      frameBox.style.marginBottom = `${height - tallest}px`;
+    };
 
-    const arrange = () => {
-      const at = position();
-      const bottomOf = (index: number) => heightOf(index) + lowered[index];
-      const from = bottomOf(Math.floor(at));
-      frameBox.style.height = `${from + (bottomOf(Math.ceil(at)) - from) * (at % 1)}px`;
-      tabsBox.style.setProperty("--at", String(at));
-      showDistance(panels, at);
+    const measure = () => {
+      step = stops.length > 1 ? stops[1].offsetLeft - stops[0].offsetLeft : 0;
+      tallest = frameBox.offsetHeight;
+      heights = panels.map((panel, index) => words[index].getBoundingClientRect().bottom - panel.getBoundingClientRect().top);
+      cards.show(position() / (last || 1));
+      if (settled) endFrameAt(heights[Math.round(position())]);
     };
 
     const lower = (distances: number[]) => {
@@ -70,16 +98,45 @@ export function useSwipePanels() {
 
     const level = () => lower(panels.map(() => 0));
 
-    // Beside the end of a long panel, a short one would already be out of sight. Lower it just enough to be seen.
-    const keepInSight = () => {
+    const releaseBelow = () => {
+      belowMoves?.stop();
+      belowMoves = undefined;
+      below.forEach((section) => (section.style.transform = ""));
+      below = [];
+    };
+
+    const begin = (keepInSight: boolean) => {
+      sliding = true;
+      settled = false;
       const top = trackBox.getBoundingClientRect().top;
-      const lowest = Math.min(top + heightOf(current), window.innerHeight / 3);
-      lower(
-        panels.map((_, index) => {
-          const missing = lowest - (top + heightOf(index));
-          return index === current || missing < 48 ? 0 : missing;
-        }),
-      );
+      const screenEnd = window.innerHeight;
+
+      // Beside the end of a long panel, a short one would already be out of sight. Lower it just enough to be seen.
+      const lowest = Math.min(top + heights[current], screenEnd / 3);
+      const missing = heights.map((height) => lowest - (top + height));
+      lower(missing.map((distance, index) => (!keepInSight || index === current || distance < 48 ? 0 : distance)));
+
+      // While the end of every panel is below the screen, nobody sees it move, so it can wait for the end of the slide.
+      const ends = heights.map((height, index) => height + lowered[index]);
+      const furthest = Math.max(...ends);
+      const nearest = Math.min(...ends);
+      releaseBelow();
+      if (top + nearest > screenEnd) return;
+
+      // Make room for the longest panel once, and let the sections below cover the part that isn't needed.
+      let next = frameBox.closest("section")?.nextElementSibling;
+      while (next instanceof HTMLElement && next.matches("section") && next.getBoundingClientRect().top < screenEnd + furthest - nearest) {
+        below.push(next);
+        next = next.nextElementSibling;
+      }
+      endFrameAt(furthest);
+      const moveTo = (end: number) => `translateY(${end - furthest}px)`;
+      belowMoves = followTrack(trackBox, below.map((section) => [section, ends.map((end) => ({ transform: moveTo(end) }))]));
+      // The browser needs a frame before it takes over. Until then, this keeps them in place.
+      const at = position();
+      const from = ends[Math.floor(at)];
+      below.forEach((section) => (section.style.transform = moveTo(from + (ends[Math.ceil(at)] - from) * (at % 1))));
+      belowMoves.show(at / (last || 1));
     };
 
     const arrive = (index: number) => {
@@ -87,8 +144,11 @@ export function useSwipePanels() {
       const moveUp = lowered[index];
       current = index;
       target = null;
+      sliding = false;
+      settled = true;
+      releaseBelow();
       level();
-      arrange();
+      endFrameAt(heights[index]);
       if (moveUp) window.scrollBy({ top: -moveUp, behavior: "instant" });
       setActive(index);
       setResting(index);
@@ -109,11 +169,13 @@ export function useSwipePanels() {
       hint.skip();
       const at = position();
       const nearest = Math.round(at);
+      cards.show(at / (last || 1));
+      if (settled && Math.abs(at - current) < 0.004) return;
       if (target === null) {
-        keepInSight();
+        if (!sliding) begin(true);
         setActive(nearest);
       }
-      arrange();
+      belowMoves?.show(at / (last || 1));
       if (Math.abs(at - nearest) < 0.004 && (target === null || target === nearest)) arrive(nearest);
       else arriveSoon();
     };
@@ -122,6 +184,7 @@ export function useSwipePanels() {
       hint.postpone();
       touching = true;
       target = null;
+      sliding = false;
     };
 
     const handleTouchEnd = () => {
@@ -130,29 +193,29 @@ export function useSwipePanels() {
     };
 
     const slideTo = (index: number) => {
-      if (index === current && target === null) return;
       hint.skip();
       target = index;
       setActive(index);
-      trackBox.scrollTo({ left: index * step(), behavior: motion() });
+      trackBox.scrollTo({ left: index * step, behavior: motion() });
     };
 
     const handleClick = (event: MouseEvent) => {
       const index = cardAt(pictures, event);
       if (index < 0 || index === current || target !== null) return;
-      keepInSight();
+      begin(true);
       slideTo(index);
     };
 
     openPanel.current = (index) => {
+      const moves = target !== null || index !== current;
+      if (moves) begin(false);
       if (pastStart()) window.scrollBy({ top: -pastStart(), behavior: motion() });
-      if (target !== null || index !== current) level();
-      slideTo(index);
+      if (moves) slideTo(index);
     };
 
-    const sizes = new ResizeObserver(arrange);
-    sizes.observe(frameBox);
-    words.forEach((box) => sizes.observe(box));
+    measure();
+    const sizes = new ResizeObserver(measure);
+    [frameBox, ...words].forEach((box) => sizes.observe(box));
     trackBox.addEventListener("scroll", handleScroll, { passive: true });
     trackBox.addEventListener("click", handleClick);
     trackBox.addEventListener("touchstart", handleTouchStart, { passive: true });
@@ -162,15 +225,15 @@ export function useSwipePanels() {
     return () => {
       window.clearTimeout(timer);
       hint.stop();
+      cards.stop();
+      releaseBelow();
       sizes.disconnect();
       trackBox.removeEventListener("scroll", handleScroll);
       trackBox.removeEventListener("click", handleClick);
       trackBox.removeEventListener("touchstart", handleTouchStart);
       trackBox.removeEventListener("touchend", handleTouchEnd);
       trackBox.removeEventListener("touchcancel", handleTouchEnd);
-      frameBox.style.height = "";
-      tabsBox.style.removeProperty("--at");
-      panels.forEach((panel) => panel.style.removeProperty("--away"));
+      frameBox.style.marginBottom = "";
       level();
     };
   }, []);

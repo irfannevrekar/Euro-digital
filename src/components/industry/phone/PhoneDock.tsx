@@ -1,3 +1,5 @@
+import { useInView } from "framer-motion";
+import type { RefObject } from "react";
 import { Link } from "react-router-dom";
 import { openBookingModal } from "../../../constants/booking";
 import { industryPaymentPath } from "../../../utils/industryQuote";
@@ -5,8 +7,15 @@ import { industryPaymentPath } from "../../../utils/industryQuote";
 const button =
   "touch-feedback flex h-12 flex-1 cursor-pointer items-center justify-center whitespace-nowrap rounded-full px-3 text-sm! font-bold! focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-600 focus-visible:ring-offset-2";
 
-/** The page's two buttons, kept within reach of the thumb. It leaves the right corner free for the chat button. */
-function PhoneDock({ slug, shown }: { slug: string; shown: boolean }) {
+/**
+ * The page's two buttons, kept within reach of the thumb. It leaves the right corner free for the chat button.
+ * It watches the page itself, so that showing and hiding it doesn't draw the whole page again in the middle of a scroll.
+ */
+function PhoneDock({ slug, story, closing }: { slug: string; story: RefObject<HTMLElement | null>; closing: RefObject<HTMLElement | null> }) {
+  const reading = useInView(story, { margin: "0px 0px -40% 0px" });
+  const atClosing = useInView(closing);
+  const shown = reading && !atClosing;
+
   return (
     <div
       data-shown={shown}

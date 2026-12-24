@@ -3,12 +3,51 @@ const hintDelay = 500;
 
 export const prefersStillness = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/** Tells each card how far it is from the front: --away goes from 0 to 1, so it can shrink towards the side it is on. */
-export function showDistance(cards: HTMLElement[], at: number) {
-  cards.forEach((card, index) => {
-    card.style.setProperty("--away", String(Math.min(Math.abs(index - at), 1)));
-    card.dataset.side = index < at ? "left" : "right";
+type Move = [element: HTMLElement, keyframes: Keyframe[]];
+
+/** Words are gone well before their card has left, so they never show cut off at the side. */
+const wordsGone = 1 / 1.4;
+
+/** The movement of one part of a card while the track goes from the first card to the last. Away is -1 on its left side, 0 in front and 1 on its right side. */
+function whileSliding(index: number, last: number, style: (away: number) => Keyframe): Keyframe[] {
+  const moments = [0, index - 1, index - wordsGone, index, index + wordsGone, index + 1, last].filter((at) => at >= 0 && at <= last);
+  return [...new Set(moments)].sort((a, b) => a - b).map((at) => ({ offset: at / last, ...style(Math.min(Math.max(index - at, -1), 1)) }));
+}
+
+/** Pictures shrink a little towards the side they wait on, and words fade. */
+export function cardMoves(cards: HTMLElement[]): Move[] {
+  const last = cards.length - 1;
+  const still = prefersStillness();
+  if (last < 1) return [];
+  return cards.flatMap((card, index) =>
+    (Array.from(card.children) as HTMLElement[]).flatMap((part): Move[] => {
+      if (!part.classList.contains("ind-swipe-art")) return [[part, whileSliding(index, last, (away) => ({ opacity: Math.max(0, 1 - Math.abs(away) / wordsGone) }))]];
+      return still ? [] : [[part, whileSliding(index, last, (away) => ({ transform: `translateX(${-4 * away}%) scale(${1 - Math.abs(away) * 0.08})` }))]];
+    }),
+  );
+}
+
+/**
+ * Ties movements to a track, so they follow the finger. Where the browser can, it plays them itself, so they stay smooth
+ * even while the page is busy. For older browsers, call show on every scroll: from 0 at the first card to 1 at the last.
+ */
+export function followTrack(track: HTMLElement, moves: Move[]) {
+  // TypeScript does not know it yet, and Framer Motion declares it as something else.
+  const ScrollTimeline = window.ScrollTimeline as unknown as (new (options: { source: Element; axis: "x" }) => AnimationTimeline) | undefined;
+  const timeline = ScrollTimeline && new ScrollTimeline({ source: track, axis: "x" });
+  const animations = moves.map(([element, keyframes]) => {
+    if (timeline) return element.animate(keyframes, { fill: "both", timeline });
+    const animation = element.animate(keyframes, { fill: "both", duration: 1000 });
+    animation.pause();
+    return animation;
   });
+
+  return {
+    show: (progress: number) => {
+      if (!timeline) animations.forEach((animation) => (animation.currentTime = progress * 1000));
+    },
+    stop: () => animations.forEach((animation) => animation.cancel()),
+  };
 }
 
 /** Which card, if any, is at this point on the screen. */
@@ -22,6 +61,7 @@ export function cardAt(cards: (Element | null)[], { clientX, clientY }: MouseEve
 /** The first time the front card is in view, the row moves aside and springs back, to show that it slides. */
 export function hintOnce(track: HTMLElement, row: HTMLElement, front: Element | null) {
   let hint: Animation | undefined;
+  let needed = true;
   const inView = new IntersectionObserver(
     ([entry]) => {
       if (!entry.isIntersecting) return;
@@ -45,10 +85,12 @@ export function hintOnce(track: HTMLElement, row: HTMLElement, front: Element | 
   return {
     /** A touch may be the start of a slide or just of a scroll, so a hint that was about to begin waits a little longer. */
     postpone: () => {
-      if (cancelIfWaiting() && front) inView.observe(front);
+      if (needed && cancelIfWaiting() && front) inView.observe(front);
     },
     /** Once someone slides by themselves, no hint is needed. One already under way finishes, so nothing jumps. */
     skip: () => {
+      if (!needed) return;
+      needed = false;
       inView.disconnect();
       cancelIfWaiting();
     },

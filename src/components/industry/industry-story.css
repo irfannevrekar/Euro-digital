@@ -130,29 +130,25 @@
   }
 }
 
-/* Phones: the solution tabs stay in view, just under the site header whenever that is showing. */
+/* Phones: the solution tabs stay in view, just under the site header. useBelowHeader.ts moves them up while that is hidden. */
 .ind-tabs {
   position: sticky;
   top: 4rem;
 }
 
-html:has(header.-translate-y-full) .ind-tabs {
-  top: 0;
-}
-
 /*
- * Phones: the solutions sit side by side and slide. --at and --away come from useSwipePanels.ts and follow the finger.
- * The tabs' dark highlight is a window, one tab wide, onto a white copy of all three labels. The window glides one way and
- * the labels the other, so every letter it passes over stays in place and readable.
+ * Phones: the solutions sit side by side and slide. useSwipePanels.ts and sliding.ts move, shrink and fade these with the
+ * finger. will-change lets the graphics chip do that, without the page being drawn again.
+ * The tabs' dark highlight is a window, one tab wide, onto a white copy of all three labels.
  */
 .ind-tabs-lit {
   width: calc((100% - 2.5rem - 2 * var(--gap)) / 3);
-  translate: calc(var(--at, 0) * (100% + var(--gap))) 0;
+  will-change: transform;
 }
 
 .ind-tabs-lit > * {
   width: calc(300% + 2 * var(--gap));
-  translate: calc(var(--at, 0) * (100% + var(--gap)) / -3) 0;
+  will-change: transform;
 }
 
 .ind-swipe [data-stop] {
@@ -165,20 +161,13 @@ html:has(header.-translate-y-full) .ind-tabs {
   scroll-snap-stop: always;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .ind-swipe-art {
-    scale: calc(1 - var(--away, 0) * 0.08);
-    transform-origin: left center;
-  }
-
-  [data-side="left"] > .ind-swipe-art {
-    transform-origin: right center;
-  }
+.ind-swipe-art {
+  will-change: transform;
 }
 
 /* Only the picture of the next solution shows at the side. Its words would be cut off, so they fade in on the way. */
 .ind-swipe [role="tabpanel"] > :not(.ind-swipe-art) {
-  opacity: calc(1 - var(--away, 0) * 1.4);
+  will-change: opacity;
 }
 
 /* Moving backwards with a keyboard must not leave the focused control under the tabs. */
