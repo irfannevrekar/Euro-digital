@@ -3,7 +3,6 @@ import {
   ScanSearch, ScrollText, SlidersHorizontal, Users, Workflow, X,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
-import { useInView } from "framer-motion";
 import { useRef } from "react";
 import { openBookingModal } from "../../../constants/booking";
 import { gettingStartedSteps, integrationTools, standardBuildItems } from "../../../data/industries";
@@ -29,8 +28,6 @@ const card = "overflow-hidden rounded-3xl bg-white shadow-[0_20px_50px_-34px_rgb
 function PhoneStory({ industry, visuals }: { industry: IndustryItem; visuals: IndustryVisuals }) {
   const story = useRef<HTMLDivElement>(null);
   const closing = useRef<HTMLElement>(null);
-  const reading = useInView(story, { margin: "0px 0px -40% 0px" });
-  const atClosing = useInView(closing);
 
   return (
     <div ref={story} className="ind-story md:hidden" data-accent={visuals.accent}>
@@ -145,7 +142,7 @@ function PhoneStory({ industry, visuals }: { industry: IndustryItem; visuals: In
         </div>
       </section>
 
-      <PhoneDock slug={industry.slug} shown={reading && !atClosing} />
+      <PhoneDock slug={industry.slug} story={story} closing={closing} />
     </div>
   );
 }
