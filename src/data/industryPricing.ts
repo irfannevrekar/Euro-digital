@@ -1,12 +1,18 @@
+/** Picks the icon of a solution. */
 export type SolutionKind = "calling-agent" | "lead-generation" | "omnichannel";
 
-export type SolutionPrice = { setup: number; monthly: number };
+export type SolutionPrice = {
+  monthly: number;
+  setup: number;
+  /** How many chatbots this price includes, for a solution sold in more than one size. */
+  chatbots?: number;
+};
 
 type IndustryPricing = {
   /** The type of each solution, in page order, where it differs from the usual order. */
   kinds?: [SolutionKind, SolutionKind, SolutionKind];
-  /** Prices that differ from the standard ones, by solution type. */
-  solutions?: Partial<Record<SolutionKind, SolutionPrice>>;
+  /** Prices that differ from the standard ones, by position (1 to 3). */
+  solutions?: Partial<Record<number, SolutionPrice[]>>;
   /** Monthly add-on prices that differ from the standard one, by position (1 to 4). */
   addons?: Partial<Record<number, number>>;
 };
@@ -16,11 +22,11 @@ type IndustryPricing = {
  * server both read them from here. Amounts are before VAT, in `currency`.
  */
 export const industryPricing = {
-  currency: "AED",
+  currency: "USD",
   vatPercent: 5,
 
   /**
-   * Both approved by the owner on 22 December 2026. While one is false, the pages
+   * Both given by the owner on 24 December 2026. While one is false, the pages
    * say the prices are placeholders and the server refuses live payments, so set
    * it back to false when trying out new amounts.
    */
@@ -29,13 +35,17 @@ export const industryPricing = {
   /** Off the monthly solution fees when all three are chosen. Applied only once approved. */
   bundle: { percent: 10, approved: false },
 
-  solutions: {
-    "calling-agent": { setup: 4500, monthly: 2500 },
-    "lead-generation": { setup: 3000, monthly: 3500 },
-    omnichannel: { setup: 3500, monthly: 1800 },
-  } satisfies Record<SolutionKind, SolutionPrice>,
+  /** Solutions 1 to 3 as numbered on the page, whatever their type. The first size is the one chosen to begin with. */
+  solutions: [
+    [{ monthly: 97, setup: 997 }],
+    [{ monthly: 97, setup: 499 }],
+    [
+      { monthly: 97, setup: 299, chatbots: 1 },
+      { monthly: 97, setup: 799, chatbots: 3 },
+    ],
+  ] as SolutionPrice[][],
 
-  addonMonthly: 600,
+  addonMonthly: 49,
 
   /** By industry slug; an industry that is not listed uses the standard prices. */
   industries: {

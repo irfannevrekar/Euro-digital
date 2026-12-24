@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { industryPricing } from "../../src/data/industryPricing.js";
 import { getIndustryBySlug } from "../../src/data/industries.js";
 import { customerLimits, findCustomerErrors, type Customer } from "../../src/utils/checkoutCustomer.js";
-import { industryPaymentPath, isApproved, quoteOrder } from "../../src/utils/industryQuote.js";
+import { findSize, formatChatbots, getPrices, industryPaymentPath, isApproved, quoteOrder, type Selection } from "../../src/utils/industryQuote.js";
 import { endpoint, findCoupon, findVatRate, isLiveKey, PaymentError, readBody, stripe, type RequestLike } from "./_stripe.js";
 
 type Session = { id: string; url: string | null; amount_total: number };
@@ -35,9 +35,10 @@ export default endpoint("POST", async (request) => {
   const industry = getIndustryBySlug(String(body.industry));
   if (!industry) throw new PaymentError(422, "Choose an industry first.");
 
-  const selection = {
+  const selection: Selection = {
     solutions: readPositions(body.solutions, industry.solutions.length),
     addons: readPositions(body.addons, industry.addons.length),
+    chatbots: Number(body.chatbots) || undefined,
   };
   if (!selection.solutions.length) throw new PaymentError(422, "Choose at least one solution.", "solutions");
 
@@ -61,12 +62,16 @@ export default endpoint("POST", async (request) => {
   const orderId = createHash("sha256").update(`${String(body.orderId)}|${JSON.stringify([industry.slug, selection, customer])}`).digest("hex");
   const initials = industry.slug.split("-").map((word) => word[0]).join("").toUpperCase();
   const page = `${siteUrl(request)}${industryPaymentPath(industry.slug)}`;
-  const chosen = `solution=${selection.solutions.join()}&addon=${selection.addons.join()}`;
+  const chosen = `solution=${selection.solutions.join()}&addon=${selection.addons.join()}${selection.chatbots ? `&chatbots=${selection.chatbots}` : ""}`;
+  const chatbots = selection.solutions
+    .map((position) => findSize(getPrices(industry).solutions[position - 1].sizes, selection.chatbots).chatbots)
+    .find(Boolean);
 
   const metadata = {
     industry: industry.title,
     solutions: selection.solutions.map((position) => industry.solutions[position - 1].title).join(", ").slice(0, 500),
     addons: selection.addons.map((position) => industry.addons[position - 1].title).join(", ").slice(0, 500) || undefined,
+    included: chatbots && formatChatbots(chatbots),
     full_name: customer.fullName,
     company: customer.company || undefined,
     mobile: customer.phone,
@@ -102,7 +107,7 @@ export default endpoint("POST", async (request) => {
   );
 
   // Never send anyone to pay a different amount from the one they were shown. A
-  // percentage coupon may round each line, so it can differ by a fils per line.
+  // percentage coupon may round each line, so it can differ by a cent per line.
   const allowed = coupon ? quote.lines.length : 0;
   if (!session.url || Math.abs(session.amount_total - quote.dueToday) > allowed) {
     await stripe("POST", `checkout/sessions/${session.id}/expire`);
