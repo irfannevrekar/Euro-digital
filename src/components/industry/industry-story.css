@@ -130,6 +130,67 @@
   }
 }
 
+/* Phones: the solution tabs stay in view, just under the site header whenever that is showing. */
+.ind-tabs {
+  position: sticky;
+  top: 4rem;
+}
+
+html:has(header.-translate-y-full) .ind-tabs {
+  top: 0;
+}
+
+/*
+ * Phones: the solutions sit side by side and slide. --at and --away come from useSwipePanels.ts and follow the finger.
+ * The tabs' dark highlight is a window, one tab wide, onto a white copy of all three labels. The window glides one way and
+ * the labels the other, so every letter it passes over stays in place and readable.
+ */
+.ind-tabs-lit {
+  width: calc((100% - 2.5rem - 2 * var(--gap)) / 3);
+  translate: calc(var(--at, 0) * (100% + var(--gap))) 0;
+}
+
+.ind-tabs-lit > * {
+  width: calc(300% + 2 * var(--gap));
+  translate: calc(var(--at, 0) * (100% + var(--gap)) / -3) 0;
+}
+
+.ind-swipe [data-stop] {
+  position: absolute;
+  top: 0;
+  left: calc(var(--place) * (100% - 3rem));
+  width: 1px;
+  height: 1px;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ind-swipe-art {
+    scale: calc(1 - var(--away, 0) * 0.08);
+    transform-origin: left center;
+  }
+
+  [data-side="left"] > .ind-swipe-art {
+    transform-origin: right center;
+  }
+}
+
+/* Only the picture of the next solution shows at the side. Its words would be cut off, so they fade in on the way. */
+.ind-swipe [role="tabpanel"] > :not(.ind-swipe-art) {
+  opacity: calc(1 - var(--away, 0) * 1.4);
+}
+
+/* Moving backwards with a keyboard must not leave the focused control under the tabs. */
+.ind-swipe summary {
+  scroll-margin-top: 3.5rem;
+}
+
+/* Phones: while the floating buttons show, focused items stop above them. */
+html:has(.ind-dock[data-shown="true"]) {
+  scroll-padding-bottom: 6rem;
+}
+
 /* Questions: native disclosure, so answers stay in the page and findable. */
 .ind-question > summary {
   list-style: none;
