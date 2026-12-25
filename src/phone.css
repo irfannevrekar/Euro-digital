@@ -431,7 +431,7 @@
   }
 
   /*
-   * Home: services. The picture reaches the edges of the card, and the text waits behind "Read more" after three lines,
+   * Home: services. The picture reaches the edges of the card, and the text waits behind "Read more" after four lines,
    * so a whole card fits above the bar at the bottom of the screen.
    */
   .ph-service {
@@ -479,23 +479,23 @@
   }
 
   .ph-service-media button > span {
-    width: 3rem;
-    height: 3rem;
+    width: 3.5rem;
+    height: 3.5rem;
   }
 
   .ph-service-media button > span > svg {
-    width: 1.25rem;
-    height: 1.25rem;
+    width: 1.375rem;
+    height: 1.375rem;
   }
 
   .ph-service-body {
-    padding: 0.875rem 1rem 1rem;
+    padding: min(1.125rem, 4.4vw);
   }
 
   .ph-service-title {
-    margin-bottom: 0.5rem;
-    font-size: min(1.1875rem, 5.1vw);
-    line-height: 1.5rem;
+    margin-bottom: 0.625rem;
+    font-size: min(1.3125rem, 5.1vw);
+    line-height: 1.625rem;
   }
 
   .ph-service-title > span {
@@ -503,8 +503,8 @@
   }
 
   .ph-service-title > span > span:first-child {
-    width: 2.25rem;
-    height: 2.25rem;
+    width: 2.5rem;
+    height: 2.5rem;
     border-radius: 0.75rem;
   }
 
@@ -518,8 +518,8 @@
 
   .ph-service-text {
     padding: 0;
-    font-size: 0.9375rem;
-    line-height: 1.375rem;
+    font-size: 1rem;
+    line-height: 1.5rem;
     text-align: left;
     text-wrap: pretty;
   }
@@ -528,7 +528,7 @@
     display: -webkit-box;
     overflow: hidden;
     -webkit-box-orient: vertical;
-    -webkit-line-clamp: 3;
+    -webkit-line-clamp: 4;
   }
 
   .ph-service-details {
@@ -549,7 +549,7 @@
     justify-content: flex-start;
     padding: 0.1875rem 0;
     border: 0;
-    font-size: 0.875rem;
+    font-size: 0.9375rem;
     text-align: left;
   }
 
@@ -561,7 +561,7 @@
     justify-content: space-between;
     gap: 1rem;
     margin-top: auto;
-    padding-top: 0.25rem;
+    padding-top: 0.5rem;
   }
 
   /* Easy to hit, without taking the room for it. */
@@ -573,7 +573,7 @@
     align-items: center;
     gap: 0.25rem;
     color: var(--color-cyan-700);
-    font-size: 0.875rem;
+    font-size: 0.9375rem;
     font-weight: 700;
   }
 
@@ -587,19 +587,20 @@
 
   .ph-more > img {
     width: auto;
-    height: 1.25rem;
+    height: 1.375rem;
   }
 
   .ph-service-buttons {
     flex-wrap: nowrap;
     margin-top: 0;
-    padding-top: 0.625rem;
+    padding-top: 0.75rem;
     border: 0;
   }
 
   .ph-service-buttons > a,
   .ph-service-buttons > button {
     flex: 1 1 0;
+    height: 3rem;
     margin: 0;
     padding-inline: 0.25rem;
     border-radius: 9999px;
