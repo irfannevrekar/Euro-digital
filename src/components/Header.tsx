@@ -189,8 +189,11 @@ function Header() {
   return (
     <>
       <header
-        className={`fixed inset-x-0 top-0 z-50 border-b border-slate-200/80 bg-white/90 px-4 py-2.5 shadow-[0_8px_30px_rgba(15,31,56,0.06)] transition-transform duration-300 supports-[backdrop-filter]:backdrop-blur-xl md:px-10 md:py-3.5 ${
-          isHeaderVisible || isMobileMenuOpen ? "translate-y-0" : "-translate-y-full"
+        className={`fixed inset-x-0 top-0 z-50 border-b border-slate-200/80 bg-white/90 px-4 py-2.5 shadow-[0_8px_30px_rgba(15,31,56,0.06)] transition-transform duration-300 md:px-10 md:py-3.5 md:supports-[backdrop-filter]:backdrop-blur-xl ${
+          isHeaderVisible || isMobileMenuOpen
+            ? "translate-y-0 supports-[backdrop-filter]:backdrop-blur-xl"
+            : // Phones draw the blur again on every frame of a scroll, even up here, so there it goes once the header has left the screen.
+              "-translate-y-full max-md:[transition:translate_300ms_cubic-bezier(0.4,0,0.2,1),backdrop-filter_0s_300ms,-webkit-backdrop-filter_0s_300ms]"
         }`}
       >
       <div className="mx-auto flex max-w-7xl items-center justify-between">

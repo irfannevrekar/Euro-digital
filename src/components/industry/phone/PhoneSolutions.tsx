@@ -180,7 +180,7 @@ function PhoneSolutions({ industry, visuals }: { industry: IndustryItem; visuals
 
       {/* The picture is the card that slides. The words below it have no box of their own, so nothing looks tall and narrow. */}
       <div ref={frame} className="@container -mx-5 overflow-hidden">
-        <div ref={track} className="ind-swipe scrollbar-hide relative snap-x snap-mandatory overflow-x-auto overflow-y-hidden overscroll-x-contain">
+        <div ref={track} className="ind-swipe scrollbar-hide relative isolate snap-x snap-mandatory overflow-x-auto overflow-y-hidden overscroll-x-contain">
           {solutions.map((solution, index) => (
             <span key={solution.number} data-stop style={place(index)} aria-hidden="true" />
           ))}
