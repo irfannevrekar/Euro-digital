@@ -23,7 +23,6 @@ import { useEffect, useRef, useState, type CSSProperties, type ElementType, type
 import BunnyStreamPlayer from "./BunnyStreamPlayer";
 import TestimonialsSection from "./TestimonialsSection";
 import { phoneTitle } from "./industry/phone/headingSize";
-import PhoneActions from "./phone/PhoneActions";
 import PhoneMore from "./phone/PhoneMore";
 import PhoneRow from "./phone/PhoneRow";
 import SmallPicture from "./phone/SmallPicture";
@@ -449,8 +448,6 @@ function Sections({ onBookDemo }: SectionsProps) {
             hoverColor="var(--primary-green-darker)"
           />
         </div>
-
-        <PhoneActions booking="Book Demo" second={{ label: "Contact Us", to: "/contact" }} />
 
         <div className="ph-gutter mx-auto max-w-7xl space-y-10 px-6 max-md:space-y-8 md:px-12">
           <div className="ph-chips relative z-10 flex flex-wrap items-center justify-center gap-2" aria-label="Filter services by category">

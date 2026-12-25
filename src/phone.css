@@ -199,7 +199,7 @@
     color: #fff;
   }
 
-  /* While the bar at the bottom shows, focused items stop above it. */
+  /* While the bar at the bottom of the payment pages shows, focused items stop above it. */
   html:has(.ph-dock[data-shown="true"]) {
     scroll-padding-bottom: 6rem;
   }
@@ -432,7 +432,7 @@
 
   /*
    * Home: services. The picture reaches the edges of the card, and the text waits behind "Read more" after four lines,
-   * so a whole card fits above the bar at the bottom of the screen.
+   * so a whole card fits on the screen.
    */
   .ph-service {
     padding: 0;

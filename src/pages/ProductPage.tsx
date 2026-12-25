@@ -5,7 +5,6 @@ import FAQ from "../components/FAQ";
 import ServiceHeroVideo from "../components/ServiceHeroVideo";
 import { getFAQsByServiceId } from "../data/faqData";
 import { phoneTitle } from "../components/industry/phone/headingSize";
-import PhoneActions from "../components/phone/PhoneActions";
 import PhoneFold from "../components/phone/PhoneFold";
 import PhoneRow from "../components/phone/PhoneRow";
 import { BOOKING_URL as bookingUrl, openBookingModal } from "../constants/booking";
@@ -1511,7 +1510,7 @@ function ProductPage({
                 {detailedDescription}
               </p>
 
-              <div data-own-buttons className="flex gap-4 pt-4">
+              <div className="flex gap-4 pt-4">
                 <a
                   className="max-md:w-full"
                   href={bookingUrl}
@@ -1542,13 +1541,11 @@ function ProductPage({
         </div>
       </section>
 
-      <PhoneActions atOnce booking="Request a Demo" second={{ label: "Buy now", to: "#pricing" }} />
-
       {showWebsiteShowcase && <WebsiteBuilderShowcase />}
 
       {pricingVariant === "ghl" && <GrowthSolutionSection />}
 
-      <section id="pricing" data-own-buttons className="ph-section scroll-mt-32 bg-[#f7fbfd] py-16 md:py-24">
+      <section id="pricing" className="ph-section scroll-mt-32 bg-[#f7fbfd] py-16 md:py-24">
         <div className="ph-gutter max-w-7xl mx-auto px-6 md:px-12">
           {pricingVariant !== "ghl" && (
             <div className="ph-head mx-auto mb-12 max-w-3xl text-center md:mb-16">

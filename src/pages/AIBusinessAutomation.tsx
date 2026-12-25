@@ -4,7 +4,6 @@ import { getFAQsByServiceId } from "../data/faqData";
 import ServiceHeroVideo from "../components/ServiceHeroVideo";
 import { openBookingModal } from "../constants/booking";
 import { phoneTitle } from "../components/industry/phone/headingSize";
-import PhoneActions from "../components/phone/PhoneActions";
 import PhoneRow from "../components/phone/PhoneRow";
 import { paymentLink } from "../constants/payment";
 
@@ -95,7 +94,7 @@ function AIBusinessAutomation() {
                 </p>
               )}
 
-              <div data-own-buttons className="flex gap-4 pt-4 ">
+              <div className="flex gap-4 pt-4 ">
                 <button
                   onClick={openBookingModal}
                   className="ph-button touch-target touch-feedback rounded-full text-white font-medium px-6 py-2 shadow-lg transition-all hover:shadow-xl hover:scale-105 "
@@ -120,10 +119,8 @@ function AIBusinessAutomation() {
         </div>
       </section>
 
-      <PhoneActions atOnce booking={serviceData.primaryButtonText} second={{ label: "Buy now", to: "#pricing" }} />
-
       {/* Pricing Cards Section */}
-      <section data-own-buttons id="pricing" className="ph-section ph-plans py-16 md:py-24 bg-white scroll-mt-32">
+      <section id="pricing" className="ph-section ph-plans py-16 md:py-24 bg-white scroll-mt-32">
         <div className="ph-gutter max-w-7xl mx-auto px-6 md:px-12">
           {/* Heading */}
           <div className="ph-head mb-16">

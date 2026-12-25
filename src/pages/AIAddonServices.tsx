@@ -5,7 +5,6 @@ import ServiceHeroVideo from "../components/ServiceHeroVideo";
 import { ArrowRight, Check, Minus } from "lucide-react";
 import { openBookingModal } from "../constants/booking";
 import { phoneTitle } from "../components/industry/phone/headingSize";
-import PhoneActions from "../components/phone/PhoneActions";
 import PhoneRow from "../components/phone/PhoneRow";
 import { paymentLink } from "../constants/payment";
 
@@ -187,7 +186,7 @@ function AIAddonServices() {
                 </p>
               )}
 
-              <div data-own-buttons className="pt-4">
+              <div className="pt-4">
                 <button
                   type="button"
                   onClick={openBookingModal}
@@ -213,10 +212,8 @@ function AIAddonServices() {
         </div>
       </section>
 
-      <PhoneActions atOnce booking="Talk to Us" second={{ label: "Buy now", to: "#plans" }} />
-
       {/* Pricing comparison */}
-      <section id="plans" data-own-buttons className="ph-section pricing-section py-16 md:py-24 bg-white">
+      <section id="plans" className="ph-section pricing-section py-16 md:py-24 bg-white">
         <div className="ph-gutter max-w-7xl mx-auto px-6 md:px-8">
           <div className="pricing-heading">
             <div>

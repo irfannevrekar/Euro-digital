@@ -7,7 +7,6 @@ import { openBookingModal } from "../constants/booking";
 import { phoneTitle } from "../components/industry/phone/headingSize";
 import { usePhoneLayout } from "../components/industry/phone/usePhoneLayout";
 import { useFold } from "../components/phone/foldContext";
-import PhoneActions from "../components/phone/PhoneActions";
 import PhoneRow from "../components/phone/PhoneRow";
 import { paymentLink } from "../constants/payment";
 import {
@@ -246,7 +245,7 @@ function AIAutomatedChatbot() {
                 </p>
               )}
 
-              <div data-own-buttons className="flex gap-4 pt-4">
+              <div className="flex gap-4 pt-4">
                 <button
                   onClick={openBookingModal}
                   className="ph-button rounded-full text-black font-medium px-6 py-2 shadow-lg cursor-pointer"
@@ -271,10 +270,8 @@ function AIAutomatedChatbot() {
         </div>
       </section>
 
-      <PhoneActions atOnce booking={serviceData.primaryButtonText} second={{ label: "Buy now", to: "#plans" }} />
-
       {/* Stacking Cards Section */}
-      <section id="plans" data-own-buttons className="ph-section ph-plans bg-slate-50 py-16 md:py-24">
+      <section id="plans" className="ph-section ph-plans bg-slate-50 py-16 md:py-24">
         <div className="ph-gutter max-w-7xl mx-auto px-6 md:px-8">
           <div className="ph-head mx-auto mb-12 max-w-2xl text-center md:mb-14">
             <p className="ph-eyebrow mb-3 text-sm font-bold uppercase tracking-[0.18em] text-sky-700">
