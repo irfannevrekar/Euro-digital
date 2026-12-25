@@ -1,6 +1,7 @@
 import { Links, Meta, Outlet, Scripts, ScrollRestoration } from "react-router";
 import { createElement, type ReactNode } from "react";
 import "../src/index.css";
+import "../src/phone.css";
 
 const GA_MEASUREMENT_ID = "G-J0GMS15LJ0";
 

@@ -9,7 +9,7 @@ const toolIcons: Record<string, LucideIcon> = {
 
 function IncludedCard() {
   return (
-    <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-[0_1px_3px_rgba(0,0,0,0.06)]">
+    <div className="rounded-3xl border border-slate-200 bg-white p-6 max-md:p-5 shadow-[0_1px_3px_rgba(0,0,0,0.06)]">
       <MiniLabel>Included in every build</MiniLabel>
       <TickList items={standardBuildItems} small />
       <MiniLabel>Works with your tools</MiniLabel>

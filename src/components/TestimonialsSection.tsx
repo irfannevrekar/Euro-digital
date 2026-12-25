@@ -4,9 +4,11 @@ import {
   Cpu,
   Landmark,
   Lightbulb,
+  Quote,
   Truck,
 } from "lucide-react";
 import { useEffect, useRef, useState, type PointerEvent } from "react";
+import { usePhoneSlides } from "./phone/usePhoneSlides";
 
 const testimonials = [
   {
@@ -61,6 +63,9 @@ function TestimonialsSection() {
     outgoing: string | null;
   }>({ active: null, outgoing: null });
   const swipeStartRef = useRef<{ x: number; y: number } | null>(null);
+  // On phones the row slides by itself, and the page number follows it instead of the other way round.
+  const { track, region } = usePhoneSlides({ label: "Swipe through testimonials" });
+  const slidesByItself = () => track.current !== null && track.current.scrollWidth > track.current.clientWidth + 1 && getComputedStyle(track.current).overflowX === "auto";
 
   const setTestimonialBackground = (next: string | null) => {
     setTestimonialBackgrounds((current) => {
@@ -85,7 +90,7 @@ function TestimonialsSection() {
   const activePage = Math.min(index, totalPages - 1);
 
   const handleSwipeStart = (event: PointerEvent<HTMLDivElement>) => {
-    if (event.pointerType !== "touch") return;
+    if (event.pointerType !== "touch" || slidesByItself()) return;
     if ((event.target as HTMLElement).closest("button, a, input, textarea, select")) return;
     swipeStartRef.current = { x: event.clientX, y: event.clientY };
   };
@@ -104,10 +109,24 @@ function TestimonialsSection() {
     );
   };
 
+  const cardStep = () => {
+    const [first, second] = track.current?.firstElementChild?.children ?? [];
+    return (second as HTMLElement).offsetLeft - (first as HTMLElement).offsetLeft;
+  };
+
+  const handleScroll = () => {
+    if (slidesByItself()) setIndex(Math.round(track.current!.scrollLeft / cardStep()));
+  };
+
+  const showPage = (page: number) => {
+    if (slidesByItself()) track.current!.scrollTo({ left: page * cardStep(), behavior: "smooth" });
+    else setIndex(page);
+  };
+
   return (
     <section
       id="testimonials"
-      className="relative scroll-mt-32 overflow-hidden bg-[#0b1538] pb-20 pt-32 md:pb-24 md:pt-36"
+      className="ph-testimonials relative scroll-mt-32 overflow-hidden bg-[#0b1538] pb-20 pt-32 md:pb-24 md:pt-36"
       style={{
         backgroundImage:
           "radial-gradient(circle at 50% 120%, rgba(6, 182, 212, 0.22), transparent 32%)",
@@ -138,9 +157,9 @@ function TestimonialsSection() {
           aria-hidden="true"
         />
       )}
-      <div className="relative z-10 mx-auto max-w-6xl px-10 md:px-16">
-        <div className="mb-10 text-center md:mb-12">
-          <h2 className="text-4xl font-extrabold tracking-[-0.035em] text-white md:text-5xl">Testimonials</h2>
+      <div className="ph-gutter relative z-10 mx-auto max-w-6xl px-10 md:px-16">
+        <div className="ph-head mb-10 text-center md:mb-12">
+          <h2 className="ph-title text-4xl font-extrabold tracking-[-0.035em] text-white md:text-5xl">Testimonials</h2>
         </div>
 
         <div className="relative">
@@ -164,15 +183,18 @@ function TestimonialsSection() {
           </button>
 
           <div
-            className="overflow-hidden touch-pan-y"
+            ref={track}
+            className="ph-track overflow-hidden touch-pan-y"
+            onScroll={handleScroll}
             onPointerDown={handleSwipeStart}
             onPointerUp={handleSwipeEnd}
             onPointerCancel={() => { swipeStartRef.current = null; }}
             role="region"
             aria-label="Swipe through testimonials"
+            {...region}
           >
             <div
-              className="flex transition-transform duration-500 ease-out"
+              className="ph-row flex transition-transform duration-500 ease-out"
               style={{ transform: `translateX(-${activePage * (100 / visibleCards)}%)` }}
             >
               {testimonials.map((testimonial) => {
@@ -180,12 +202,16 @@ function TestimonialsSection() {
                 return (
                 <article key={testimonial.field} className="w-full shrink-0 px-3 md:w-1/2 lg:w-1/3">
                   <div
-                    className="group/testimonial flex h-full min-h-[25rem] flex-col rounded-2xl border border-slate-100 bg-white/90 p-6 text-left shadow-[0_12px_35px_rgba(0,0,0,0.16)] transition-[border-color,box-shadow] duration-300 hover:border-cyan-200 hover:shadow-[0_18px_42px_rgba(0,0,0,0.22)] md:min-h-[26rem] md:p-7"
-                    onPointerEnter={() => setTestimonialBackground(testimonial.image ?? null)}
+                    className="ph-quote group/testimonial flex h-full min-h-[25rem] flex-col rounded-2xl border border-slate-100 bg-white/90 p-6 text-left shadow-[0_12px_35px_rgba(0,0,0,0.16)] transition-[border-color,box-shadow] duration-300 hover:border-cyan-200 hover:shadow-[0_18px_42px_rgba(0,0,0,0.22)] md:min-h-[26rem] md:p-7"
+                    onPointerEnter={() => {
+                      // Under a finger that slides the row, the photo would only flash.
+                      if (!slidesByItself()) setTestimonialBackground(testimonial.image ?? null);
+                    }}
                     onPointerLeave={() => setTestimonialBackground(null)}
                   >
-                    <span className="font-serif text-4xl leading-none text-cyan-600" aria-hidden="true">“</span>
-                    <p className="mt-3 flex-1 text-[0.95rem] leading-7 text-slate-700">
+                    <Quote className="ph-quote-mark md:hidden" fill="currentColor" strokeWidth={0} aria-hidden="true" />
+                    <span className="font-serif text-4xl leading-none text-cyan-600 max-md:hidden" aria-hidden="true">“</span>
+                    <p className={`ph-quote-text mt-3 flex-1 text-[0.95rem] leading-7 text-slate-700 ${testimonial.text.length < 160 ? "ph-quote-short" : ""}`}>
                       {highlightIndex >= 0 ? (
                         <>
                           {testimonial.text.slice(0, highlightIndex)}
@@ -196,8 +222,8 @@ function TestimonialsSection() {
                         </>
                       ) : testimonial.text}
                     </p>
-                    <span className="mt-1 self-end font-serif text-4xl leading-none text-cyan-600" aria-hidden="true">”</span>
-                    <div className="mt-6 flex items-center gap-3 border-t border-slate-100 pt-4">
+                    <span className="mt-1 self-end font-serif text-4xl leading-none text-cyan-600 max-md:hidden" aria-hidden="true">”</span>
+                    <div className="ph-quote-from mt-6 flex items-center gap-3 border-t border-slate-100 pt-4">
                       <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-cyan-50 text-cyan-700 ring-1 ring-inset ring-cyan-100 transition-colors duration-300 group-hover/testimonial:bg-cyan-100 group-hover/testimonial:text-cyan-800 motion-reduce:transition-none">
                         <testimonial.icon className="h-5 w-5" strokeWidth={1.9} aria-hidden="true" />
                       </span>
@@ -213,12 +239,12 @@ function TestimonialsSection() {
           </div>
         </div>
 
-        <div className="mt-8 flex items-center justify-center gap-2" aria-label="Testimonial pages">
+        <div className="ph-dots mt-8 flex items-center justify-center gap-2" aria-label="Testimonial pages">
           {Array.from({ length: totalPages }, (_, page) => (
             <button
               type="button"
               key={page}
-              onClick={() => setIndex(page)}
+              onClick={() => showPage(page)}
               aria-label={`Show testimonial page ${page + 1}`}
               aria-current={activePage === page ? "true" : undefined}
               className="touch-target touch-feedback flex items-center justify-center rounded-full p-0 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300"

@@ -1,8 +1,14 @@
 import { motion, useReducedMotion } from "framer-motion";
+import type { ComponentProps, MouseEvent, ReactNode } from "react";
 import FAQ from "../components/FAQ";
 import { getFAQsByServiceId } from "../data/faqData";
 import ServiceHeroVideo from "../components/ServiceHeroVideo";
 import { openBookingModal } from "../constants/booking";
+import { phoneTitle } from "../components/industry/phone/headingSize";
+import { usePhoneLayout } from "../components/industry/phone/usePhoneLayout";
+import { useFold } from "../components/phone/foldContext";
+import PhoneActions from "../components/phone/PhoneActions";
+import PhoneRow from "../components/phone/PhoneRow";
 import { paymentLink } from "../constants/payment";
 import {
   ArrowRight,
@@ -33,6 +39,25 @@ function getFirstYearEstimate(setupPrice: string, monthlyPrice: string) {
 
 const CHATBOT_SETUP_CHECKOUT_URL =
   "https://buy.stripe.com/3cIfZb8zH8ir79KakecEw0h";
+
+/** On phones the features of all plans open together, right under this link. On wider screens they always show, and it jumps to them. */
+function IncludedFeaturesLink(link: ComponentProps<"a">) {
+  const { open, toggle } = useFold();
+  const isPhone = usePhoneLayout();
+  const openHere = isPhone && {
+    "aria-expanded": open,
+    onClick: (event: MouseEvent) => {
+      event.preventDefault();
+      toggle();
+    },
+  };
+  return <a {...link} {...openHere} />;
+}
+
+function IncludedFeatures({ className, children }: { className: string; children: ReactNode }) {
+  const { open } = useFold();
+  return <div className={`${className} ${open ? "" : "max-md:hidden"}`}>{children}</div>;
+}
 
 function AIAutomatedChatbot() {
   const prefersReducedMotion = useReducedMotion();
@@ -165,7 +190,7 @@ function AIAutomatedChatbot() {
       />
       {/* Service Content */}
       <section
-        className="py-16 md:py-24"
+        className="ph-hero py-16 md:py-24"
         style={{
           background:
             "linear-gradient(to right, white 50%, rgba(224, 242, 254, 0.6) 50%)",
@@ -181,8 +206,8 @@ function AIAutomatedChatbot() {
           >
             <div className="space-y-3">
               <h1
-                className="text-4xl md:text-5xl font-semibold"
-                style={{ color: "var(--primary-navy)" }}
+                className="ph-title text-4xl md:text-5xl font-semibold"
+                style={{ ...phoneTitle(serviceData.title), color: "var(--primary-navy)" }}
               >
                 {serviceData.title}
               </h1>
@@ -194,7 +219,7 @@ function AIAutomatedChatbot() {
               </p>
 
               {serviceData.features && (
-                <div className="space-y-3 ml-4">
+                <div className="ph-points space-y-3 ml-4">
                   <ul className="space-y-2">
                     {serviceData.features.map((feature, idx) => (
                       <li key={idx} className="flex items-start gap-2">
@@ -221,10 +246,10 @@ function AIAutomatedChatbot() {
                 </p>
               )}
 
-              <div className="flex gap-4 pt-4">
+              <div data-own-buttons className="flex gap-4 pt-4">
                 <button
                   onClick={openBookingModal}
-                  className="rounded-full text-black font-medium px-6 py-2 shadow-lg cursor-pointer"
+                  className="ph-button rounded-full text-black font-medium px-6 py-2 shadow-lg cursor-pointer"
                   style={{ backgroundColor: "var(--primary-blue)" }}
                 >
                   {serviceData.primaryButtonText}
@@ -246,23 +271,25 @@ function AIAutomatedChatbot() {
         </div>
       </section>
 
+      <PhoneActions atOnce booking={serviceData.primaryButtonText} second={{ label: "Buy now", to: "#plans" }} />
+
       {/* Stacking Cards Section */}
-      <section className="bg-slate-50 py-16 md:py-24">
-        <div className="max-w-7xl mx-auto px-6 md:px-8">
-          <div className="mx-auto mb-12 max-w-2xl text-center md:mb-14">
-            <p className="mb-3 text-sm font-bold uppercase tracking-[0.18em] text-sky-700">
+      <section id="plans" data-own-buttons className="ph-section ph-plans bg-slate-50 py-16 md:py-24">
+        <div className="ph-gutter max-w-7xl mx-auto px-6 md:px-8">
+          <div className="ph-head mx-auto mb-12 max-w-2xl text-center md:mb-14">
+            <p className="ph-eyebrow mb-3 text-sm font-bold uppercase tracking-[0.18em] text-sky-700">
               Clear pricing, built around your channels
             </p>
-            <h2 className="text-3xl font-bold tracking-tight text-slate-900 md:text-4xl">
+            <h2 className="ph-title text-3xl font-bold tracking-tight text-slate-900 md:text-4xl" style={phoneTitle("AI chatbot plans")}>
               AI chatbot plans
             </h2>
-            <p className="mt-4 text-base leading-7 text-slate-600 md:text-lg">
+            <p className="ph-text mt-4 text-base leading-7 text-slate-600 md:text-lg">
               Compare platform plans and see the setup and recurring costs up
               front.
             </p>
           </div>
 
-          <div className="grid items-stretch gap-5 md:grid-cols-2 xl:grid-cols-6 xl:gap-6">
+          <PhoneRow label="AI chatbot plans" className="grid items-stretch gap-5 md:grid-cols-2 xl:grid-cols-6 xl:gap-6">
             {chatbotPlans.map((plan, index) => (
               <motion.article
                 key={plan.name}
@@ -279,7 +306,7 @@ function AIAutomatedChatbot() {
                     : Math.min(index * 0.06, 0.24),
                   ease: "easeOut",
                 }}
-                className={`group relative flex h-full min-h-[600px] flex-col overflow-hidden rounded-2xl border bg-white shadow-sm transition duration-200 hover:-translate-y-1 hover:shadow-xl md:col-span-1 xl:col-span-2 ${
+                className={`ph-card ph-chatbot group relative flex h-full min-h-[600px] flex-col overflow-hidden rounded-2xl border bg-white shadow-sm transition duration-200 hover:-translate-y-1 hover:shadow-xl md:col-span-1 xl:col-span-2 ${
                   plan.badge
                     ? "border-sky-300 ring-1 ring-sky-100"
                     : "border-slate-200 hover:border-sky-300"
@@ -297,7 +324,7 @@ function AIAutomatedChatbot() {
                     {plan.badge}
                   </div>
                 )}
-                <div className="flex flex-1 flex-col p-6 sm:p-7">
+                <div className="ph-chatbot-top flex flex-1 flex-col p-6 sm:p-7">
                   <div className="flex items-start gap-4">
                     <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-sky-50 text-sky-700 ring-1 ring-sky-100">
                       <plan.icon
@@ -310,7 +337,7 @@ function AIAutomatedChatbot() {
                       <p className="mb-1 text-[10px] font-bold uppercase tracking-[0.14em] text-sky-700">
                         {plan.category}
                       </p>
-                      <h3 className="min-h-14 text-xl font-bold leading-7 text-slate-900">
+                      <h3 className="min-h-14 text-xl font-bold leading-7 text-slate-900 max-md:text-lg max-md:leading-6">
                         {plan.name}
                       </h3>
                       <p className="mt-2 min-h-14 text-sm leading-6 text-slate-600">
@@ -318,7 +345,7 @@ function AIAutomatedChatbot() {
                       </p>
                     </div>
                   </div>
-                  <div className="relative mt-6 grid grid-cols-[minmax(0,1fr)_2rem_minmax(0,1fr)] items-center gap-2 rounded-2xl border border-slate-200 bg-slate-50 p-3 sm:gap-3 sm:p-4">
+                  <div className="relative mt-6 grid grid-cols-[minmax(0,1fr)_2rem_minmax(0,1fr)] items-center gap-2 rounded-2xl border border-slate-200 bg-slate-50 p-3 max-[359px]:gap-1 max-[359px]:p-1.5 sm:gap-3 sm:p-4">
                     {plan.price === "Custom" ? (
                       <div className="col-span-3 rounded-xl border border-slate-200/80 bg-white px-4 py-4">
                         <div className="text-[10px] font-bold uppercase tracking-[0.12em] text-slate-500 sm:text-[11px]">
@@ -333,8 +360,8 @@ function AIAutomatedChatbot() {
                       </div>
                     ) : (
                       <>
-                        <div className="min-w-0 rounded-xl border border-slate-200/80 bg-white px-3 py-3 sm:px-4">
-                          <div className="mb-1.5 text-[10px] font-bold uppercase leading-4 tracking-[0.12em] text-slate-500 sm:text-[11px]">
+                        <div className="min-w-0 rounded-xl border border-slate-200/80 bg-white px-3 py-3 max-[359px]:px-2 sm:px-4">
+                          <div className="mb-1.5 text-[10px] font-bold uppercase leading-4 tracking-[0.12em] text-slate-500 max-[359px]:tracking-normal sm:text-[11px]">
                             One-time setup
                           </div>
                           <div className="text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl">
@@ -351,8 +378,8 @@ function AIAutomatedChatbot() {
                             aria-hidden="true"
                           />
                         </span>
-                        <div className="min-w-0 rounded-xl border border-slate-200/80 bg-white px-3 py-3 sm:px-4">
-                          <div className="mb-1.5 text-[10px] font-bold uppercase leading-4 tracking-[0.12em] text-slate-500 sm:text-[11px]">
+                        <div className="min-w-0 rounded-xl border border-slate-200/80 bg-white px-3 py-3 max-[359px]:px-2 sm:px-4">
+                          <div className="mb-1.5 text-[10px] font-bold uppercase leading-4 tracking-[0.12em] text-slate-500 max-[359px]:tracking-normal sm:text-[11px]">
                             Recurring fee
                           </div>
                           <div className="text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl">
@@ -383,7 +410,7 @@ function AIAutomatedChatbot() {
                       {getFirstYearEstimate(plan.setupPrice, plan.price)}
                     </span>
                   </div>
-                  <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <div className="ph-chatbot-buttons mt-6 grid grid-cols-1 gap-3 max-md:mt-4 sm:grid-cols-2">
                     {plan.setupCheckoutUrl ? (
                       <>
                         <a
@@ -415,7 +442,7 @@ function AIAutomatedChatbot() {
                         {plan.buttonLabel || "Book a Consultation"}
                       </button>
                     )}
-                    <a
+                    <IncludedFeaturesLink
                       href={`#${plan.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-features`}
                       aria-label={`View included features for ${plan.name}`}
                       className={`group inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-lg border border-slate-300 px-3 py-3 text-center text-sm font-bold text-slate-800 transition duration-200 hover:-translate-y-0.5 hover:border-sky-500 hover:bg-sky-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2 ${plan.setupCheckoutUrl ? "sm:col-span-2" : ""}`}
@@ -425,10 +452,10 @@ function AIAutomatedChatbot() {
                         className="h-4 w-4 transition-transform group-hover:translate-x-0.5"
                         aria-hidden="true"
                       />
-                    </a>
+                    </IncludedFeaturesLink>
                   </div>
                 </div>
-                <div className="flex-1 border-t border-slate-200 bg-slate-50/70 px-6 py-6 sm:px-7">
+                <IncludedFeatures className="flex-1 border-t border-slate-200 bg-slate-50/70 px-6 py-6 sm:px-7">
                   <div
                     id={`${plan.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-features`}
                     className="mb-4 flex scroll-mt-28 items-center justify-between gap-3"
@@ -457,12 +484,12 @@ function AIAutomatedChatbot() {
                       </li>
                     ))}
                   </ul>
-                </div>
+                </IncludedFeatures>
               </motion.article>
             ))}
-          </div>
+          </PhoneRow>
 
-          <aside className="mt-10 flex flex-col gap-5 rounded-2xl border border-sky-100 bg-gradient-to-r from-sky-50 via-white to-cyan-50 p-6 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:px-8">
+          <aside className="mt-10 max-md:mt-0 flex flex-col gap-5 rounded-2xl border border-sky-100 bg-gradient-to-r from-sky-50 via-white to-cyan-50 p-6 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:px-8">
             <div className="flex items-start gap-4">
               <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white text-sky-700 shadow-sm ring-1 ring-sky-100">
                 <CircleHelp className="h-5 w-5" aria-hidden="true" />
@@ -480,7 +507,7 @@ function AIAutomatedChatbot() {
             <button
               type="button"
               onClick={openBookingModal}
-              className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-5 py-3 text-sm font-bold text-slate-800 transition hover:border-sky-500 hover:bg-sky-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2"
+              className="ph-button inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-5 py-3 text-sm font-bold text-slate-800 transition hover:border-sky-500 hover:bg-sky-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2"
             >
               Get plan guidance
               <ArrowRight className="h-4 w-4" aria-hidden="true" />

@@ -4,6 +4,10 @@ import { Check, ChevronLeft, ChevronRight, DollarSign, Eye, Funnel, MessageCircl
 import FAQ from "../components/FAQ";
 import ServiceHeroVideo from "../components/ServiceHeroVideo";
 import { getFAQsByServiceId } from "../data/faqData";
+import { phoneTitle } from "../components/industry/phone/headingSize";
+import PhoneActions from "../components/phone/PhoneActions";
+import PhoneFold from "../components/phone/PhoneFold";
+import PhoneRow from "../components/phone/PhoneRow";
 import { BOOKING_URL as bookingUrl, openBookingModal } from "../constants/booking";
 import { paymentLink } from "../constants/payment";
 
@@ -282,23 +286,23 @@ const GrowthSolutionSection = memo(function GrowthSolutionSection() {
   };
 
   return (
-    <section className="bg-white px-6 py-16 md:px-12 md:py-20">
+    <section className="ph-section ph-gutter bg-white px-6 py-16 md:px-12 md:py-20">
       <div className="mx-auto max-w-6xl text-center">
-        <h2 className="mx-auto max-w-4xl text-4xl font-bold leading-tight text-slate-900 md:text-5xl">
+        <h2 style={phoneTitle("Your all-in-one solution for")} className="ph-title mx-auto max-w-4xl text-4xl font-bold leading-tight text-slate-900 md:text-5xl">
           Your all-in-one solution for
           <span className="block text-slate-700">business growth</span>
         </h2>
-        <p className="mt-4 text-lg font-medium text-slate-500">
+        <p className="ph-text mt-4 text-lg font-medium text-slate-500">
           All the tools you need in one AI-powered platform
         </p>
 
-        <div className="mt-10 flex flex-wrap justify-center gap-5">
+        <div className="ph-chips mt-10 flex flex-wrap justify-center gap-5 max-md:mt-5 max-md:gap-2">
           {growthTabs.map((tab) => (
             <button
               key={tab.name}
               type="button"
               onClick={() => setActiveTab(tab)}
-              className={`touch-target touch-feedback min-w-[132px] rounded-md border px-8 py-3 text-sm font-black text-slate-900 transition-all ${
+              className={`touch-target touch-feedback min-w-[132px] rounded-md border px-8 py-3 text-sm font-black text-slate-900 transition-all max-md:min-w-0 max-md:rounded-full max-md:px-5 max-md:py-2.5 max-md:shadow-none ${
                 activeTab.name === tab.name ? activeClass : "border-slate-200 bg-slate-50 hover:bg-white"
               }`}
             >
@@ -307,20 +311,20 @@ const GrowthSolutionSection = memo(function GrowthSolutionSection() {
           ))}
         </div>
 
-        <div className="mt-9 rounded-[24px] border border-slate-200 bg-[#f7f7f8] px-7 py-8 text-left md:px-14 md:py-12">
-          <div className="grid items-center gap-10 lg:grid-cols-[0.9fr_1.1fr]">
+        <div className="mt-9 rounded-[24px] border border-slate-200 bg-[#f7f7f8] px-7 py-8 text-left max-md:mt-5 max-md:px-5 max-md:py-6 md:px-14 md:py-12">
+          <div className="grid items-center gap-10 max-md:gap-6 lg:grid-cols-[0.9fr_1.1fr]">
             <div>
-              <div className={`mb-7 flex h-11 w-11 items-center justify-center rounded-full ${iconClass}`}>
+              <div className={`mb-7 max-md:mb-4 flex h-11 w-11 items-center justify-center rounded-full ${iconClass}`}>
                 {renderIcon()}
               </div>
-              <h3 className="max-w-xl text-3xl font-black leading-tight text-slate-900 md:text-[28px]">
+              <h3 className="max-w-xl text-3xl font-black leading-tight text-slate-900 max-md:text-balance max-md:text-[1.375rem] md:text-[28px]">
                 {activeTab.title}
               </h3>
-              <p className="mt-6 max-w-lg text-base font-medium leading-snug text-slate-600">
+              <p className="mt-6 max-w-lg text-base font-medium leading-snug text-slate-600 max-md:mt-2">
                 {activeTab.description}
               </p>
 
-              <div className="mt-6 grid gap-x-10 gap-y-1 text-sm font-medium text-slate-600 sm:grid-cols-2">
+              <div className="mt-6 grid gap-x-10 gap-y-1 text-sm font-medium text-slate-600 max-md:mt-4 max-md:gap-y-1.5 sm:grid-cols-2">
                 {activeTab.tools.map((tool) => (
                   <div key={tool} className="flex items-start gap-2">
                     <span className="mt-0.5 flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full bg-slate-900 text-white">
@@ -337,18 +341,18 @@ const GrowthSolutionSection = memo(function GrowthSolutionSection() {
                   event.preventDefault();
                   openBookingModal();
                 }}
-                className="mt-9 inline-flex"
+                className="mt-9 inline-flex max-md:mt-6 max-md:flex"
               >
-                <button className="cursor-pointer inline-flex items-center gap-1 rounded-lg bg-[#06233d] px-10 py-4 text-sm font-black text-white transition-colors hover:bg-[#0b3154] ">
+                <button className="ph-button cursor-pointer inline-flex items-center gap-1 rounded-lg bg-[#06233d] px-10 py-4 text-sm font-black text-white transition-colors hover:bg-[#0b3154] ">
                   Start 14 Day Free Trial
                   <ChevronRight className="h-4 w-4 stroke-[3]" />
                 </button>
               </a>
             </div>
 
-            <div className="relative min-h-[315px] overflow-hidden bg-gradient-to-r from-transparent via-white/40 to-transparent">
+            <div className="relative min-h-[315px] max-md:min-h-[15rem] overflow-hidden bg-gradient-to-r from-transparent via-white/40 to-transparent">
               {activeTab.name === "Capture" ? (
-                <div className="flex min-h-[315px] flex-col justify-center gap-4 sm:contents">
+                <div className="flex min-h-[315px] max-md:min-h-[15rem] flex-col justify-center gap-4 sm:contents">
               <div className="flex items-start gap-3 sm:absolute sm:left-[11%] sm:top-[25%]">
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-slate-200 bg-white text-xl shadow-sm">
                   ↑↑
@@ -403,13 +407,13 @@ function breakAfterSlash(text: string) {
 
 function GhlPricingTable() {
   return (
-    <div className="mx-auto w-full max-w-7xl overflow-hidden rounded-b-2xl border-t-[7px] border-[#0f8bd8] bg-[#061421] px-3 pb-14 pt-8 text-white shadow-2xl md:px-4 md:pb-16 lg:px-6 xl:px-14">
-      <h2 className="mb-8 text-center text-3xl font-black tracking-wide text-slate-100 md:text-[36px]">
+    <div className="mx-auto w-full max-w-7xl overflow-hidden rounded-b-2xl border-t-[7px] border-[#0f8bd8] bg-[#061421] px-3 pb-14 pt-8 max-md:rounded-3xl max-md:border-t-0 max-md:px-5 max-md:pb-6 max-md:shadow-none text-white shadow-2xl md:px-4 md:pb-16 lg:px-6 xl:px-14">
+      <h2 className="ph-title mb-8 text-center text-3xl font-black tracking-wide text-slate-100 md:text-[36px]" style={phoneTitle("What's included with ED-CRM")}>
         What&apos;s included with ED-CRM
       </h2>
 
       <div>
-        <div className={`grid items-center px-2.5 pb-4 text-xs font-black sm:px-3 tracking-wide text-slate-100 sm:text-base md:px-4 lg:px-5 lg:text-lg ${ghlGridColumns}`}>
+        <div className={`grid items-center px-2.5 pb-4 text-xs font-black max-md:mt-6 max-md:px-0 max-md:pb-2.5 sm:px-3 tracking-wide text-slate-100 sm:text-base md:px-4 lg:px-5 lg:text-lg ${ghlGridColumns}`}>
           <div>Features</div>
           <div className="max-md:hidden">Replaces</div>
           <div className="max-md:px-1 max-[359px]:px-0">Other tools</div>
@@ -419,7 +423,7 @@ function GhlPricingTable() {
           </div>
         </div>
 
-        <div className="space-y-2.5">
+        <div className="ph-compare space-y-2.5">
           {ghlRows.map((row, rowIndex) => (
             <div
               key={row.feature}
@@ -479,15 +483,16 @@ function GhlPricingTable() {
         </div>
       </div>
 
-      <div className="mt-10 flex justify-center">
+      <div className="mt-10 flex justify-center max-md:mt-6">
         <a
+          className="max-md:w-full"
           href={bookingUrl}
           onClick={(event) => {
             event.preventDefault();
             openBookingModal();
           }}
         >
-          <button className="inline-flex items-center gap-1 rounded-md bg-white px-8 py-4 text-xs font-bold text-slate-950 transition-colors hover:bg-slate-100 cursor-pointer">
+          <button className="ph-button inline-flex items-center gap-1 rounded-md bg-white px-8 py-4 text-xs font-bold text-slate-950 transition-colors hover:bg-slate-100 cursor-pointer">
             Start 14 Day Free Trial
             <ChevronRight className="h-4 w-4 stroke-[3]" />
           </button>
@@ -1316,25 +1321,25 @@ const WebsiteBuilderShowcase = memo(function WebsiteBuilderShowcase() {
   }, [previewIndex]);
 
   return (
-    <section className="bg-white px-6 py-16 md:px-12 md:py-24">
+    <section className="ph-section ph-gutter bg-white px-6 py-16 md:px-12 md:py-24">
       <div className="mx-auto max-w-7xl">
-        <div className="mx-auto mb-12 max-w-3xl text-center">
-          <span className="inline-flex rounded-full bg-sky-100 px-4 py-2 text-xs font-black uppercase tracking-[0.2em] text-sky-700">
+        <div className="ph-head mx-auto mb-12 max-w-3xl text-center">
+          <span className="max-md:mb-3 max-md:px-3 max-md:py-1.5 max-md:text-[11px] max-md:tracking-[0.16em] inline-flex rounded-full bg-sky-100 px-4 py-2 text-xs font-black uppercase tracking-[0.2em] text-sky-700">
             Features &amp; Benefits
           </span>
-          <h2 className="mt-5 text-4xl font-black leading-tight text-slate-950 md:text-5xl">
+          <h2 className="ph-title mt-5 text-4xl font-black leading-tight text-slate-950 md:text-5xl" style={phoneTitle("Build faster. Launch smarter. Convert more.")}>
             Build faster. Launch smarter. Convert more.
           </h2>
-          <p className="mt-4 text-lg font-medium leading-8 text-slate-600">
+          <p className="ph-text mt-4 text-lg font-medium leading-8 text-slate-600">
             From a single prompt to a full, branded site—templates, multi-page flows, prompt-based edits, and CRM-ready handoff are built in, so you spend less time building and more time growing.
           </p>  
         </div>
 
-        <div className="grid gap-7 lg:grid-cols-3">
+        <PhoneRow label="Features & Benefits" className="grid gap-7 lg:grid-cols-3">
           {websiteShowcases.map((site) => (
             <div
               key={site.label}
-              className="overflow-hidden rounded-[28px] border border-slate-200 bg-white shadow-[0_24px_80px_rgba(15,23,42,0.12)] transition-all duration-300 hover:shadow-xl"
+              className="ph-card overflow-hidden rounded-[28px] border border-slate-200 bg-white shadow-[0_24px_80px_rgba(15,23,42,0.12)] transition-all duration-300 hover:shadow-xl"
             >
               <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4 text-[10px] font-black uppercase tracking-[0.18em] text-slate-500">
                 <span>{site.label}</span>
@@ -1345,7 +1350,7 @@ const WebsiteBuilderShowcase = memo(function WebsiteBuilderShowcase() {
                 <img
                   src={site.image}
                   alt={`${site.label} website example`}
-                  className="h-[360px] w-full object-cover object-top md:h-[440px]"
+                  className="h-[360px] w-full object-cover object-top max-md:aspect-[5/4] max-md:h-auto md:h-[440px]"
                   loading="lazy"
                   decoding="async"
                 />
@@ -1364,7 +1369,7 @@ const WebsiteBuilderShowcase = memo(function WebsiteBuilderShowcase() {
               </div>
             </div>
           ))}
-        </div>
+        </PhoneRow>
       </div>
 
       <AnimatePresence>
@@ -1468,7 +1473,7 @@ function ProductPage({
       />
 
       <section
-        className="py-16 md:py-24"
+        className="ph-hero py-16 md:py-24"
         style={{ background: "linear-gradient(to right, white 50%, rgba(224, 242, 254, 0.6) 50%)" }}
       >
         <div className="max-w-7xl mx-auto px-6 md:px-8">
@@ -1479,14 +1484,14 @@ function ProductPage({
             className="grid md:grid-cols-[0.75fr_1.25fr] gap-10 lg:gap-14 items-center"
           >
             <div className="space-y-3">
-              <h1 className="text-4xl md:text-5xl font-semibold" style={{ color: "var(--primary-navy)" }}>
+              <h1 className="ph-title text-4xl md:text-5xl font-semibold" style={{ ...phoneTitle(title), color: "var(--primary-navy)" }}>
                 {title}
               </h1>
               <p className="text-lg leading-relaxed" style={{ color: "var(--text-secondary)" }}>
                 {description}
               </p>
 
-              <ul className="space-y-2 ml-4">
+              <ul className="ph-points space-y-2 ml-4">
                 {features.map((feature, index) => {
                   const FeatureIcon = featureIcons?.[index];
                   return (
@@ -1506,8 +1511,9 @@ function ProductPage({
                 {detailedDescription}
               </p>
 
-              <div className="flex gap-4 pt-4">
+              <div data-own-buttons className="flex gap-4 pt-4">
                 <a
+                  className="max-md:w-full"
                   href={bookingUrl}
                   onClick={(event) => {
                     event.preventDefault();
@@ -1515,7 +1521,7 @@ function ProductPage({
                   }}
                 >
                   <button
-                    className="rounded-full text-black font-medium px-6 py-2 shadow-lg cursor-pointer"
+                    className="ph-button rounded-full text-black font-medium px-6 py-2 shadow-lg cursor-pointer"
                     style={{ backgroundColor: "var(--primary-blue)" }}
                   >
                     Request a Demo
@@ -1536,22 +1542,24 @@ function ProductPage({
         </div>
       </section>
 
+      <PhoneActions atOnce booking="Request a Demo" second={{ label: "Buy now", to: "#pricing" }} />
+
       {showWebsiteShowcase && <WebsiteBuilderShowcase />}
 
       {pricingVariant === "ghl" && <GrowthSolutionSection />}
 
-      <section id="pricing" className="scroll-mt-32 bg-[#f7fbfd] py-16 md:py-24">
-        <div className="max-w-7xl mx-auto px-6 md:px-12">
+      <section id="pricing" data-own-buttons className="ph-section scroll-mt-32 bg-[#f7fbfd] py-16 md:py-24">
+        <div className="ph-gutter max-w-7xl mx-auto px-6 md:px-12">
           {pricingVariant !== "ghl" && (
-            <div className="mx-auto mb-12 max-w-3xl text-center md:mb-16">
-              <p className="mb-3 text-xs font-extrabold uppercase tracking-[0.2em] text-[#129fc6]">
+            <div className="ph-head mx-auto mb-12 max-w-3xl text-center md:mb-16">
+              <p className="ph-eyebrow mb-3 text-xs font-extrabold uppercase tracking-[0.2em] text-[#129fc6]">
                 Simple, transparent pricing
               </p>
-              <h2 className="text-4xl font-bold leading-tight text-slate-950 md:text-5xl">
+              <h2 className="ph-title text-4xl font-bold leading-tight text-slate-950 md:text-5xl" style={phoneTitle(pricingTitle)}>
                 {pricingTitle}
               </h2>
               {pricingSubtitle && (
-                <p className="mx-auto mt-4 max-w-2xl text-lg leading-8 text-slate-600">
+                <p className="ph-text mx-auto mt-4 max-w-2xl text-lg leading-8 text-slate-600">
                   {pricingSubtitle}
                 </p>
               )}
@@ -1559,27 +1567,27 @@ function ProductPage({
           )}
 
           {pricingVariant === "ghl" ? (
-            <div className="space-y-12">
-              <div className="-mx-6 overflow-x-auto px-6 pb-2 md:mx-0 md:px-0">
+            <div className="space-y-12 max-md:space-y-10">
+              <div className="-mx-6 overflow-x-auto px-6 pb-2 max-md:mx-0 max-md:px-0 max-md:pb-0 md:mx-0 md:px-0">
                 <GhlPricingTable />
               </div>
 
-              <div className="mx-auto max-w-3xl text-center">
-                <h2 className="text-4xl font-black leading-tight text-slate-900 md:text-5xl">
+              <div className="ph-head mx-auto max-w-3xl text-center">
+                <h2 className="ph-title text-4xl font-black leading-tight text-slate-900 md:text-5xl" style={phoneTitle(pricingTitle)}>
                   {pricingTitle}
                 </h2>
                 {pricingSubtitle && (
-                  <p className="mt-4 text-lg leading-8 text-slate-600">
+                  <p className="ph-text mt-4 text-lg leading-8 text-slate-600">
                     {pricingSubtitle}
                   </p>
                 )}
               </div>
 
-              <div className="mx-auto grid max-w-5xl gap-6 lg:grid-cols-2">
+              <PhoneRow label={pricingTitle} className="mx-auto grid max-w-5xl gap-6 lg:grid-cols-2">
                 {plans.map((plan) => (
                   <div
                     key={plan.name}
-                    className={`flex h-full flex-col rounded-2xl border bg-white p-7 shadow-sm transition-all duration-300 ease-out hover:-translate-y-2 hover:scale-[1.02] hover:border-[#18b6e3] hover:shadow-[0_28px_80px_rgba(24,182,227,0.28)] ${
+                    className={`ph-card ph-crm-plan flex h-full flex-col rounded-2xl border bg-white p-7 shadow-sm transition-all duration-300 ease-out hover:-translate-y-2 hover:scale-[1.02] hover:border-[#18b6e3] hover:shadow-[0_28px_80px_rgba(24,182,227,0.28)] ${
                       plan.highlighted
                         ? "border-[#18b6e3] shadow-[0_20px_70px_rgba(24,182,227,0.18)]"
                         : "border-slate-200 hover:shadow-md"
@@ -1635,7 +1643,8 @@ function ProductPage({
                     </a>
 
                     <div className="mt-7 border-t border-slate-200 pt-6">
-                      <p className="mb-4 text-sm font-bold text-slate-900">Plan highlights:</p>
+                      <p className="mb-4 text-sm font-bold text-slate-900 max-md:hidden">Plan highlights:</p>
+                      <PhoneFold label="Plan highlights:">
                       <ul className="space-y-3">
                         {plan.features.map((feature) => (
                           <li key={feature} className="flex items-start gap-3 text-sm leading-6 text-slate-600">
@@ -1644,10 +1653,11 @@ function ProductPage({
                           </li>
                         ))}
                       </ul>
+                      </PhoneFold>
                     </div>
                   </div>
                 ))}
-              </div>
+              </PhoneRow>
             </div>
           ) : pricingVariant === "stacked" ? (
             <div className="space-y-8">
@@ -1830,11 +1840,11 @@ function ProductPage({
               </div>
             </div>
           ) : (
-            <div className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-3">
+            <PhoneRow label={pricingTitle} className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-3">
               {plans.map((plan) => (
                 <div
                   key={plan.name}
-                  className={`relative flex h-full flex-col overflow-hidden rounded-2xl border bg-white transition-all duration-300 hover:-translate-y-1 ${plan.highlighted ? "border-[#18b6e3] shadow-[0_18px_50px_rgba(24,182,227,0.18)] hover:shadow-[0_24px_65px_rgba(24,182,227,0.24)]" : "border-slate-200 shadow-sm hover:border-slate-300 hover:shadow-lg"}`}
+                  className={`ph-card relative flex h-full flex-col overflow-hidden rounded-2xl border bg-white transition-all duration-300 hover:-translate-y-1 ${plan.highlighted ? "border-[#18b6e3] shadow-[0_18px_50px_rgba(24,182,227,0.18)] hover:shadow-[0_24px_65px_rgba(24,182,227,0.24)]" : "border-slate-200 shadow-sm hover:border-slate-300 hover:shadow-lg"}`}
                 >
                   {plan.highlighted && (
                     <div className="absolute inset-x-0 top-0 z-10 bg-[#18b6e3] px-6 py-2.5 text-center text-xs font-extrabold uppercase tracking-[0.12em] text-white">
@@ -1842,7 +1852,7 @@ function ProductPage({
                     </div>
                   )}
 
-                  <div className="p-7 pb-5 pt-[3.25rem] md:p-8 md:pb-6 md:pt-[3.25rem]">
+                  <div className={`ph-plan-top ${plan.highlighted ? "ph-plan-badged" : ""} p-7 pb-5 pt-[3.25rem] md:p-8 md:pb-6 md:pt-[3.25rem]`}>
                     <h3 className="text-2xl font-bold leading-tight text-slate-950">{plan.name}</h3>
                     <p className="mt-3 min-h-[72px] text-[15px] leading-6 text-slate-600">
                       {plan.description}
@@ -1875,7 +1885,7 @@ function ProductPage({
                       )}
                     </div>
 
-                    <div className={`grid gap-3 pt-1 ${plan.price === "Custom" ? "grid-cols-1" : "grid-cols-2"}`}>
+                    <div className={`ph-plan-buttons grid gap-3 pt-1 max-md:pt-4 ${plan.price === "Custom" ? "grid-cols-1" : "grid-cols-2"}`}>
                       <a
                         href={plan.checkoutUrl ?? bookingUrl}
                         target="_blank"
@@ -1908,7 +1918,7 @@ function ProductPage({
                     </div>
                   </div>
 
-                  <div className="flex-grow border-t border-slate-200 px-7 pb-9 pt-6 md:px-8">
+                  <div className="ph-plan-list flex-grow border-t border-slate-200 px-7 pb-9 pt-6 md:px-8">
                     <p className="mb-4 text-xs font-extrabold uppercase tracking-[0.14em] text-slate-500">What’s included</p>
                     <ul className="space-y-3.5">
                       {plan.features.map((feature) => (
@@ -1921,7 +1931,7 @@ function ProductPage({
                   </div>
                 </div>
               ))}
-            </div>
+            </PhoneRow>
           )}
         </div>
       </section>

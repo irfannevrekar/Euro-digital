@@ -64,7 +64,7 @@ function OrderSummary({ industry, selection, quote, coupon, error, isSending }: 
   const ButtonIcon = isSending ? LoaderCircle : Lock;
 
   return (
-    <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-[0_1px_3px_rgba(0,0,0,0.06)] lg:sticky lg:top-[6.5rem]">
+    <div id="order-summary" className="rounded-3xl border border-slate-200 bg-white p-6 shadow-[0_1px_3px_rgba(0,0,0,0.06)] max-md:p-5 lg:sticky lg:top-[6.5rem]">
       <div className="flex items-center gap-3.5 border-b border-slate-200 pb-4">
         <img src={industry.image} alt="" width={56} height={56} className="h-14 w-14 shrink-0 rounded-[0.875rem] bg-slate-100 object-cover" />
         <div>

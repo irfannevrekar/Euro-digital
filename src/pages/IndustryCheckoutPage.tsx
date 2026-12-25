@@ -9,11 +9,13 @@ import CustomerFields from "../components/checkout/CustomerFields";
 import IncludedCard from "../components/checkout/IncludedCard";
 import OrderSummary from "../components/checkout/OrderSummary";
 import PaymentResult from "../components/checkout/PaymentResult";
+import PhoneTotal from "../components/checkout/PhoneTotal";
 import SolutionOptions from "../components/checkout/SolutionOptions";
+import { phoneTitle } from "../components/industry/phone/headingSize";
 import { industryPricing } from "../data/industryPricing";
 import type { IndustryItem } from "../data/industries";
 import { findCustomerErrors, type Customer, type CustomerErrors } from "../utils/checkoutCustomer";
-import { getPrices, quoteOrder, type Coupon, type Selection } from "../utils/industryQuote";
+import { formatCents, getPrices, quoteOrder, type Coupon, type Selection } from "../utils/industryQuote";
 
 const emptyCustomer: Customer = { email: "", fullName: "", company: "", phone: "", referralCode: "", couponCode: "" };
 
@@ -230,13 +232,13 @@ function IndustryCheckoutPage({ industry }: { industry: IndustryItem }) {
         </p>
       )}
 
-      <section className="relative overflow-hidden bg-(--primary-navy-dark) pb-16 pt-8 text-white">
+      <section className="relative overflow-hidden bg-(--primary-navy-dark) pb-16 pt-8 text-white max-md:pb-8 max-md:pt-6">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -right-[10%] -top-[40%] h-[38rem] w-[38rem] rounded-full bg-[radial-gradient(circle,rgba(34,211,238,0.18),transparent_65%)]"
         />
-        <div className="relative mx-auto max-w-7xl px-6 md:px-12">
-          <div className="mb-10 flex flex-wrap items-center justify-between gap-3">
+        <div className="ph-gutter relative mx-auto max-w-7xl px-6 md:px-12">
+          <div className="mb-10 max-md:mb-5 flex flex-wrap items-center justify-between gap-3">
             <Breadcrumbs
               items={[
                 { label: "Home", to: "/" },
@@ -252,17 +254,17 @@ function IndustryCheckoutPage({ industry }: { industry: IndustryItem }) {
               All industries
             </Link>
           </div>
-          <p className="mb-5 inline-flex rounded-full border border-cyan-400/30 bg-cyan-400/10 px-4 py-1.5 text-xs font-bold uppercase tracking-[0.18em] text-cyan-300">
+          <p className="mb-5 max-md:mb-3 inline-flex rounded-full border border-cyan-400/30 bg-cyan-400/10 px-4 py-1.5 text-xs font-bold uppercase tracking-[0.18em] text-cyan-300">
             Pricing
           </p>
-          <h1 className="text-[2rem] font-bold leading-[1.15] text-white sm:text-4xl sm:leading-[1.15] md:text-5xl md:leading-[1.15]">
+          <h1 style={phoneTitle(`AI Solutions for ${industry.title}`)} className="ph-title text-[2rem] font-bold leading-[1.15] text-white sm:text-4xl sm:leading-[1.15] md:text-5xl md:leading-[1.15]">
             AI Solutions for {industry.title}
           </h1>
         </div>
       </section>
 
-      <section aria-label="Checkout" className="bg-slate-50 pb-16 pt-12 md:pb-20 md:pt-16">
-        <div className="mx-auto max-w-7xl px-6 md:px-12">
+      <section aria-label="Checkout" className="bg-slate-50 pb-16 pt-12 max-md:pb-12 max-md:pt-6 md:pb-20 md:pt-16">
+        <div className="mx-auto max-w-7xl px-6 max-md:px-4 md:px-12">
           {sessionId ? (
             <PaymentResult sessionId={sessionId} industryTitle={industry.title} />
           ) : (
@@ -273,8 +275,8 @@ function IndustryCheckoutPage({ industry }: { industry: IndustryItem }) {
                 </p>
               )}
 
-              <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_24rem]">
-                <div className="grid min-w-0 gap-6">
+              <div className="grid items-start gap-8 max-md:gap-4 lg:grid-cols-[minmax(0,1fr)_24rem]">
+                <div className="grid min-w-0 gap-6 max-md:gap-4">
                   <SolutionOptions industry={industry} selection={selection} onToggle={toggleSolution} onPickSize={pickSize} error={solutionError} />
                   <AddonOptions industry={industry} selected={selection.addons} onToggle={toggleAddon} />
                   <StepCard step={3} title="Your details">
@@ -286,11 +288,12 @@ function IndustryCheckoutPage({ industry }: { industry: IndustryItem }) {
                     </p>
                   </StepCard>
                 </div>
-                <aside aria-labelledby="order-summary-title" className="flex min-w-0 flex-col gap-5 self-stretch">
+                <aside aria-labelledby="order-summary-title" className="flex min-w-0 flex-col gap-5 self-stretch max-md:gap-4">
                   <IncludedCard />
                   <OrderSummary industry={industry} selection={selection} quote={quote} coupon={coupon} error={formError} isSending={isSending} />
                 </aside>
               </div>
+              <PhoneTotal summary="order-summary" total={selection.solutions.length ? formatCents(quote.dueToday) : undefined} />
             </form>
           )}
         </div>

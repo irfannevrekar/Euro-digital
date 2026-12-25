@@ -3,6 +3,9 @@ import { Monitor, PhoneCall } from "lucide-react";
 import FAQ from "../components/FAQ";
 import { getFAQsByServiceId } from "../data/faqData";
 import { openBookingModal } from "../constants/booking";
+import { phoneTitle } from "../components/industry/phone/headingSize";
+import PhoneActions from "../components/phone/PhoneActions";
+import PhoneRow from "../components/phone/PhoneRow";
 import { paymentLink } from "../constants/payment";
 
 function AIAgentTalkTime() {
@@ -28,7 +31,7 @@ function AIAgentTalkTime() {
     <>
       {/* Service Content */}
       <section
-        className="py-16 md:py-24"
+        className="ph-hero py-16 md:py-24"
         style={{
           background:
             "linear-gradient(to right, white 50%, rgba(224, 242, 254, 0.6) 50%)",
@@ -44,8 +47,8 @@ function AIAgentTalkTime() {
           >
             <div className="space-y-3">
               <h1
-                className="text-4xl md:text-5xl font-semibold"
-                style={{ color: "var(--primary-navy)" }}
+                className="ph-title text-4xl md:text-5xl font-semibold"
+                style={{ ...phoneTitle(serviceData.title), color: "var(--primary-navy)" }}
               >
                 {serviceData.title}
               </h1>
@@ -57,7 +60,7 @@ function AIAgentTalkTime() {
               </p>
 
               {serviceData.features && (
-                <div className="space-y-3 ml-4">
+                <div className="ph-points space-y-3 ml-4">
                   <ul className="space-y-2">
                     {serviceData.features.map((feature, idx) => (
                       <li key={idx} className="flex items-start gap-2">
@@ -84,10 +87,10 @@ function AIAgentTalkTime() {
                 </p>
               )}
 
-              <div className="flex flex-wrap gap-4 pt-4">
+              <div data-own-buttons className="flex flex-wrap gap-4 pt-4">
                 <button
                   onClick={openBookingModal}
-                  className="touch-target touch-feedback rounded-full text-black font-medium px-6 py-2 shadow-lg cursor-pointer"
+                  className="ph-button touch-target touch-feedback rounded-full text-black font-medium px-6 py-2 shadow-lg cursor-pointer"
                   style={{ backgroundColor: "var(--primary-blue)" }}
                 >
                   {serviceData.primaryButtonText}
@@ -109,6 +112,8 @@ function AIAgentTalkTime() {
         </div>
       </section>
 
+      <PhoneActions atOnce booking={serviceData.primaryButtonText} second={{ label: "Buy Now", to: "#plans" }} />
+
       {/* Full Width Image Section */}
       {/* <section className="w-full max-w-[1425px] mx-auto rounded-3xl overflow-hidden mt-10">
         <img
@@ -120,27 +125,27 @@ function AIAgentTalkTime() {
       </section> */}
 
       {/* AI Calling and Voice Widget Plans */}
-      <section className="py-16 md:py-24 bg-white">
-        <div className="max-w-7xl mx-auto px-6 md:px-8">
-          <div className="text-center mb-12">
-            <div className="mb-4 flex items-center justify-center gap-3">
+      <section id="plans" data-own-buttons className="ph-section ph-plans py-16 md:py-24 bg-white">
+        <div className="ph-gutter max-w-7xl mx-auto px-6 md:px-8">
+          <div className="ph-head text-center mb-12">
+            <div className="mb-4 flex items-center justify-center gap-3 max-md:mb-0 max-md:justify-start">
               <span className="flex h-11 w-11 items-center justify-center rounded-lg bg-blue-50 text-blue-700">
                 <PhoneCall size={22} aria-hidden="true" />
               </span>
-              <h2 className="text-4xl md:text-5xl font-bold text-slate-800">
+              <h2 className="ph-title ph-title-icon text-4xl md:text-5xl font-bold text-slate-800">
                 AI Calling Plans
               </h2>
             </div>
-            <p className="text-lg text-slate-600 max-w-3xl mx-auto">
+            <p className="ph-text text-lg text-slate-600 max-w-3xl mx-auto">
               Monthly plans with included AI calling minutes.
             </p>
           </div>
 
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          <PhoneRow label="AI Calling Plans" className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {/* Card 1 - AI Startup Talk time */}
-            <div className="flex h-full flex-col rounded-xl border border-slate-200 bg-white shadow-sm transition duration-200 hover:-translate-y-1 hover:border-slate-300 hover:shadow-lg">
+            <div className="ph-card flex h-full flex-col rounded-xl border border-slate-200 bg-white shadow-sm transition duration-200 hover:-translate-y-1 hover:border-slate-300 hover:shadow-lg">
               <div className="h-full">
-                <div className="p-7 flex flex-col h-full">
+                <div className="ph-minutes p-7 flex flex-col h-full">
                   <h3 className="text-xl font-semibold text-slate-900 mb-5">
                     AI Startup Talk time
                   </h3>
@@ -203,9 +208,9 @@ function AIAgentTalkTime() {
             </div>
 
             {/* Card 2 - AI Business Talk time */}
-            <div className="flex h-full flex-col rounded-xl border border-slate-200 bg-white shadow-sm transition duration-200 hover:-translate-y-1 hover:border-slate-300 hover:shadow-lg">
+            <div className="ph-card flex h-full flex-col rounded-xl border border-slate-200 bg-white shadow-sm transition duration-200 hover:-translate-y-1 hover:border-slate-300 hover:shadow-lg">
               <div className="h-full">
-                <div className="p-7 flex flex-col h-full">
+                <div className="ph-minutes p-7 flex flex-col h-full">
                   <h3 className="text-xl font-semibold text-slate-900 mb-5">
                     AI Business Talk time
                   </h3>
@@ -276,9 +281,9 @@ function AIAgentTalkTime() {
             </div>
 
             {/* Card 3 - AI Professional Talk time */}
-            <div className="flex h-full flex-col rounded-xl border border-slate-200 bg-white shadow-sm transition duration-200 hover:-translate-y-1 hover:border-slate-300 hover:shadow-lg">
+            <div className="ph-card flex h-full flex-col rounded-xl border border-slate-200 bg-white shadow-sm transition duration-200 hover:-translate-y-1 hover:border-slate-300 hover:shadow-lg">
               <div className="h-full">
-                <div className="p-7 flex flex-col h-full">
+                <div className="ph-minutes p-7 flex flex-col h-full">
                   <h3 className="text-xl font-semibold text-slate-900 mb-5">
                     AI Professional Talk time
                   </h3>
@@ -355,23 +360,23 @@ function AIAgentTalkTime() {
                 </div>
               </div>
             </div>
-          </div>
+          </PhoneRow>
 
-          <div className="text-center mt-20 mb-12">
-            <div className="mb-4 flex items-center justify-center gap-3">
+          <div className="ph-head ph-head-next text-center mt-20 mb-12">
+            <div className="mb-4 flex items-center justify-center gap-3 max-md:mb-0 max-md:justify-start">
               <span className="flex h-11 w-11 items-center justify-center rounded-lg bg-cyan-50 text-cyan-700">
                 <Monitor size={22} aria-hidden="true" />
               </span>
-              <h2 className="text-4xl md:text-5xl font-bold text-slate-800">
+              <h2 className="ph-title ph-title-icon text-4xl md:text-5xl font-bold text-slate-800">
                 AI Voice Widget Plans
               </h2>
             </div>
-            <p className="text-lg text-slate-600 max-w-3xl mx-auto">
+            <p className="ph-text text-lg text-slate-600 max-w-3xl mx-auto">
               Monthly plans with the same included minutes for website voice
               widgets.
             </p>
           </div>
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          <PhoneRow label="AI Voice Widget Plans" className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {[
               {
                 name: "AI Widget Starter",
@@ -412,7 +417,7 @@ function AIAgentTalkTime() {
             ].map((plan) => (
               <div
                 key={plan.name}
-                className="flex h-full flex-col rounded-xl border border-slate-200 bg-white p-7 shadow-sm transition duration-200 hover:-translate-y-1 hover:border-slate-300 hover:shadow-lg"
+                className="ph-card ph-minutes flex h-full flex-col rounded-xl border border-slate-200 bg-white p-7 shadow-sm transition duration-200 hover:-translate-y-1 hover:border-slate-300 hover:shadow-lg"
               >
                 <h3 className="text-xl font-semibold text-slate-900 mb-5">
                   {plan.name}
@@ -446,7 +451,7 @@ function AIAgentTalkTime() {
                 </a>
               </div>
             ))}
-          </div>
+          </PhoneRow>
         </div>
       </section>
 

@@ -2,6 +2,8 @@ import { motion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import FAQ from "../components/FAQ";
+import { phoneTitle } from "../components/industry/phone/headingSize";
+import SmallPicture from "../components/phone/SmallPicture";
 import { getFAQsByServiceId } from "../data/faqData";
 import ServiceHeroVideo from "../components/ServiceHeroVideo";
 import { industries, industryPath } from "../data/industries";
@@ -17,20 +19,20 @@ function IndustrySpecificAI() {
       />
 
       {/* Industry Use Cases Section */}
-      <section className="py-16 md:py-24 bg-white">
-        <div className="max-w-7xl mx-auto px-6 md:px-12">
+      <section className="max-md:pb-12 max-md:pt-8 py-16 md:py-24 bg-white">
+        <div className="ph-gutter max-w-7xl mx-auto px-6 md:px-12">
           {/* Heading */}
-          <div className="text-center mb-16">
-            <h1 className="text-4xl md:text-5xl font-bold text-slate-800 mb-4">
+          <div className="ph-head text-center mb-16">
+            <h1 className="ph-title text-4xl md:text-5xl font-bold text-slate-800 mb-4" style={phoneTitle("Everything Your Personal Secretary Should Do")}>
               Everything Your Personal Secretary Should Do
             </h1>
-            <p className="text-lg text-slate-600 max-w-3xl mx-auto">
+            <p className="ph-text text-lg text-slate-600 max-w-3xl mx-auto">
               EuroDigital Delivers The Infrastructure, Tooling, And Expertise Needed To Bring Great AI Products To Market - Fast.
             </p>
           </div>
 
           {/* Industry Cards Grid */}
-          <div className="grid md:grid-cols-3 gap-8">
+          <div className="ph-photos grid md:grid-cols-3 gap-8">
             {industries.map((industry, index) => (
               <motion.div
                 key={industry.slug}
@@ -38,14 +40,16 @@ function IndustrySpecificAI() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ duration: 0.5, delay: (index % 3) * 0.1 }}
-                className="bg-white hover:bg-cyan-50 rounded-2xl p-8 shadow-md hover:shadow-xl transition-all duration-300 flex flex-col"
+                className="ph-photo bg-white hover:bg-cyan-50 rounded-2xl p-8 shadow-md hover:shadow-xl transition-all duration-300 flex flex-col"
               >
-                <img
-                  src={industry.image}
-                  alt={industry.title}
-                  className="w-full h-64 md:h-72 object-cover rounded-xl mb-6"
-                  loading="lazy"
-                />
+                <SmallPicture src={industry.image}>
+                  <img
+                    src={industry.image}
+                    alt={industry.title}
+                    className="w-full h-64 md:h-72 object-cover rounded-xl mb-6"
+                    loading="lazy"
+                  />
+                </SmallPicture>
                 <h3 className="text-2xl font-bold text-slate-800 mb-4">{industry.title}</h3>
                 <p className="text-slate-600 mb-6 leading-relaxed flex-grow">
                   {industry.cardDescription}

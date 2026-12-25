@@ -175,11 +175,6 @@
   scroll-margin-top: 3.5rem;
 }
 
-/* Phones: while the floating buttons show, focused items stop above them. */
-html:has(.ind-dock[data-shown="true"]) {
-  scroll-padding-bottom: 6rem;
-}
-
 /* Questions: native disclosure, so answers stay in the page and findable. */
 .ind-question > summary {
   list-style: none;

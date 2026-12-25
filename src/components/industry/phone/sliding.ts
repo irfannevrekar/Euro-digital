@@ -28,6 +28,16 @@ export function cardMoves(cards: HTMLElement[]): Move[] {
 }
 
 /**
+ * Whole cards shrink a little while they wait at the side. Their left edge stays put (see .ph-row in phone.css), and it is
+ * `scale` rather than `transform`, which the cards' own styles for a finger or a mouse would override.
+ */
+export function wholeCardMoves(cards: HTMLElement[], stacked = 1): Move[] {
+  const last = Math.ceil(cards.length / stacked) - 1;
+  if (last < 1 || prefersStillness()) return [];
+  return cards.map((card, index) => [card, whileSliding(Math.floor(index / stacked), last, (away) => ({ scale: 1 - Math.abs(away) * 0.08 }))]);
+}
+
+/**
  * Ties movements to a track, so they follow the finger. Where the browser can, it plays them itself, so they stay smooth
  * even while the page is busy. For older browsers, call show on every scroll: from 0 at the first card to 1 at the last.
  */
