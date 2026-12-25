@@ -4,7 +4,6 @@ import { getFAQsByServiceId } from "../data/faqData";
 import ServiceHeroVideo from "../components/ServiceHeroVideo";
 import { openBookingModal } from "../constants/booking";
 import { phoneTitle } from "../components/industry/phone/headingSize";
-import PhoneActions from "../components/phone/PhoneActions";
 import PhoneRow from "../components/phone/PhoneRow";
 import { paymentLink } from "../constants/payment";
 
@@ -95,7 +94,7 @@ function AIBusinessPromotion() {
                 </p>
               )}
 
-              <div data-own-buttons className="pt-4">
+              <div className="pt-4">
                 <button
                   type="button"
                   onClick={openBookingModal}
@@ -120,8 +119,6 @@ function AIBusinessPromotion() {
           </motion.div>
         </div>
       </section>
-
-      <PhoneActions atOnce booking="Talk to Us" second={{ label: "Buy now", to: "#plans" }} />
 
       <section className="ph-section bg-slate-50 py-16 md:py-24">
         <div className="ph-gutter mx-auto max-w-7xl px-6 md:px-12">
@@ -180,7 +177,7 @@ function AIBusinessPromotion() {
       </section>
 
       {/* Pricing Section */}
-      <section id="plans" data-own-buttons className="ph-section ph-plans py-16 md:py-24 bg-white scroll-mt-32">
+      <section id="plans" className="ph-section ph-plans py-16 md:py-24 bg-white scroll-mt-32">
         <div className="ph-gutter max-w-7xl mx-auto px-6 md:px-12">
           {/* Heading */}
           <div className="ph-head mb-16">

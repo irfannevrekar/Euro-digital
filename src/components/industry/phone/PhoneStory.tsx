@@ -3,7 +3,6 @@ import {
   ScanSearch, ScrollText, SlidersHorizontal, Users, Workflow, X,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
-import { useRef } from "react";
 import { openBookingModal } from "../../../constants/booking";
 import { gettingStartedSteps, integrationTools, standardBuildItems } from "../../../data/industries";
 import type { IndustryItem } from "../../../data/industries";
@@ -12,7 +11,6 @@ import AddonGraphic from "../graphics/AddonGraphic";
 import { Photo, Unbroken } from "../StoryParts";
 import { twoLineSize } from "./headingSize";
 import PhoneBeforeAfter from "./PhoneBeforeAfter";
-import PhoneDock from "./PhoneDock";
 import { PhoneHeading, TapToOpen } from "./PhoneParts";
 import PhoneSolutions from "./PhoneSolutions";
 
@@ -26,11 +24,8 @@ const card = "overflow-hidden rounded-3xl bg-white shadow-[0_20px_50px_-34px_rgb
  * It shares its wording and artwork with the laptop version in ../IndustryStory.tsx, and nothing of its layout.
  */
 function PhoneStory({ industry, visuals }: { industry: IndustryItem; visuals: IndustryVisuals }) {
-  const story = useRef<HTMLDivElement>(null);
-  const closing = useRef<HTMLElement>(null);
-
   return (
-    <div ref={story} className="ind-story md:hidden" data-accent={visuals.accent}>
+    <div className="ind-story md:hidden" data-accent={visuals.accent}>
       <section className="bg-white px-5 py-12">
         <PhoneHeading eyebrow="The problem" title={industry.problemHeading} />
         <div className={`mt-6 ${card}`}>
@@ -126,7 +121,7 @@ function PhoneStory({ industry, visuals }: { industry: IndustryItem; visuals: In
         </div>
       </section>
 
-      <section ref={closing} className="bg-(--ind-navy) text-white">
+      <section className="bg-(--ind-navy) text-white">
         <div className="h-48 sm:h-72"><Photo photo={visuals.photos.closing} sizes="100vw" /></div>
         <div className="px-5 pb-12 pt-8">
           <div className="@container"><h2 style={twoLineSize(industry.ctaHeading)} className="text-balance font-bold leading-[1.23] tracking-tight"><Unbroken always text={industry.ctaHeading} /></h2></div>
@@ -141,8 +136,6 @@ function PhoneStory({ industry, visuals }: { industry: IndustryItem; visuals: In
           </button>
         </div>
       </section>
-
-      <PhoneDock slug={industry.slug} story={story} closing={closing} />
     </div>
   );
 }

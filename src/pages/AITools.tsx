@@ -70,7 +70,7 @@ function AITools() {
         </div>
       </section>
 
-      <section data-own-buttons className="ph-section bg-slate-50 py-16 md:py-20">
+      <section className="ph-section bg-slate-50 py-16 md:py-20">
         <div className="ph-gutter mx-auto flex max-w-7xl flex-col justify-between gap-8 max-md:gap-5 px-6 md:flex-row md:items-center md:px-12">
           <div className="max-w-2xl">
             <h2 className="ph-title text-3xl font-semibold text-slate-900" style={phoneTitle("Need help choosing?")}>Need help choosing?</h2>

@@ -33,7 +33,8 @@ function useOnceStill(wanted: boolean) {
 }
 
 /**
- * The bar with a page's main buttons, kept within reach of the thumb. It leaves the right corner free for the chat button.
+ * A bar at the bottom of a phone, within reach of the thumb. Only the payment pages have one, with what is due today.
+ * It leaves the right corner free for the chat button.
  * A bar that moves while the page scrolls makes a phone skip frames, so it slides in when the page rests and leaves at once.
  * While it is out of sight, `inert` keeps it out of reach.
  */

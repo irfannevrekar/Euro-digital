@@ -4,7 +4,6 @@ import FAQ from "../components/FAQ";
 import { getFAQsByServiceId } from "../data/faqData";
 import { openBookingModal } from "../constants/booking";
 import { phoneTitle } from "../components/industry/phone/headingSize";
-import PhoneActions from "../components/phone/PhoneActions";
 import PhoneRow from "../components/phone/PhoneRow";
 import { paymentLink } from "../constants/payment";
 
@@ -87,7 +86,7 @@ function AIAgentTalkTime() {
                 </p>
               )}
 
-              <div data-own-buttons className="flex flex-wrap gap-4 pt-4">
+              <div className="flex flex-wrap gap-4 pt-4">
                 <button
                   onClick={openBookingModal}
                   className="ph-button touch-target touch-feedback rounded-full text-black font-medium px-6 py-2 shadow-lg cursor-pointer"
@@ -112,8 +111,6 @@ function AIAgentTalkTime() {
         </div>
       </section>
 
-      <PhoneActions atOnce booking={serviceData.primaryButtonText} second={{ label: "Buy Now", to: "#plans" }} />
-
       {/* Full Width Image Section */}
       {/* <section className="w-full max-w-[1425px] mx-auto rounded-3xl overflow-hidden mt-10">
         <img
@@ -125,7 +122,7 @@ function AIAgentTalkTime() {
       </section> */}
 
       {/* AI Calling and Voice Widget Plans */}
-      <section id="plans" data-own-buttons className="ph-section ph-plans py-16 md:py-24 bg-white">
+      <section id="plans" className="ph-section ph-plans py-16 md:py-24 bg-white">
         <div className="ph-gutter max-w-7xl mx-auto px-6 md:px-8">
           <div className="ph-head text-center mb-12">
             <div className="mb-4 flex items-center justify-center gap-3 max-md:mb-0 max-md:justify-start">

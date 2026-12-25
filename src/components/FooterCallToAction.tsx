@@ -20,7 +20,7 @@ function FooterCallToAction() {
   );
 
   return (
-    <section aria-labelledby="footer-cta-title" data-own-buttons className="ph-cta relative isolate overflow-hidden bg-slate-100 px-6 py-8 md:px-12 md:py-12">
+    <section aria-labelledby="footer-cta-title" className="ph-cta relative isolate overflow-hidden bg-slate-100 px-6 py-8 md:px-12 md:py-12">
       <div className="pointer-events-none absolute -right-20 -top-28 -z-0 h-72 w-72 rounded-full bg-cyan-300/20 blur-3xl" aria-hidden="true" />
       <div className="pointer-events-none absolute -bottom-36 left-1/4 -z-0 h-72 w-72 rounded-full bg-blue-300/20 blur-3xl" aria-hidden="true" />
       <div className="relative mx-auto flex max-w-7xl flex-col gap-6 rounded-3xl border border-slate-200 bg-white px-6 py-7 shadow-[0_18px_50px_rgba(15,31,56,0.08)] sm:flex-row sm:items-center sm:justify-between sm:px-10 sm:py-8">
