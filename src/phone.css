@@ -430,57 +430,181 @@
     flex: none;
   }
 
-  /* Home: services. */
+  /*
+   * Home: services. The picture reaches the edges of the card, and the text waits behind "Read more" after three lines,
+   * so a whole card fits above the bar at the bottom of the screen.
+   */
+  .ph-service {
+    padding: 0;
+    border: 0;
+    background: #fff;
+  }
+
   .ph-service-media {
     height: auto;
+    max-height: 16rem;
     aspect-ratio: 16 / 9;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .ph-service-media > div:first-child {
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  /* The whole picture shows while the video plays, because its subtitles stand at the edge. */
+  .ph-service-media video {
+    scale: var(--ph-zoom, 1);
+    transform-origin: var(--ph-from, center);
+    transition: scale 300ms ease-out;
+  }
+
+  .ph-service-media[data-playing] video {
+    object-fit: contain;
+    scale: 1;
+  }
+
+  /* Bright pictures: the shade is only strong while it carries the controls of a playing video. */
+  .ph-service-shade {
+    display: none;
+  }
+
+  .ph-service-media:not([data-playing]) video + div {
+    opacity: 0.4;
+  }
+
+  .ph-service-watch {
+    background: rgb(2 6 23 / 0.62);
+  }
+
+  .ph-service-media button > span {
+    width: 3rem;
+    height: 3rem;
+  }
+
+  .ph-service-media button > span > svg {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
+  .ph-service-body {
+    padding: 0.875rem 1rem 1rem;
   }
 
   .ph-service-title {
-    margin-bottom: 0.75rem;
-    font-size: min(1.25rem, 5.2vw);
+    margin-bottom: 0.5rem;
+    font-size: min(1.1875rem, 5.1vw);
     line-height: 1.5rem;
   }
 
-  .ph-service-text {
-    font-size: 1rem;
-    line-height: 1.5rem;
-    text-align: left;
+  .ph-service-title > span {
+    gap: 0.625rem;
   }
 
-  .ph-service-buttons {
-    flex-wrap: nowrap;
-  }
-
-  .ph-service-buttons > a,
-  .ph-service-buttons > button {
-    flex: 1 1 0;
-    margin: 0;
-    border-radius: 9999px;
-    font-size: 0.9375rem;
-    font-weight: 700;
+  .ph-service-title > span > span:first-child {
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 0.75rem;
   }
 
   .ph-service-words {
+    display: block;
     margin: 0;
     padding: 0;
     border: 0;
     background: none;
   }
 
+  .ph-service-text {
+    padding: 0;
+    font-size: 0.9375rem;
+    line-height: 1.375rem;
+    text-align: left;
+    text-wrap: pretty;
+  }
+
+  .ph-row:not([data-open]) .ph-service-text {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+  }
+
   .ph-service-details {
-    margin: 0.5rem 0 1rem;
+    margin: 0.5rem 0 0.25rem;
     border: 0;
     background: none;
+  }
+
+  .ph-row:not([data-open]) .ph-service-details {
+    max-height: 0;
+    min-height: 0;
+    margin: 0;
+    overflow: hidden;
   }
 
   .ph-service-details > * {
     min-height: 0;
     justify-content: flex-start;
-    padding: 0.25rem 0;
+    padding: 0.1875rem 0;
     border: 0;
-    font-size: 0.9375rem;
+    font-size: 0.875rem;
     text-align: left;
+  }
+
+  .ph-more {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: auto;
+    padding-top: 0.25rem;
+  }
+
+  /* Easy to hit, without taking the room for it. */
+  .ph-more > button {
+    display: flex;
+    min-height: 2.75rem;
+    margin-block: -0.5rem;
+    cursor: pointer;
+    align-items: center;
+    gap: 0.25rem;
+    color: var(--color-cyan-700);
+    font-size: 0.875rem;
+    font-weight: 700;
+  }
+
+  .ph-more > button > svg {
+    transition: rotate 200ms;
+  }
+
+  .ph-more > [aria-expanded="true"] > svg {
+    rotate: 180deg;
+  }
+
+  .ph-more > img {
+    width: auto;
+    height: 1.25rem;
+  }
+
+  .ph-service-buttons {
+    flex-wrap: nowrap;
+    margin-top: 0;
+    padding-top: 0.625rem;
+    border: 0;
+  }
+
+  .ph-service-buttons > a,
+  .ph-service-buttons > button {
+    flex: 1 1 0;
+    margin: 0;
+    padding-inline: 0.25rem;
+    border-radius: 9999px;
+    font-size: min(0.9375rem, 4.1vw);
+    font-weight: 700;
   }
 
   .ph-together {

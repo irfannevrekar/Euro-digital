@@ -19,11 +19,12 @@ import {
   Workflow,
   Zap,
 } from "lucide-react";
-import { useEffect, useRef, useState, type ElementType, type PointerEvent as ReactPointerEvent } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ElementType, type PointerEvent as ReactPointerEvent } from "react";
 import BunnyStreamPlayer from "./BunnyStreamPlayer";
 import TestimonialsSection from "./TestimonialsSection";
 import { phoneTitle } from "./industry/phone/headingSize";
 import PhoneActions from "./phone/PhoneActions";
+import PhoneMore from "./phone/PhoneMore";
 import PhoneRow from "./phone/PhoneRow";
 import SmallPicture from "./phone/SmallPicture";
 import { isBunnyStreamUrl } from "../utils/bunnyStream";
@@ -37,12 +38,16 @@ interface Card {
   highlight: string;
   category: "growth" | "engagement" | "automation";
   video?: string;
+  /** On phones, how far to zoom in on the still picture of the video, and from where, so no black bar or half subtitle shows. */
+  still?: { zoom: number; from: string };
   image?: string;
   link: string;
   bookingUrl?: string;
   details: string[];
   icon: typeof Workflow;
 }
+
+const withoutBars = { zoom: 1.2, from: "center" };
 
 const serviceDescriptions = new Map(
   solutionGroups.flatMap((group) =>
@@ -159,6 +164,7 @@ const cards: Card[] = [
     highlight: "AI agents specific to your industry",
     video:
       "https://player.mediadelivery.net/play/661416/aba8e1cb-c5df-4c8e-8d47-a8bf6d066411",
+    still: { zoom: 1.27, from: "top" },
     link: "/services/ai-business-automation",
     bookingUrl: SERVICE_BOOKING_URLS.aiBusinessAutomation,
     details: ["Lead routing", "Connected CRM and ERP workflows"],
@@ -193,6 +199,7 @@ const cards: Card[] = [
     highlight: "live on your website and social channels",
     video:
       "https://player.mediadelivery.net/play/661416/c564b724-82f9-4426-b62e-079b3a1b8fb4",
+    still: { zoom: 1.2, from: "top left" },
     link: "/services/ai-automated-chatbot",
     bookingUrl: SERVICE_BOOKING_URLS.aiAutomatedChatbot,
     details: ["Website and social chat", "FAQ and support flows"],
@@ -205,6 +212,7 @@ const cards: Card[] = [
     highlight: "Tailor-made add-ons",
     video:
       "https://player.mediadelivery.net/play/661416/0547118b-9fd8-4aae-864f-77f5f0690710",
+    still: { zoom: 1.4, from: "30% top" },
     link: "/services/ai-addon-services",
     bookingUrl: SERVICE_BOOKING_URLS.aiAddon,
     details: ["Custom system integrations", "Intelligent decision support"],
@@ -217,6 +225,7 @@ const cards: Card[] = [
     highlight: "Every industry works differently",
     video:
       "https://player.mediadelivery.net/play/661416/78158008-7515-443f-a183-a54a8d3b3a3f",
+    still: withoutBars,
     link: "/services/industry-specific",
     details: ["Industry-tailored workflows", "Purpose-built use cases"],
     icon: Building2,
@@ -228,6 +237,7 @@ const cards: Card[] = [
     highlight: "professional-quality corporate websites and apps",
     video:
       "https://player.mediadelivery.net/play/661416/2fbe2f5c-3f7c-4ebd-8121-5312b7173497",
+    still: withoutBars,
     link: "/products/website-builder",
     bookingUrl: SERVICE_BOOKING_URLS.aiWebsiteBuilder,
     details: ["Conversion-ready websites", "AI-assisted content", "Mobile-first experiences"],
@@ -240,6 +250,7 @@ const cards: Card[] = [
     highlight: "Leads flow in from every channel into one system",
     video:
       "https://player.mediadelivery.net/play/667434/9498cecf-b56b-403f-a713-3551b8f7cf8c",
+    still: withoutBars,
     link: "/products/edcrm",
     bookingUrl: SERVICE_BOOKING_URLS.edCrm,
     details: ["One lead pipeline", "Sales visibility"],
@@ -252,6 +263,7 @@ const cards: Card[] = [
     highlight: "tone and sentiment",
     video:
       "https://player.mediadelivery.net/play/661416/63fe6a94-5414-484c-b852-3c38c580a74f",
+    still: withoutBars,
     link: "/products/emotionai",
     bookingUrl: SERVICE_BOOKING_URLS.emotionAi,
     details: ["Tone-aware conversations", "Customer sentiment insights"],
@@ -264,6 +276,7 @@ const cards: Card[] = [
     highlight: "a full business workflow",
     video:
       "https://player.mediadelivery.net/play/661416/6a61d538-971f-4b67-898e-708a8dfa12ab",
+    still: withoutBars,
     link: "https://edcrm.ai/",
     bookingUrl: SERVICE_BOOKING_URLS.whatsappApi,
     details: ["WhatsApp storefronts", "Payment and enquiry flows", "Automated follow-up"],
@@ -490,7 +503,9 @@ function Sections({ onBookDemo }: SectionsProps) {
               >
                 {/* Media Area: Supports both Images and Videos */}
                 <div
+                  data-playing={isPlaying || undefined}
                   className="ph-service-media relative h-64 w-full shrink-0 overflow-hidden rounded-t-[1.1875rem] rounded-b-none bg-slate-100 ring-1 ring-inset ring-slate-900/10 md:h-72"
+                  style={card.still && ({ "--ph-zoom": card.still.zoom, "--ph-from": card.still.from } as CSSProperties)}
                   onPointerEnter={(event) => {
                     if (event.pointerType === "mouse" && card.video && !isBunnyStreamUrl(card.video)) {
                       handleVideoHoverStart(index);
@@ -578,9 +593,9 @@ function Sections({ onBookDemo }: SectionsProps) {
                       sizes="(min-width: 768px) 50vw, 100vw"
                     />
                   ) : null}
-                  <div className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-t from-slate-950/45 via-transparent to-slate-950/5" />
+                  <div className="ph-service-shade pointer-events-none absolute inset-0 z-10 bg-gradient-to-t from-slate-950/45 via-transparent to-slate-950/5" />
                   {card.video && !isPlaying && (
-                    <div className="pointer-events-none absolute bottom-3 left-3 z-20 inline-flex items-center gap-2 rounded-full border border-white/25 bg-slate-950/45 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-white shadow-lg backdrop-blur-md">
+                    <div className="ph-service-watch pointer-events-none absolute bottom-3 left-3 z-20 inline-flex items-center gap-2 rounded-full border border-white/25 bg-slate-950/45 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-white shadow-lg backdrop-blur-md">
                       <Play className="h-3 w-3 fill-current" aria-hidden="true" />
                       Watch overview
                     </div>
@@ -588,7 +603,7 @@ function Sections({ onBookDemo }: SectionsProps) {
                 </div>
 
                 {/* Content Area: flex-grow ensures this fills space to push buttons down */}
-                <div className="flex flex-grow flex-col px-1 pb-1 pt-4 md:px-2 md:pt-5">
+                <div className="ph-service-body flex flex-grow flex-col px-1 pb-1 pt-4 md:px-2 md:pt-5">
                   <h4
                     className="ph-service-title theme-card-heading mb-4 flex items-center justify-between gap-3 text-2xl font-bold leading-tight tracking-[-0.025em] text-balance md:mb-5 md:text-[1.7rem]"
                   >
@@ -601,7 +616,7 @@ function Sections({ onBookDemo }: SectionsProps) {
                     <img
                       src="/logo/logo.svg"
                       alt="Euro Digital Technologies"
-                      className="h-7 w-[4.7rem] shrink-0 object-contain object-right"
+                      className="h-7 w-[4.7rem] shrink-0 object-contain object-right max-md:hidden"
                       loading="lazy"
                     />
                   </h4>
@@ -642,6 +657,10 @@ function Sections({ onBookDemo }: SectionsProps) {
                     })}
                   </div>
 
+                  <PhoneMore about={card.title}>
+                    <img src="/logo/logo.svg" alt="Euro Digital Technologies" loading="lazy" />
+                  </PhoneMore>
+
                   <div className="ph-service-buttons theme-card-divider relative mt-auto flex flex-wrap items-center gap-2 border-t border-slate-100 pt-4">
                     <Link
                       to={card.link}
@@ -654,7 +673,7 @@ function Sections({ onBookDemo }: SectionsProps) {
                       <span className="sr-only"> about {card.title}</span>
                     </Link>
                     <span
-                      className={`theme-card-category absolute left-1/2 inline-flex h-8 max-w-0 -translate-x-1/2 shrink-0 items-center gap-1.5 overflow-hidden whitespace-nowrap rounded-full px-0 text-[10px] font-extrabold uppercase tracking-[0.16em] opacity-0 ring-1 ring-inset transition-[max-width,padding,opacity] duration-300 ease-out group-hover:max-w-36 group-hover:px-3 group-hover:opacity-100 group-focus-within:max-w-36 group-focus-within:px-3 group-focus-within:opacity-100 motion-reduce:transition-none ${category.className}`}
+                      className={`theme-card-category max-md:hidden absolute left-1/2 inline-flex h-8 max-w-0 -translate-x-1/2 shrink-0 items-center gap-1.5 overflow-hidden whitespace-nowrap rounded-full px-0 text-[10px] font-extrabold uppercase tracking-[0.16em] opacity-0 ring-1 ring-inset transition-[max-width,padding,opacity] duration-300 ease-out group-hover:max-w-36 group-hover:px-3 group-hover:opacity-100 group-focus-within:max-w-36 group-focus-within:px-3 group-focus-within:opacity-100 motion-reduce:transition-none ${category.className}`}
                       aria-hidden="true"
                     >
                       <CategoryIcon className="h-3 w-3 shrink-0" strokeWidth={2.4} aria-hidden="true" />

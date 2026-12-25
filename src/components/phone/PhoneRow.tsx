@@ -16,7 +16,7 @@ function PhoneRow({ label, stacked, showing, className = "", children, ...grid }
 
   return (
     <div ref={track} className="ph-track" {...region}>
-      <div {...grid} className={`ph-row ${stacked ? "ph-row-stacked" : ""} ${className}`}>
+      <div {...grid} data-open={open || undefined} className={`ph-row ${stacked ? "ph-row-stacked" : ""} ${className}`}>
         <FoldContext value={fold}>{children}</FoldContext>
       </div>
     </div>
