@@ -9,15 +9,15 @@ function PrivacyPolicy() {
       <Header />
       
       <main className="pt-20">
-        <section className="pb-16 md:pb-24">
-          <div className="mx-auto max-w-6xl px-6 md:px-8">
+        <section className="pb-16 max-md:pb-8 md:pb-24">
+          <div className="ph-gutter mx-auto max-w-6xl px-6 md:px-8">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5 }}
             >
               {/* Header */}
-              <div className="relative mb-12 overflow-hidden rounded-3xl bg-gradient-to-br from-slate-950 via-[#102d4d] to-[#07516c] px-7 py-10 text-left shadow-xl shadow-slate-900/10 sm:px-10 md:mb-14 md:px-14 md:py-14">
+              <div className="ph-paper-top relative mb-12 overflow-hidden rounded-3xl bg-gradient-to-br from-slate-950 via-[#102d4d] to-[#07516c] px-7 py-10 text-left shadow-xl shadow-slate-900/10 sm:px-10 md:mb-14 md:px-14 md:py-14">
                 <div aria-hidden="true" className="absolute -right-16 -top-24 h-72 w-72 rounded-full bg-cyan-400/15 blur-3xl" />
                 <div aria-hidden="true" className="absolute -bottom-32 right-1/3 h-64 w-64 rounded-full bg-blue-500/15 blur-3xl" />
                 <div className="relative max-w-3xl">
@@ -25,7 +25,7 @@ function PrivacyPolicy() {
                     <ShieldCheck aria-hidden="true" className="h-4 w-4" />
                     Privacy & data protection
                   </div>
-                <h1 className="mb-4 text-4xl font-bold tracking-tight text-white md:text-5xl lg:text-6xl">
+                <h1 className="ph-title mb-4 text-4xl font-bold tracking-tight text-white md:text-5xl lg:text-6xl">
                   Privacy Policy
                 </h1>
                 <p className="inline-flex rounded-full border border-white/15 bg-slate-950/20 px-3 py-1.5 text-sm text-slate-200">
@@ -35,10 +35,10 @@ function PrivacyPolicy() {
               </div>
 
               {/* Content */}
-              <div className="grid gap-8 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-10">
-                <nav aria-label="Privacy policy sections" className="h-fit rounded-2xl border border-slate-200 bg-white p-5 shadow-sm lg:sticky lg:top-28">
+              <div className="grid gap-8 max-md:grid-cols-[minmax(0,1fr)] max-md:gap-6 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-10">
+                <nav aria-label="Privacy policy sections" className="ph-paper-links h-fit rounded-2xl border border-slate-200 bg-white p-5 shadow-sm lg:sticky lg:top-28">
                   <h2 className="mb-3 text-xs font-bold uppercase tracking-[0.14em] text-slate-500">On this page</h2>
-                  <ul className="flex flex-wrap gap-2 lg:flex-col lg:gap-1">
+                  <ul className="ph-chips flex flex-wrap gap-2 lg:flex-col lg:gap-1">
                     {[
                       ["information-we-collect", "Information we collect"],
                       ["how-we-use-information", "How we use information"],
@@ -57,7 +57,7 @@ function PrivacyPolicy() {
                   </ul>
                 </nav>
 
-                <div className="space-y-4">
+                <div className="ph-list ph-paper space-y-4">
                 {/* Introduction */}
                 <motion.div
                   initial={{ opacity: 0, y: 10 }}

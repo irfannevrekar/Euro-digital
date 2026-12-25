@@ -35,7 +35,7 @@ function CallStage({ visual, visuals, solution, call }: StageProps<"call">) {
     <Live className={frame}>
       <span className="flex items-center gap-3 px-1 pb-3">
         <span className="relative flex h-10 w-10 shrink-0">
-          <span className="ind-ring absolute inset-0 rounded-full border-2 border-white" />
+          <span className="ind-ring absolute inset-0 z-10 rounded-full border-2 border-white" />
           <span className="flex h-full w-full items-center justify-center rounded-full bg-white text-(--ind-navy)"><AudioLines className="h-5 w-5" /></span>
         </span>
         <span className="min-w-0 flex-1">

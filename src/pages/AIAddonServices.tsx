@@ -2,9 +2,105 @@ import { motion } from "framer-motion";
 import FAQ from "../components/FAQ";
 import { getFAQsByServiceId } from "../data/faqData";
 import ServiceHeroVideo from "../components/ServiceHeroVideo";
-import { ArrowRight, Check } from "lucide-react";
+import { ArrowRight, Check, Minus } from "lucide-react";
 import { openBookingModal } from "../constants/booking";
+import { phoneTitle } from "../components/industry/phone/headingSize";
+import PhoneActions from "../components/phone/PhoneActions";
+import PhoneRow from "../components/phone/PhoneRow";
 import { paymentLink } from "../constants/payment";
+
+const avatarPlans = [
+  [
+    "Web-calling",
+    "$500",
+    "Setup + $29/mo",
+    "Starter",
+    "https://buy.stripe.com/bJe00daHPgOX8dO8c6cEw02",
+  ],
+  [
+    "Advanced",
+    "$799",
+    "Per month",
+    "Popular",
+    "https://buy.stripe.com/4gMeV7cPXdCL51C4ZUcEw03",
+  ],
+  [
+    "Professional",
+    "$1,199",
+    "Per month",
+    "Best value",
+    "https://buy.stripe.com/bJe5kx6rz56falW1NIcEw04",
+  ],
+  ["Enterprise", "Custom", "Tailored pricing", "Scale", ""],
+];
+
+/** What each plan has, in the order of the plans above. */
+const avatarFeatures: [string, ...boolean[]][] = [
+  ["Voice customisation", true, true, true, true],
+  ["Custom integration", true, true, true, true],
+  ["Priority support", true, true, true, true],
+  ["Calling at 15¢ per minute", true, true, true, false],
+  ["Multi-language support", false, true, true, true],
+  ["Advanced analytics", false, true, true, true],
+  ["API integration", false, true, true, true],
+  ["Call recording & transcription", false, true, true, true],
+  ["Unlimited calling minutes", false, false, true, true],
+  ["24/7 support + account manager", false, false, true, true],
+  [
+    "Custom infrastructure & deployment",
+    false,
+    false,
+    false,
+    true,
+  ],
+  [
+    "Security, SLA & multi-region support",
+    false,
+    false,
+    false,
+    true,
+  ],
+];
+
+/** The comparison table below doesn't fit a phone, so there each plan is a card with its own list. */
+function AvatarPlanCards({ service }: { service: string }) {
+  return (
+    <div className="mt-6 md:hidden">
+      <PhoneRow label="Real time avatar plans">
+        {avatarPlans.map(([name, price, detail, label, checkoutUrl], plan) => (
+          <article key={name} className={`ph-card ph-avatar bg-white ${plan === 1 ? "is-popular" : ""}`}>
+            <p className="pricing-plan-label">{label}</p>
+            <h3 className="text-xl font-bold leading-7 text-slate-900">
+              {name} <span className="font-medium text-slate-500">Avatar</span>
+            </h3>
+            <p className="mt-2 flex items-baseline gap-2">
+              <strong className="text-3xl font-bold tracking-tight text-slate-900">{price}</strong>
+              <span className="text-sm text-slate-500">{detail}</span>
+            </p>
+            <div className="ph-plan-buttons mt-4 flex">
+              {checkoutUrl && (
+                <a className="pricing-buy" href={checkoutUrl} {...paymentLink(service, `${name} Avatar`)}>Buy now</a>
+              )}
+              <button type="button" className="pricing-demo" onClick={openBookingModal}>Get demo</button>
+            </div>
+            <ul className="mt-4 border-t border-slate-200 pt-3">
+              {avatarFeatures.map(([feature, ...plans]) => (
+                <li key={feature} className={`flex items-center gap-3 py-1 text-[15px] leading-6 ${plans[plan] ? "text-slate-700" : "text-slate-400"}`}>
+                  {plans[plan] ? (
+                    <Check className="h-[18px] w-[18px] shrink-0 text-(--primary-green-dark)" strokeWidth={2.5} aria-label="Included" />
+                  ) : (
+                    <Minus className="h-[18px] w-[18px] shrink-0" aria-label="Not included" />
+                  )}
+                  {feature}
+                </li>
+              ))}
+            </ul>
+          </article>
+        ))}
+      </PhoneRow>
+    </div>
+  );
+}
 
 function AIAddonServices() {
   const serviceData = {
@@ -35,7 +131,7 @@ function AIAddonServices() {
       />
       {/* Service Content */}
       <section
-        className="py-16 md:py-24"
+        className="ph-hero py-16 md:py-24"
         style={{
           background:
             "linear-gradient(to right, white 50%, rgba(224, 242, 254, 0.6) 50%)",
@@ -51,8 +147,8 @@ function AIAddonServices() {
           >
             <div className="space-y-3">
               <h1
-                className="text-4xl md:text-5xl font-semibold"
-                style={{ color: "var(--primary-navy)" }}
+                className="ph-title text-4xl md:text-5xl font-semibold"
+                style={{ ...phoneTitle(serviceData.title), color: "var(--primary-navy)" }}
               >
                 {serviceData.title}
               </h1>
@@ -64,7 +160,7 @@ function AIAddonServices() {
               </p>
 
               {serviceData.features && (
-                <div className="space-y-3 ml-4">
+                <div className="ph-points space-y-3 ml-4">
                   <ul className="space-y-2">
                     {serviceData.features.map((feature, idx) => (
                       <li key={idx} className="flex items-start gap-2">
@@ -91,11 +187,11 @@ function AIAddonServices() {
                 </p>
               )}
 
-              <div className="pt-4">
+              <div data-own-buttons className="pt-4">
                 <button
                   type="button"
                   onClick={openBookingModal}
-                  className="touch-target touch-feedback rounded-full px-6 py-2 font-medium text-black shadow-lg transition hover:brightness-110"
+                  className="ph-button touch-target touch-feedback rounded-full px-6 py-2 font-medium text-black shadow-lg transition hover:brightness-110"
                   style={{ backgroundColor: "var(--primary-blue)" }}
                 >
                   Talk to Us
@@ -117,27 +213,31 @@ function AIAddonServices() {
         </div>
       </section>
 
+      <PhoneActions atOnce booking="Talk to Us" second={{ label: "Buy now", to: "#plans" }} />
+
       {/* Pricing comparison */}
-      <section className="pricing-section py-16 md:py-24 bg-white">
-        <div className="max-w-7xl mx-auto px-6 md:px-8">
+      <section id="plans" data-own-buttons className="ph-section pricing-section py-16 md:py-24 bg-white">
+        <div className="ph-gutter max-w-7xl mx-auto px-6 md:px-8">
           <div className="pricing-heading">
             <div>
-              <p className="pricing-eyebrow">Flexible plans for every team</p>
-              <h2>Choose the right avatar for your business</h2>
-              <p className="pricing-subtitle">
+              <p className="ph-eyebrow pricing-eyebrow">Flexible plans for every team</p>
+              <h2 className="ph-title" style={phoneTitle("Choose the right avatar for your business")}>Choose the right avatar for your business</h2>
+              <p className="ph-text pricing-subtitle">
                 Start with the essentials and scale into a fully managed AI
                 calling experience.
               </p>
             </div>
             <a
-              className="pricing-heading-link"
+              className="ph-expert pricing-heading-link"
               href="https://crm.eurodigital.ae/widget/bookings/web-booking-euro"
             >
               Talk to an expert <ArrowRight size={17} />
             </a>
           </div>
 
-          <div className="pricing-table-wrap">
+          <AvatarPlanCards service={serviceData.title} />
+
+          <div className="pricing-table-wrap max-md:hidden">
             <div
               className="pricing-table"
               role="table"
@@ -147,30 +247,7 @@ function AIAddonServices() {
                 <div className="pricing-feature-cell" role="columnheader">
                   Plan features
                 </div>
-                {[
-                  [
-                    "Web-calling",
-                    "$500",
-                    "Setup + $29/mo",
-                    "Starter",
-                    "https://buy.stripe.com/bJe00daHPgOX8dO8c6cEw02",
-                  ],
-                  [
-                    "Advanced",
-                    "$799",
-                    "Per month",
-                    "Popular",
-                    "https://buy.stripe.com/4gMeV7cPXdCL51C4ZUcEw03",
-                  ],
-                  [
-                    "Professional",
-                    "$1,199",
-                    "Per month",
-                    "Best value",
-                    "https://buy.stripe.com/bJe5kx6rz56falW1NIcEw04",
-                  ],
-                  ["Enterprise", "Custom", "Tailored pricing", "Scale", ""],
-                ].map(([name, price, detail, label, checkoutUrl], index) => (
+                {avatarPlans.map(([name, price, detail, label, checkoutUrl], index) => (
                   <div
                     className={`pricing-plan-cell ${index === 1 ? "is-popular" : ""}`}
                     role="columnheader"
@@ -202,33 +279,8 @@ function AIAddonServices() {
                   </div>
                 ))}
               </div>
-              {[
-                ["Voice customisation", true, true, true, true],
-                ["Custom integration", true, true, true, true],
-                ["Priority support", true, true, true, true],
-                ["Calling at 15¢ per minute", true, true, true, false],
-                ["Multi-language support", false, true, true, true],
-                ["Advanced analytics", false, true, true, true],
-                ["API integration", false, true, true, true],
-                ["Call recording & transcription", false, true, true, true],
-                ["Unlimited calling minutes", false, false, true, true],
-                ["24/7 support + account manager", false, false, true, true],
-                [
-                  "Custom infrastructure & deployment",
-                  false,
-                  false,
-                  false,
-                  true,
-                ],
-                [
-                  "Security, SLA & multi-region support",
-                  false,
-                  false,
-                  false,
-                  true,
-                ],
-              ].map(([feature, ...plans]) => (
-                <div className="pricing-row" role="row" key={feature as string}>
+              {avatarFeatures.map(([feature, ...plans]) => (
+                <div className="pricing-row" role="row" key={feature}>
                   <div className="pricing-feature-cell" role="cell">
                     {feature}
                   </div>

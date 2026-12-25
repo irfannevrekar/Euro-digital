@@ -23,7 +23,7 @@ function PhoneBeforeAfter({ industry, visuals }: { industry: IndustryItem; visua
           role="region"
           aria-label="What changes for your team"
           tabIndex={0}
-          className="scrollbar-hide snap-x snap-mandatory scroll-px-5 overflow-x-auto overflow-y-hidden overscroll-x-contain pb-12 pt-6 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-cyan-600"
+          className="scrollbar-hide isolate snap-x snap-mandatory scroll-px-5 overflow-x-auto overflow-y-hidden overscroll-x-contain pb-12 pt-6 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-cyan-600"
         >
           {/* Two rows shared by all cards: the longest wording sets the height, so every card is the same. */}
           <ul className="grid w-max auto-cols-[calc(100cqw-3.5rem)] grid-flow-col grid-rows-[auto_auto] gap-x-2 pl-5 pr-9 @min-[500px]:grid-rows-1">

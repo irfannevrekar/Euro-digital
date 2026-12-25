@@ -114,14 +114,14 @@ function Footer() {
         <div className="absolute inset-0 -z-10 bg-slate-950/80" aria-hidden="true" />
         <div className="relative mx-auto max-w-7xl px-6 pb-0 pt-4 md:px-12 md:pb-0 md:pt-6">
           {/* MAIN GRID - 4 Column Layout */}
-          <div className="grid grid-cols-1 gap-8 pt-2 sm:grid-cols-2 lg:grid-cols-4 lg:gap-8">
+          <div className="ph-footer grid grid-cols-1 gap-8 pt-2 sm:grid-cols-2 lg:grid-cols-4 lg:gap-8">
             {/* COLUMN 1 — BRAND (Logo size increased significantly) */}
             <div className="flex flex-col items-center space-y-3">
               <Link to="/">
                 <img
                   src="/logo/euro-digital-white.png"
                   alt="Euro Digital Technologies"
-                    className="h-20 w-auto object-contain md:h-24"
+                    className="h-20 w-auto object-contain max-md:h-16 md:h-24"
 
                 />
               </Link>
@@ -148,7 +148,7 @@ function Footer() {
                 Certifications
               </h3>
 
-              <div className="flex flex-col items-center gap-4">
+              <div className="ph-footer-certificates flex flex-col items-center gap-4">
                 <div className="flex flex-col items-center gap-1">
                   <button
                     onClick={() => setSelectedCert("/logo/icv-certificate.png")}
@@ -184,7 +184,7 @@ function Footer() {
               <h3 className="text-lg font-semibold mb-4 text-white lg:text-left">
                 Quick Links
               </h3>
-              <ul className="space-y-2 text-left lg:space-y-1">
+              <ul className="ph-footer-links space-y-2 text-left lg:space-y-1">
                 {quickLinks.map(({ name, path, Icon }) => (
                   <li key={name}>
                     <Link
@@ -219,7 +219,7 @@ function Footer() {
                     </span>
                   </p>
                 ))}
-                <div className="flex flex-col space-y-2">
+                <div className="ph-footer-contact flex flex-col space-y-2">
                   <a
                     className="touch-target inline-flex items-center gap-2 hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 rounded"
                     href="mailto:sales@eurodigital.ae"
@@ -243,7 +243,7 @@ function Footer() {
             </div>
           </div>
 
-          <div className="mt-4 flex flex-col gap-4 border-t border-white/20 text-sm text-white/65 sm:flex-row sm:items-center sm:justify-between">
+          <div className="mt-4 flex flex-col gap-4 border-t border-white/20 text-sm max-md:gap-0 max-md:pb-3 max-md:pt-4 text-white/65 sm:flex-row sm:items-center sm:justify-between">
             <p>© {new Date().getFullYear()} Euro Digital Technologies LLC. All rights reserved.</p>
             <nav aria-label="Legal links" className="flex gap-5">
               <Link className="touch-target inline-flex items-center transition-colors hover:text-white" to="/privacy">Privacy</Link>

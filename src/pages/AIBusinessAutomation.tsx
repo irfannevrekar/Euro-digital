@@ -3,6 +3,9 @@ import FAQ from "../components/FAQ";
 import { getFAQsByServiceId } from "../data/faqData";
 import ServiceHeroVideo from "../components/ServiceHeroVideo";
 import { openBookingModal } from "../constants/booking";
+import { phoneTitle } from "../components/industry/phone/headingSize";
+import PhoneActions from "../components/phone/PhoneActions";
+import PhoneRow from "../components/phone/PhoneRow";
 import { paymentLink } from "../constants/payment";
 
 function AIBusinessAutomation() {
@@ -35,7 +38,7 @@ function AIBusinessAutomation() {
       />
 
       <section
-        className="py-16 md:py-28"
+        className="ph-hero py-16 md:py-28"
         style={{
           background:
             "linear-gradient(to right, white 50%, rgba(224, 242, 254, 0.6) 50%)",
@@ -52,8 +55,8 @@ function AIBusinessAutomation() {
           >
             <div className="space-y-3">
               <h1
-                className="text-4xl md:text-5xl font-semibold "
-                style={{ color: "var(--primary-navy)" }}
+                className="ph-title text-4xl md:text-5xl font-semibold"
+                style={{ ...phoneTitle(serviceData.title), color: "var(--primary-navy)" }}
               >
                 {serviceData.title}
               </h1>
@@ -65,7 +68,7 @@ function AIBusinessAutomation() {
               </p>
 
               {serviceData.features && (
-                <div className="space-y-3 ml-4">
+                <div className="ph-points space-y-3 ml-4">
                   <ul className="space-y-2">
                     {serviceData.features.map((feature, idx) => (
                       <li key={idx} className="flex items-start gap-2 ">
@@ -92,10 +95,10 @@ function AIBusinessAutomation() {
                 </p>
               )}
 
-              <div className="flex gap-4 pt-4 ">
+              <div data-own-buttons className="flex gap-4 pt-4 ">
                 <button
                   onClick={openBookingModal}
-                  className="touch-target touch-feedback rounded-full text-white font-medium px-6 py-2 shadow-lg transition-all hover:shadow-xl hover:scale-105 "
+                  className="ph-button touch-target touch-feedback rounded-full text-white font-medium px-6 py-2 shadow-lg transition-all hover:shadow-xl hover:scale-105 "
                   style={{ backgroundColor: "var(--primary-blue)" }}
                 >
                   {serviceData.primaryButtonText}
@@ -117,26 +120,28 @@ function AIBusinessAutomation() {
         </div>
       </section>
 
+      <PhoneActions atOnce booking={serviceData.primaryButtonText} second={{ label: "Buy now", to: "#pricing" }} />
+
       {/* Pricing Cards Section */}
-      <section id="pricing" className="py-16 md:py-24 bg-white scroll-mt-32">
-        <div className="max-w-7xl mx-auto px-6 md:px-12">
+      <section data-own-buttons id="pricing" className="ph-section ph-plans py-16 md:py-24 bg-white scroll-mt-32">
+        <div className="ph-gutter max-w-7xl mx-auto px-6 md:px-12">
           {/* Heading */}
-          <div className="mb-16">
-            <h2 className="text-4xl md:text-5xl font-bold text-slate-900 leading-tight">
+          <div className="ph-head mb-16">
+            <h2 className="ph-title text-4xl md:text-5xl font-bold text-slate-900 leading-tight" style={phoneTitle("Pay only for what you use")}>
               Pay only for what you use
             </h2>
           </div>
 
-          <div className="grid md:grid-cols-3 gap-6">
+          <PhoneRow label="Pay only for what you use" className="grid md:grid-cols-3 gap-6">
             {/* AI Startup Card */}
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.5, delay: 0.1 }}
-              className="bg-white rounded-xl border border-gray-200 shadow-sm hover:shadow-md transition-all flex flex-col overflow-hidden"
+              className="ph-card ph-plan bg-white rounded-xl border border-gray-200 shadow-sm hover:shadow-md transition-all flex flex-col overflow-hidden"
             >
-              <div className="p-8 pb-4 mt-11">
+              <div className="ph-plan-top p-8 pb-4 mt-11">
                 <h3 className="text-2xl font-bold text-slate-900 mb-4">
                   AI Startup
                 </h3>
@@ -153,7 +158,7 @@ function AIBusinessAutomation() {
                   </p>
                 </div>
 
-                <div className="flex gap-3 mb-8">
+                <div className="ph-plan-buttons flex gap-3 mb-8">
                   <a
                     href="https://buy.stripe.com/5kQ4gtaHPcyH8dOcsmcEw00"
                     {...paymentLink(serviceData.title, "AI Startup")}
@@ -178,7 +183,7 @@ function AIBusinessAutomation() {
                 </div>
               </div>
 
-              <div className="px-8 pb-10 flex-grow">
+              <div className="ph-plan-list px-8 pb-10 flex-grow">
                 <p className="text-sm font-bold text-slate-900 mb-4">
                   Plan highlights:
                 </p>
@@ -208,7 +213,7 @@ function AIBusinessAutomation() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.5, delay: 0.2 }}
-              className="bg-white rounded-xl border border-gray-200 shadow-lg hover:shadow-xl transition-all flex flex-col overflow-hidden relative"
+              className="ph-card ph-plan bg-white rounded-xl border border-gray-200 shadow-lg hover:shadow-xl transition-all flex flex-col overflow-hidden relative"
             >
               {/* Dark Header Banner */}
               <div className="bg-[#18b6e3] text-white py-2 px-6 text-center text-[13px] font-extrabold leading-6">
@@ -216,7 +221,7 @@ function AIBusinessAutomation() {
                 Promotion.
               </div>
 
-              <div className="p-8 pb-4">
+              <div className="ph-plan-top p-8 pb-4">
                 <h3 className="text-2xl font-bold text-slate-900 mb-4">
                   AI Business
                 </h3>
@@ -232,7 +237,7 @@ function AIBusinessAutomation() {
                   </p>
                 </div>
 
-                <div className="flex gap-3 mb-8">
+                <div className="ph-plan-buttons flex gap-3 mb-8">
                   <a
                     href="https://buy.stripe.com/dRm3cpeY5buDfGg63YcEw01"
                     {...paymentLink(serviceData.title, "AI Business")}
@@ -257,7 +262,7 @@ function AIBusinessAutomation() {
                 </div>
               </div>
 
-              <div className="px-8 pb-10 flex-grow">
+              <div className="ph-plan-list px-8 pb-10 flex-grow">
                 <p className="text-sm font-bold text-slate-900 mb-4">
                   Plan highlights:
                 </p>
@@ -289,9 +294,9 @@ function AIBusinessAutomation() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.5, delay: 0.3 }}
-              className="bg-white rounded-xl border border-gray-200 shadow-sm hover:shadow-md transition-all flex flex-col overflow-hidden"
+              className="ph-card ph-plan bg-white rounded-xl border border-gray-200 shadow-sm hover:shadow-md transition-all flex flex-col overflow-hidden"
             >
-              <div className="p-8 pb-4 mt-11  ">
+              <div className="ph-plan-top p-8 pb-4 mt-11  ">
                 <h3 className="text-2xl font-bold text-slate-900 mb-4">
                   AI Enterprise
                 </h3>
@@ -306,9 +311,9 @@ function AIBusinessAutomation() {
                     per user/month, tailored quote
                   </p>
                 </div>
-                <div className="h-4"></div>{" "}
+                <div className="h-4 max-md:hidden"></div>{" "}
                 {/* Spacer to match price line height */}
-                <div className="flex gap-3 mb-8">
+                <div className="ph-plan-buttons flex gap-3 mb-8">
                   <button
                     onClick={openBookingModal}
                     className="bg-[#18b6e3] text-white px-5 py-2 rounded font-semibold text-sm transition-colors cursor-pointer"
@@ -325,7 +330,7 @@ function AIBusinessAutomation() {
                 </div>
               </div>
 
-              <div className="px-8 pb-10 flex-grow">
+              <div className="ph-plan-list px-8 pb-10 flex-grow">
                 <p className="text-sm font-bold text-slate-900 mb-4">
                   Plan highlights:
                 </p>
@@ -351,7 +356,7 @@ function AIBusinessAutomation() {
                 </ul>
               </div>
             </motion.div>
-          </div>
+          </PhoneRow>
         </div>
       </section>
 

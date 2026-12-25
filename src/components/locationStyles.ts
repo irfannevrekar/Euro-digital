@@ -1,5 +1,5 @@
 /** Same content width as the industry cards section, so the card rows stay centred. */
-export const locationContainerClass = "mx-auto w-full max-w-7xl px-6 md:px-12";
+export const locationContainerClass = "ph-gutter mx-auto w-full max-w-7xl px-6 md:px-12";
 
 /** Fluid columns: 1 on mobile, 2 on tablet, 3 on desktop. */
 export const locationGridClass = "grid gap-8 sm:grid-cols-2 lg:grid-cols-3";

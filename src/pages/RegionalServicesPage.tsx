@@ -44,19 +44,19 @@ function RegionalServicesPage({ slug }: RegionalServicesPageProps) {
         ]}
       />
 
-      <section className="flex-1 pb-22.5 pt-15">
+      <section className="flex-1 pb-22.5 pt-15 max-md:pb-12 max-md:pt-8">
         <div className={locationContainerClass}>
           {regionalServiceGroups.map((group, index) => (
-            <div key={group.title} className={index > 0 ? "mt-13.75" : undefined}>
+            <div key={group.title} className={index > 0 ? "mt-13.75 max-md:mt-8" : undefined}>
               <h2
                 className="text-2xl font-semibold leading-8"
                 style={{ color: "var(--primary-navy)" }}
               >
                 {group.title}
               </h2>
-              <span className="mt-4.5 block h-0.75 w-10 bg-cyan-500" aria-hidden="true" />
+              <span className="mt-4.5 block h-0.75 w-10 bg-cyan-500 max-md:mt-2" aria-hidden="true" />
 
-              <ul className={`mt-7.25 ${locationGridClass}`}>
+              <ul className={`ph-list mt-7.25 max-md:mt-4 ${locationGridClass}`}>
                 {group.items.map((item) => (
                   <li key={item.slug}>
                     <LocationCard to={item.path(region.slug)} title={`${item.title} ${region.name}`} />

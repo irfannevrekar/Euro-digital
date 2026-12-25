@@ -1,0 +1,1023 @@
+/*
+ * The phone design of every page except the 14 industry pages, which have a phone version of their own.
+ * All of it sits inside one media query, so nothing in this file reaches a screen of 48rem (Tailwind's md) or wider.
+ * The pages keep one markup; the ph- classes only mark what each part is.
+ */
+@media (width < 48rem) {
+  /* Sections: one side margin and one rhythm for all pages. */
+  /* A button that leads to a section stops right above its heading. */
+  .ph-section[id] {
+    scroll-margin-top: -2.5rem;
+  }
+
+  .ph-section {
+    padding-block: 3rem;
+  }
+
+  .ph-gutter {
+    padding-inline: 1.25rem;
+  }
+
+  /*
+   * Headings: left aligned and as wide as the room they have, on two full lines at most (see phoneTitle in headingSize.ts).
+   * The class is doubled to win from older page styles such as .pricing-heading h2.
+   */
+  .ph-title.ph-title {
+    max-width: none;
+    margin-block: 0;
+    font-size: min(var(--ph-max, 1.625rem), calc((100vw - var(--ph-margins, 2.5rem)) / var(--ph-width, 13)));
+    font-weight: 700;
+    line-height: 1.23;
+    letter-spacing: -0.025em;
+    text-align: left;
+    text-wrap: balance;
+  }
+
+  h1.ph-title {
+    --ph-max: 1.875rem;
+  }
+
+  .ph-head {
+    margin-block: 0 1.5rem;
+    max-width: none;
+    text-align: left;
+  }
+
+  .ph-eyebrow {
+    margin-block: 0 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    line-height: 1rem;
+    text-wrap: balance;
+  }
+
+  .ph-text {
+    max-width: none;
+    margin-top: 0.75rem !important;
+    font-size: 1rem;
+    line-height: 1.5rem;
+    text-align: left;
+    text-wrap: pretty;
+  }
+
+  /* One wide button, easy to hit with the thumb. */
+  .ph-button {
+    display: flex;
+    width: 100%;
+    min-height: 3rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9999px;
+    font-size: 1rem;
+    font-weight: 700;
+  }
+
+  /* Cards that slide sideways. The strip of the next card at the edge is what tells people to swipe. */
+  .ph-track {
+    container-type: inline-size;
+    isolation: isolate;
+    margin-inline: var(--ph-bleed, -1.25rem);
+    margin-block: -0.5rem -1.5rem;
+    padding-block: 0.5rem 2.5rem;
+    overflow: auto hidden;
+    overscroll-behavior-x: contain;
+    scroll-padding-inline: 1.25rem;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .ph-track::-webkit-scrollbar {
+    display: none;
+  }
+
+  .ph-track:focus-visible {
+    outline-offset: -3px;
+  }
+
+  .ph-row {
+    display: grid;
+    width: max-content;
+    max-width: none;
+    margin-inline: 0;
+    padding-inline: 1.25rem 2.25rem;
+    grid-auto-flow: column;
+    grid-auto-columns: calc(100cqw - 3.5rem);
+    grid-template-columns: none;
+    align-items: stretch;
+    gap: 0.5rem;
+  }
+
+  .ph-row > * {
+    grid-column: auto;
+    min-height: 0;
+    margin-inline: 0;
+    transform-origin: left center;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+    /* The laptop version fades its cards in one after another. Here they arrive by sliding. */
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  /* Two cards to a step. They grow as one, so each keeps its place next to the line between them. */
+  .ph-row-stacked {
+    grid-template-rows: repeat(2, 1fr);
+    row-gap: 0.75rem;
+  }
+
+  .ph-row-stacked > :nth-child(odd) {
+    transform-origin: left calc(100% + 0.375rem);
+  }
+
+  .ph-row-stacked > :nth-child(even) {
+    transform-origin: left -0.375rem;
+  }
+
+  .ph-card {
+    border-radius: 1.5rem;
+    box-shadow:
+      0 0 0 1px rgb(226 232 240),
+      0 20px 40px -30px rgb(11 21 56 / 0.5);
+    border-color: transparent;
+  }
+
+  /* Rows in one card, with a line between them, instead of a separate card for each. */
+  .ph-list {
+    display: block;
+    overflow: hidden;
+    border-radius: 1.5rem;
+    background: #fff;
+    box-shadow:
+      0 0 0 1px rgb(226 232 240),
+      0 20px 40px -30px rgb(11 21 56 / 0.5);
+  }
+
+  .ph-list > * {
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .ph-list > * + * {
+    border-top: 1px solid rgb(226 232 240);
+  }
+
+  /* The heading a long list of a card waits behind. */
+  .ph-fold {
+    display: flex;
+    width: 100%;
+    min-height: 3rem;
+    cursor: pointer;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    color: #0f172a;
+    font-size: 1rem;
+    font-weight: 700;
+    text-align: left;
+  }
+
+  .ph-fold-sign {
+    display: flex;
+    width: 2rem;
+    height: 2rem;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9999px;
+    background: #f1f5f9;
+    color: var(--primary-navy-dark);
+    transition: transform 200ms, background-color 200ms, color 200ms;
+  }
+
+  .ph-fold[aria-expanded="true"] .ph-fold-sign {
+    transform: rotate(45deg);
+    background: var(--primary-navy-dark);
+    color: #fff;
+  }
+
+  /* While the bar at the bottom shows, focused items stop above it. */
+  html:has(.ph-dock[data-shown="true"]) {
+    scroll-padding-bottom: 6rem;
+  }
+
+  /* The opening part of the service and product pages, under the video. */
+  .ph-hero {
+    padding-block: 2rem 3rem;
+    background: #fff !important;
+  }
+
+  .ph-hero > div {
+    padding-inline: 1.25rem;
+  }
+
+  .ph-hero > div > div {
+    gap: 2rem;
+  }
+
+  .ph-hero p {
+    font-size: 1rem;
+    line-height: 1.5rem;
+    text-wrap: pretty;
+  }
+
+  .ph-hero h1 + p {
+    margin-top: 0.5rem;
+  }
+
+  .ph-points {
+    margin: 1rem 0 !important;
+    overflow: hidden;
+    border-radius: 1.25rem;
+    background: #f8fafc;
+    box-shadow: inset 0 0 0 1px rgb(226 232 240);
+  }
+
+  .ph-points li {
+    margin: 0;
+    padding: 0.75rem 1rem;
+    gap: 0.75rem;
+    font-size: 1rem;
+    line-height: 1.5rem;
+  }
+
+  .ph-points li + li {
+    border-top: 1px solid rgb(226 232 240);
+  }
+
+  /* Rows of text in a .ph-list. */
+  .ph-list-row {
+    padding: 1rem 1.25rem;
+  }
+
+  .ph-list-row h3 {
+    margin-bottom: 0.25rem;
+    font-size: 1.125rem;
+    line-height: 1.5rem;
+  }
+
+  .ph-list-row p {
+    font-size: 1rem;
+    line-height: 1.5rem;
+  }
+
+  div.ph-list {
+    margin-top: 1.5rem;
+  }
+
+  /* A heading with an icon in front of it, and one that follows a row of cards. */
+  .ph-title-icon {
+    --ph-max: 1.375rem;
+  }
+
+  .ph-head-next {
+    margin-top: 2.5rem;
+  }
+
+  /* Price cards. */
+  .ph-plan-top {
+    margin-top: 0;
+    padding: 1.25rem 1.25rem 0;
+  }
+
+  .ph-plan-top h3 {
+    margin-bottom: 0.25rem;
+    font-size: 1.25rem;
+    line-height: 1.75rem;
+  }
+
+  .ph-plan-top h3 + p {
+    min-height: 3rem;
+    margin-bottom: 1rem;
+    line-height: 1.5rem;
+  }
+
+  .ph-plan-buttons {
+    margin-bottom: 1rem;
+    gap: 0.5rem;
+  }
+
+  .ph-plan-buttons > :empty {
+    display: none;
+  }
+
+  .ph-plan-buttons > * {
+    flex: 1 1 0;
+  }
+
+  .ph-plan-buttons > button,
+  .ph-plan-buttons button,
+  .ph-plan-buttons > .pricing-buy,
+  .ph-plan-buttons > .pricing-demo {
+    width: 100%;
+    min-height: 2.75rem;
+    padding: 0 0.25rem;
+    border-radius: 9999px;
+    font-size: min(0.9375rem, 4vw);
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .ph-plan-list {
+    margin-inline: 1.25rem;
+    padding: 1rem 0 1.25rem;
+    border-top: 1px solid rgb(226 232 240);
+  }
+
+  .ph-plan-list > p {
+    margin-bottom: 0.5rem;
+    font-size: 1rem;
+  }
+
+  .ph-plan-list > p.uppercase {
+    font-size: 0.75rem;
+    line-height: 1.5rem;
+  }
+
+  .ph-plan-list li {
+    margin: 0;
+    padding-block: 0.25rem;
+    font-size: 0.9375rem;
+    line-height: 1.5rem;
+  }
+
+  /* Calling and voice widget plans. */
+  .ph-minutes {
+    padding: 1.25rem;
+  }
+
+  .ph-minutes h3 {
+    margin-bottom: 0.25rem;
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1.75rem;
+  }
+
+  .ph-minutes h3 + div {
+    margin-bottom: 1rem;
+    padding-bottom: 1rem;
+  }
+
+  .ph-minutes h3 + div + * {
+    margin-bottom: 1.25rem;
+  }
+
+  .ph-minutes h3 + div + * > * {
+    margin: 0;
+    padding-block: 0.25rem;
+  }
+
+  .ph-minutes h3 + div + * span {
+    font-size: 0.9375rem;
+  }
+
+  /* Avatar plans. */
+  .ph-avatar {
+    padding: 1.25rem;
+  }
+
+  .ph-avatar.is-popular {
+    box-shadow:
+      0 0 0 2px var(--primary-blue),
+      0 20px 40px -30px rgb(11 21 56 / 0.5);
+  }
+
+  .pricing-heading {
+    margin-bottom: 0;
+  }
+
+  /* Chatbot plans. */
+  .ph-chatbot-top {
+    flex: 1 1 auto;
+    padding: 1.25rem;
+  }
+
+  .ph-chatbot-buttons {
+    gap: 0.5rem;
+  }
+
+  .ph-expert {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+  }
+
+  .ph-chatbot-buttons > * {
+    border-radius: 9999px;
+    font-size: 0.9375rem;
+    font-weight: 700;
+  }
+
+  /* A line of choices that slides sideways instead of wrapping. */
+  .ph-chips {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    margin-inline: -1.25rem;
+    padding: 0.25rem 1.25rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+
+  .ph-chips::-webkit-scrollbar {
+    display: none;
+  }
+
+  .ph-chips > * {
+    flex: none;
+  }
+
+  /*
+   * Home: services. The picture reaches the edges of the card, and the text waits behind "Read more" after four lines,
+   * so a whole card fits above the bar at the bottom of the screen.
+   */
+  .ph-service {
+    padding: 0;
+    border: 0;
+    background: #fff;
+  }
+
+  .ph-service-media {
+    height: auto;
+    max-height: 16rem;
+    aspect-ratio: 16 / 9;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .ph-service-media > div:first-child {
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  /* The whole picture shows while the video plays, because its subtitles stand at the edge. */
+  .ph-service-media video {
+    scale: var(--ph-zoom, 1);
+    transform-origin: var(--ph-from, center);
+    transition: scale 300ms ease-out;
+  }
+
+  .ph-service-media[data-playing] video {
+    object-fit: contain;
+    scale: 1;
+  }
+
+  /* Bright pictures: the shade is only strong while it carries the controls of a playing video. */
+  .ph-service-shade {
+    display: none;
+  }
+
+  .ph-service-media:not([data-playing]) video + div {
+    opacity: 0.4;
+  }
+
+  .ph-service-watch {
+    background: rgb(2 6 23 / 0.62);
+  }
+
+  .ph-service-media button > span {
+    width: 3.5rem;
+    height: 3.5rem;
+  }
+
+  .ph-service-media button > span > svg {
+    width: 1.375rem;
+    height: 1.375rem;
+  }
+
+  .ph-service-body {
+    padding: min(1.125rem, 4.4vw);
+  }
+
+  .ph-service-title {
+    margin-bottom: 0.625rem;
+    font-size: min(1.3125rem, 5.1vw);
+    line-height: 1.625rem;
+  }
+
+  .ph-service-title > span {
+    gap: 0.625rem;
+  }
+
+  .ph-service-title > span > span:first-child {
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 0.75rem;
+  }
+
+  .ph-service-words {
+    display: block;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+
+  .ph-service-text {
+    padding: 0;
+    font-size: 1rem;
+    line-height: 1.5rem;
+    text-align: left;
+    text-wrap: pretty;
+  }
+
+  .ph-row:not([data-open]) .ph-service-text {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 4;
+  }
+
+  .ph-service-details {
+    margin: 0.5rem 0 0.25rem;
+    border: 0;
+    background: none;
+  }
+
+  .ph-row:not([data-open]) .ph-service-details {
+    max-height: 0;
+    min-height: 0;
+    margin: 0;
+    overflow: hidden;
+  }
+
+  .ph-service-details > * {
+    min-height: 0;
+    justify-content: flex-start;
+    padding: 0.1875rem 0;
+    border: 0;
+    font-size: 0.9375rem;
+    text-align: left;
+  }
+
+  .ph-more {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: auto;
+    padding-top: 0.5rem;
+  }
+
+  /* Easy to hit, without taking the room for it. */
+  .ph-more > button {
+    display: flex;
+    min-height: 2.75rem;
+    margin-block: -0.5rem;
+    cursor: pointer;
+    align-items: center;
+    gap: 0.25rem;
+    color: var(--color-cyan-700);
+    font-size: 0.9375rem;
+    font-weight: 700;
+  }
+
+  .ph-more > button > svg {
+    transition: rotate 200ms;
+  }
+
+  .ph-more > [aria-expanded="true"] > svg {
+    rotate: 180deg;
+  }
+
+  .ph-more > img {
+    width: auto;
+    height: 1.375rem;
+  }
+
+  .ph-service-buttons {
+    flex-wrap: nowrap;
+    margin-top: 0;
+    padding-top: 0.75rem;
+    border: 0;
+  }
+
+  .ph-service-buttons > a,
+  .ph-service-buttons > button {
+    flex: 1 1 0;
+    height: 3rem;
+    margin: 0;
+    padding-inline: 0.25rem;
+    border-radius: 9999px;
+    font-size: min(0.9375rem, 4.1vw);
+    font-weight: 700;
+  }
+
+  .ph-together {
+    --ph-margins: 5rem;
+    padding: 2rem 1.25rem;
+    text-align: left;
+  }
+
+  .ph-together .ph-button {
+    margin-top: 1.5rem;
+  }
+
+  /* Testimonials. */
+  .ph-testimonials {
+    padding-block: 3rem 1.5rem;
+  }
+
+  .ph-testimonials .ph-track {
+    touch-action: auto;
+  }
+
+  .ph-testimonials .ph-row {
+    transform: none !important;
+  }
+
+  .ph-testimonials .ph-row > * {
+    width: auto;
+    padding-inline: 0;
+  }
+
+  /* The words are the picture here: large, with the sentence that matters in navy. Shorter ones are larger still. */
+  .ph-quote {
+    min-height: 0;
+    padding: min(1.5rem, 5.6vw);
+    border: 0;
+    border-radius: 1.75rem;
+    background: #fff;
+    box-shadow: none;
+  }
+
+  /* Turned round, because the icon is a closing mark. */
+  .ph-quote-mark {
+    width: 2.25rem;
+    height: 2.25rem;
+    margin-left: -0.25rem;
+    color: var(--primary-blue);
+    rotate: 180deg;
+  }
+
+  .ph-quote-text {
+    margin-top: 0.75rem;
+    color: var(--color-slate-600);
+    font-size: min(1.125rem, 4.7vw);
+    line-height: 1.5;
+    letter-spacing: -0.01em;
+    text-wrap: pretty;
+  }
+
+  .ph-quote-short {
+    font-size: min(1.3125rem, 5.4vw);
+    line-height: 1.43;
+  }
+
+  .ph-quote-text strong {
+    color: var(--primary-navy);
+    font-weight: 700;
+  }
+
+  .ph-quote-from {
+    margin-top: 1.25rem;
+    padding-top: 0;
+    border: 0;
+  }
+
+  .ph-quote-from > span {
+    width: 2.625rem;
+    height: 2.625rem;
+    border-radius: 9999px;
+    background: var(--primary-navy-dark);
+    color: #fff;
+    box-shadow: none;
+  }
+
+  .ph-quote-from > p {
+    color: var(--primary-navy);
+    font-size: 0.9375rem;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  /* Above the room that the row keeps free for shadows, or that room catches the taps. */
+  .ph-dots {
+    position: relative;
+    z-index: 1;
+    gap: 0;
+    margin-top: 0;
+  }
+
+  .ph-dots > button {
+    min-width: 1.5rem;
+  }
+
+  .ph-dots > [aria-current] {
+    min-width: 2.375rem;
+  }
+
+  .ph-dots span {
+    width: 0.4375rem;
+    height: 0.4375rem;
+    background: rgb(255 255 255 / 0.4);
+  }
+
+  .ph-dots [aria-current] span {
+    width: 1.5rem;
+    background: #fff;
+  }
+
+  /* Questions, and the bottom of every page. */
+  .ph-question {
+    min-height: 3.5rem;
+    padding: 0.75rem 1.25rem;
+  }
+
+  .ph-cta {
+    --ph-margins: 5rem;
+    padding: 2rem 1.25rem;
+  }
+
+  .ph-cta > :last-child {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 1.5rem 1.25rem;
+    gap: 1.25rem;
+  }
+
+  .ph-footer {
+    gap: 1.75rem;
+  }
+
+  .ph-footer-certificates {
+    flex-direction: row;
+    align-items: flex-end;
+    gap: 2.5rem;
+  }
+
+  .ph-footer-certificates img {
+    height: 4.5rem;
+  }
+
+  .ph-footer-links {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 1rem;
+  }
+
+  .ph-footer-links > li {
+    margin: 0;
+  }
+
+  .ph-footer-links a {
+    line-height: 1.25rem;
+  }
+
+  .ph-footer-contact > * {
+    margin: 0;
+  }
+
+  /* Cards that lead to a service, tool or solution. */
+  .ph-choice {
+    display: flex;
+    min-height: 0;
+    flex-direction: column;
+    padding: 1.25rem;
+    background: #fff;
+  }
+
+  .ph-choice :is(h2, h3) {
+    margin-block: 0 0.5rem;
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1.75rem;
+  }
+
+  .ph-choice :is(h2, h3) + p {
+    flex: 1;
+    margin-block: 0 1rem;
+    font-size: 1rem;
+    line-height: 1.5rem;
+  }
+
+  .ph-choice > :is(a, span):last-child {
+    margin-top: 0;
+    font-size: 0.875rem;
+  }
+
+  /*
+   * Industries: the photo fills the card and the words stand on it. The whole card opens the page, because the link
+   * stretches over it. So nothing may make the link a frame of its own, not even the way it reacts to a finger.
+   */
+  .ph-photo {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    min-height: 14.25rem;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-end;
+    overflow: hidden;
+    padding: min(1.125rem, 4.4vw);
+    border: 0;
+    border-radius: 1.5rem;
+    background: var(--primary-navy);
+    box-shadow: 0 16px 32px -24px rgb(11 21 56 / 0.6);
+  }
+
+  .ph-photo-part {
+    display: contents;
+  }
+
+  .ph-photo img {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    border-radius: 0;
+    transition: scale 400ms ease-out;
+  }
+
+  /* Dark enough under the words for white text on any photo, and clear above them. */
+  .ph-photo::after {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(rgb(8 15 40 / 0) 18%, rgb(8 15 40 / 0.54) 43%, rgb(8 15 40 / 0.7) 62%, rgb(8 15 40 / 0.86));
+    content: "";
+  }
+
+  .ph-photo h3 {
+    margin: 0;
+    color: #fff;
+    font-size: 1.375rem;
+    line-height: 1.625rem;
+    letter-spacing: -0.02em;
+  }
+
+  .ph-photo p {
+    flex-grow: 0;
+    margin: 0.25rem 0 0;
+    color: rgb(255 255 255 / 0.92);
+    font-size: min(0.875rem, 4.05vw);
+    line-height: 1.25rem;
+    text-wrap: pretty;
+  }
+
+  .ph-photo a {
+    min-height: 2.25rem;
+    gap: 0.375rem;
+    margin-top: 0.75rem;
+    padding: 0 0.875rem;
+    border: 0;
+    border-radius: 9999px;
+    background: #fff;
+    color: var(--primary-navy);
+    font-size: 0.875rem;
+    font-weight: 700;
+    text-decoration: none;
+    translate: none;
+  }
+
+  .ph-photo a:active {
+    filter: none;
+    transform: none !important;
+  }
+
+  .ph-photo a::after {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    content: "";
+  }
+
+  .ph-photo a:focus-visible {
+    outline: none;
+    box-shadow: none;
+  }
+
+  .ph-photo:has(a:focus-visible) {
+    outline: 3px solid var(--primary-blue);
+    outline-offset: 2px;
+  }
+
+  .ph-photo a svg {
+    width: 1rem;
+    height: 1rem;
+    margin: 0;
+  }
+
+  .ph-photo:has(a:active) img {
+    scale: 1.05;
+  }
+
+  /* All 14 of them, below each other. */
+  .ph-photos {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  /* Places. */
+  .ph-place {
+    padding: 0.75rem 0.75rem 1rem;
+  }
+
+  .ph-place > img {
+    height: auto;
+    margin-bottom: 0.75rem;
+    aspect-ratio: 4 / 3;
+    border-radius: 1rem;
+  }
+
+  .ph-place > :last-child {
+    padding-inline: 0.5rem;
+    font-size: 1.25rem;
+  }
+
+  .ph-place-row {
+    min-height: 3.5rem;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.75rem 1rem 0.75rem 1.25rem;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .ph-place-row > :first-child {
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.5rem;
+  }
+
+  /* ED-CRM next to other tools: one list, with a line between the tools. */
+  .ph-compare > * {
+    margin: 0 !important;
+    padding: 0.625rem 0;
+    border: 0;
+    border-top: 1px solid rgb(255 255 255 / 0.12);
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    font-size: 0.75rem;
+    line-height: 1rem;
+    letter-spacing: 0.02em;
+  }
+
+  /* Product prices. */
+  .ph-plan-badged {
+    padding-top: 3.5rem;
+  }
+
+  .ph-crm-plan {
+    padding: 1.25rem;
+  }
+
+  /* Privacy and terms: one page of text with a line of links to its parts. */
+  .ph-paper-top {
+    margin: 0 -1.25rem 1.25rem;
+    padding: 2rem 1.25rem;
+    border-radius: 0;
+  }
+
+  .ph-paper-links {
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+  }
+
+  .ph-paper-links a {
+    display: flex;
+    min-height: 2.75rem;
+    align-items: center;
+    padding-inline: 1rem;
+    border-radius: 9999px;
+    background: #fff;
+    box-shadow: inset 0 0 0 1px rgb(226 232 240);
+    white-space: nowrap;
+  }
+
+  .ph-paper > * {
+    padding: 1.25rem;
+  }
+
+  /* Payment pages: the questions join into one card. */
+  .ph-questions > h2.ph-title {
+    margin-bottom: 1.25rem;
+  }
+
+  .ph-questions > details {
+    margin: 0;
+    border-bottom-width: 0;
+    border-radius: 0;
+  }
+
+  .ph-questions > details:first-of-type {
+    border-radius: 1.5rem 1.5rem 0 0;
+  }
+
+  .ph-questions > details:last-of-type {
+    border-bottom-width: 1px;
+    border-radius: 0 0 1.5rem 1.5rem;
+  }
+}

@@ -52,7 +52,7 @@ function PhoneStory({ industry, visuals }: { industry: IndustryItem; visuals: In
       <section className="bg-slate-50 pb-2 pt-12">
         <div className="px-5"><PhoneHeading eyebrow="Add-ons" title="Add when you are ready" /></div>
         {/* The next card always shows at the edge, which is what tells people to swipe. */}
-        <div role="region" aria-label="Add-ons" tabIndex={0} className="scrollbar-hide mt-6 snap-x snap-mandatory scroll-px-5 overflow-x-auto pb-12 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-cyan-600">
+        <div role="region" aria-label="Add-ons" tabIndex={0} className="scrollbar-hide isolate mt-6 snap-x snap-mandatory scroll-px-5 overflow-x-auto pb-12 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-cyan-600">
           <ul className="flex w-max gap-3 px-5">
             {industry.addons.map((addon, index) => (
               <li key={addon.title} className={`w-[min(70vw,17rem)] snap-start ${card}`}>

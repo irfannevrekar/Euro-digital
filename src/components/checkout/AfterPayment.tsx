@@ -2,17 +2,17 @@ import { ChevronDown } from "lucide-react";
 import { gettingStartedSteps, type IndustryItem } from "../../data/industries";
 import { Eyebrow } from "./CheckoutParts";
 
-const headingClass = "mb-8 text-3xl font-bold text-(--primary-navy)";
+const headingClass = "ph-title mb-8 text-3xl font-bold text-(--primary-navy)";
 
 function AfterPayment({ industry }: { industry: IndustryItem }) {
   return (
-    <section className="bg-white pb-20 pt-16">
-      <div className="mx-auto max-w-7xl px-6 md:px-12">
+    <section className="ph-section bg-white pb-20 pt-16">
+      <div className="ph-gutter mx-auto max-w-7xl px-6 md:px-12">
         <Eyebrow>After you pay</Eyebrow>
         <h2 className={headingClass}>Live in four steps</h2>
-        <ol className="mb-16 grid gap-4 md:grid-cols-4">
+        <ol className="ph-list mb-16 grid gap-4 max-md:mb-12 max-md:mt-6 md:grid-cols-4">
           {gettingStartedSteps.map(({ step, title, description }) => (
-            <li key={step} className="rounded-[1.25rem] border border-slate-200 bg-slate-50 p-6">
+            <li key={step} className="ph-list-row rounded-[1.25rem] border border-slate-200 bg-slate-50 p-6">
               <Eyebrow>{step}</Eyebrow>
               <h3 className="mb-2 mt-1 text-lg font-bold text-slate-900">{title}</h3>
               <p className="text-[0.9375rem] leading-relaxed text-slate-500">{description}</p>
@@ -20,7 +20,7 @@ function AfterPayment({ industry }: { industry: IndustryItem }) {
           ))}
         </ol>
 
-        <div className="max-w-3xl">
+        <div className="ph-questions max-w-3xl">
           <h2 className={headingClass}>Common questions</h2>
           {industry.faqs.map(({ question, answer }) => (
             <details key={question} className="group mb-3 rounded-2xl border border-slate-200 bg-white">

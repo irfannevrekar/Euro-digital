@@ -1,5 +1,6 @@
 import { useId, useState } from "react";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
+import { phoneTitle } from "./industry/phone/headingSize";
 
 interface FAQItem {
   question: string;
@@ -22,26 +23,26 @@ function FAQ({ faqs, title = "Frequently Asked Questions", subtitle }: FAQProps)
   };
 
   return (
-    <section aria-labelledby={`${componentId}-heading`} className="overflow-hidden bg-gradient-to-b from-white to-slate-50 py-16 md:py-24">
-      <div className="max-w-7xl mx-auto px-6 md:px-8">
-        <div className="grid md:grid-cols-2 gap-10 md:gap-16 items-start">
+    <section aria-labelledby={`${componentId}-heading`} className="ph-section overflow-hidden bg-gradient-to-b from-white to-slate-50 py-16 md:py-24">
+      <div className="ph-gutter max-w-7xl mx-auto px-6 md:px-8">
+        <div className="grid md:grid-cols-2 gap-10 max-md:gap-0 md:gap-16 items-start">
           {/* Left Side - Title and Subtitle */}
           <div className="md:sticky md:top-24 z-10">
-            <p className="mb-3 text-xs font-bold uppercase tracking-[0.16em] text-sky-700">
+            <p className="ph-eyebrow mb-3 text-xs font-bold uppercase tracking-[0.16em] text-sky-700">
               Need a quick answer?
             </p>
-            <h2 id={`${componentId}-heading`} className="text-3xl md:text-5xl font-bold mb-6" style={{ color: 'var(--primary-navy)' }}>
+            <h2 id={`${componentId}-heading`} className="ph-title text-3xl md:text-5xl font-bold mb-6" style={{ ...phoneTitle(title), color: 'var(--primary-navy)' }}>
               {title}
             </h2>
             {subtitle && (
-              <p className="text-lg leading-relaxed mb-8 md:mb-0" style={{ color: 'var(--text-secondary)' }}>
+              <p className="ph-text text-lg leading-relaxed mb-8 max-md:mb-0 md:mb-0" style={{ color: 'var(--text-secondary)' }}>
                 {subtitle}
               </p>
             )}
           </div>
 
           {/* Right Side - FAQ Items */}
-          <div className="space-y-4">
+          <div className="ph-list space-y-4">
             {faqs.map((faq, index) => (
               <motion.div
                 key={index}
@@ -57,7 +58,7 @@ function FAQ({ faqs, title = "Frequently Asked Questions", subtitle }: FAQProps)
                   onClick={() => toggleFAQ(index)}
                   aria-expanded={openIndex === index}
                   aria-controls={`${componentId}-answer-${index}`}
-                  className="touch-target touch-feedback flex w-full items-center justify-between px-5 py-5 text-left transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-sky-600 sm:px-6"
+                  className="ph-question touch-target touch-feedback flex w-full items-center justify-between px-5 py-5 text-left transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-sky-600 sm:px-6"
                 >
                   <span className="pr-4 text-base font-semibold leading-6 text-slate-900 sm:text-lg">
                     {faq.question}
@@ -94,8 +95,8 @@ function FAQ({ faqs, title = "Frequently Asked Questions", subtitle }: FAQProps)
                       transition={{ duration: prefersReducedMotion ? 0 : 0.3 }}
                       className="overflow-hidden"
                     >
-                      <div className="px-5 pb-5 pt-1 sm:px-6">
-                        <p className="border-t border-slate-100 pt-4 text-sm leading-7 text-slate-600 sm:text-base">
+                      <div className="px-5 pb-5 pt-1 max-md:pt-0 sm:px-6">
+                        <p className="border-t border-slate-100 pt-4 text-sm leading-7 text-slate-600 max-md:border-0 max-md:pt-0 max-md:text-base max-md:leading-6 sm:text-base">
                           {faq.answer}
                         </p>
                       </div>
