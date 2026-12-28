@@ -86,6 +86,7 @@ function SolutionOptions({ industry, selection, onToggle, onPickSize, error }: S
                     <SubscriptionPrice monthly={monthly} cycle={selection.cycle} />
                     <span className="text-[0.8125rem] font-medium text-slate-500">/month</span>
                   </span>
+                  <span className="text-[0.8125rem] text-slate-500">Recurring fee</span>
                   {/* Does not widen the column while monthly is chosen, so that the text beside it keeps its lines. */}
                   <span className={`md:whitespace-normal ${selection.cycle === "yearly" ? "md:w-[9.25rem] md:justify-self-end" : "md:w-0 md:min-w-full"}`}>
                     <YearlySaving monthly={monthly} cycle={selection.cycle} className="pb-1.5 pt-0! text-[0.8125rem]" />

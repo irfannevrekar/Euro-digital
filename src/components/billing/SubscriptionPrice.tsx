@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { formatPrice, priceSubscription, type BillingCycle } from "../../utils/billing";
+import { formatPrice, intervalOf, priceSubscription, type BillingCycle } from "../../utils/billing";
 import { useBillingCycle } from "./useBillingCycle";
 
 type PriceProps = {
@@ -45,6 +45,11 @@ export function SubscriptionPrice({ monthly, cycle, showRegular = true, classNam
       {formatPrice(priceSubscription(monthly, current).perMonth)}
     </span>
   );
+}
+
+/** Under every price that is charged again, so that nobody takes it for a one-time fee. */
+export function RecurringNote({ className = "" }: { className?: string }) {
+  return <span className={`block ${className}`}>Recurring, renews every {intervalOf(useBillingCycle())}</span>;
 }
 
 /** Under a price: what is really taken once a year, and the month that is free. Not there for monthly. */

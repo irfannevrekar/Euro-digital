@@ -23,7 +23,7 @@ function findScroller(element: HTMLElement) {
 function findFollowers(root: ParentNode) {
   const found = new Set<Element>();
   const add = (element: Element) => {
-    // A row without a box of its own, such as in the order totals: its cells are what moves.
+    // A part without a box of its own, such as an open list on phones: what is in it is what moves.
     if (element.getClientRects().length || !element.childElementCount) found.add(element);
     else Array.from(element.children).forEach(add);
   };

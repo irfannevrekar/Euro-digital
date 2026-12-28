@@ -41,7 +41,7 @@ function AddonOptions({ industry, selected, cycle, onToggle }: AddonOptionsProps
               </span>
               <span id={`${id}-price`} className="col-start-2 text-[0.9375rem] font-bold text-slate-900">
                 + <SubscriptionPrice monthly={prices[index]} cycle={cycle} />
-                <span className="text-[0.8125rem] font-medium text-slate-500">/month</span>
+                <span className="text-[0.8125rem] font-medium text-slate-500">/month, recurring</span>
                 <YearlySaving monthly={prices[index]} cycle={cycle} className="text-[0.8125rem] font-normal" />
               </span>
             </label>

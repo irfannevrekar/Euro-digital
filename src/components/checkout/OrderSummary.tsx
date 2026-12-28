@@ -2,7 +2,7 @@ import { LoaderCircle, Lock, ShieldCheck } from "lucide-react";
 import { Link } from "react-router-dom";
 import { industryPricing } from "../../data/industryPricing";
 import type { IndustryItem } from "../../data/industries";
-import { formatCents, formatPrice, intervalOf, priceSubscription, type BillingCycle, type Coupon, type Quote } from "../../utils/billing";
+import { describeRenewal, formatCents, formatPrice, intervalOf, priceSubscription, type BillingCycle, type Coupon, type Quote } from "../../utils/billing";
 import { findSize, formatChatbots, getPrices, type Selection } from "../../utils/industryQuote";
 import BillingToggle from "../billing/BillingToggle";
 import OrderTotals from "../billing/OrderTotals";
@@ -74,6 +74,7 @@ function OrderSummary({ industry, selection, quote, coupon, error, isSending, on
         {hasSolution && (
           <div className="pb-2 pt-4">
             <OrderTotals quote={quote} coupon={coupon} bundlePercent={industryPricing.bundle.percent} />
+            <p className="mt-2 text-[0.8125rem] leading-normal text-slate-500">{describeRenewal(quote)}</p>
           </div>
         )}
       </div>
@@ -96,7 +97,7 @@ function OrderSummary({ industry, selection, quote, coupon, error, isSending, on
       </button>
       <p className="mt-3.5 flex gap-2 text-[0.8125rem] leading-normal text-slate-500">
         <ShieldCheck className="mt-[0.1rem] h-4 w-4 shrink-0 text-green-700" aria-hidden="true" />
-        Prices exclude VAT until the total. You can change or add solutions later with your account manager.
+        Prices exclude VAT, which is added at checkout if due. You can change or add solutions later with your account manager.
       </p>
     </div>
   );

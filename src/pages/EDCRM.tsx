@@ -19,7 +19,7 @@ function EDCRM() {
       detailedDescription="ED-CRM is built for teams that want fewer missed opportunities and more closed deals—from first click to final conversion, everything stays connected, visible, and working while you sleep."
       pricingVariant="ghl"
       pricingTitle="ED-CRM Pricing"
-      pricingSubtitle="USD $49 per month, plus a one-time customization fee of USD $500–$1,000."
+      pricingSubtitle="From USD $49 per month (recurring), plus a one-time customization fee of USD $500–$1,000."
       plans={[
         {
           id: "edcrm-basic",

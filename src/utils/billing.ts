@@ -46,6 +46,10 @@ export function describeSaving(monthlyPrices: number[]) {
   return `${savings.every((saving) => saving === most) ? "" : "up to "}${formatPrice(most)}`;
 }
 
+/** What is charged once and what is charged again, in a sentence for below an order's total. */
+export const describeRenewal = ({ setup, interval }: Pick<Quote, "setup" | "interval">, setupLabel = "One-time setup") =>
+  `${setup ? `${setupLabel}: charged once. ` : ""}Recurring fee: renews automatically every ${interval} on the same card.`;
+
 /** One thing in an order. Amounts are in cents, before VAT. */
 export type OrderItem = {
   /** Names the item's product and prices in Stripe. */
@@ -68,12 +72,13 @@ export type Coupon = {
   minimum?: number;
 };
 
-type QuoteOptions = { cycle: BillingCycle; vatPercent: number; coupon?: Coupon };
+type QuoteOptions = { cycle: BillingCycle; coupon?: Coupon };
 
 const sum = <T>(items: T[], amount: (item: T) => number) => items.reduce((total, item) => total + amount(item), 0);
 
-/** Works in cents so that no total picks up a rounding error. One-time fees are never discounted for paying yearly. */
-export function quoteItems(items: OrderItem[], { cycle, vatPercent, coupon }: QuoteOptions) {
+/** Works in cents so that no total picks up a rounding error. One-time fees are never discounted for paying yearly.
+    All amounts are before VAT: Stripe works it out and adds it at checkout. */
+export function quoteItems(items: OrderItem[], { cycle, coupon }: QuoteOptions) {
   const { months, monthsPaid, interval } = cycles[cycle];
   const lines = items.map((item) => ({ ...item, amount: item.monthly ? item.amount * monthsPaid : item.amount }));
   const recurring = items.filter((item) => item.monthly);
@@ -82,8 +87,6 @@ export function quoteItems(items: OrderItem[], { cycle, vatPercent, coupon }: Qu
 
   const setup = sum(items.filter((item) => !item.monthly), (item) => item.amount);
   const subscription = month * monthsPaid;
-  const vatOn = (cents: number) => Math.round((cents * vatPercent) / 100);
-  const withVat = (cents: number) => cents + vatOn(cents);
 
   const couponApplies = Boolean(coupon && setup + subscription >= (coupon.minimum ?? 0));
   const discountOn = (cents: number) => {
@@ -92,7 +95,6 @@ export function quoteItems(items: OrderItem[], { cycle, vatPercent, coupon }: Qu
   };
 
   const discount = discountOn(setup + subscription);
-  const taxable = setup + subscription - discount;
   /** Payments after today's that the coupon still covers. */
   const discountedPayments = couponApplies ? Math.ceil((coupon?.months ?? Infinity) / months) - 1 : 0;
   const nextPayment = discountedPayments > 0 ? subscription - discountOn(subscription) : subscription;
@@ -111,13 +113,11 @@ export function quoteItems(items: OrderItem[], { cycle, vatPercent, coupon }: Qu
     month,
     couponApplies,
     discount,
-    vatPercent,
-    vat: vatOn(taxable),
-    dueToday: withVat(taxable),
+    dueToday: setup + subscription - discount,
     /** The payment one interval from now; `discountedPayments` later the price goes to `laterPayment`. */
-    nextPayment: withVat(nextPayment),
+    nextPayment,
     discountedPayments,
-    laterPayment: withVat(subscription),
+    laterPayment: subscription,
   };
 }
 

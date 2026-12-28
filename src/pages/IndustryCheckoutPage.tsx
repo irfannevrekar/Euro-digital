@@ -41,12 +41,13 @@ function IndustryCheckoutPage({ industry }: { industry: IndustryItem }) {
   const sessionId = params.get("session_id");
 
   const [picked, setPicked] = useState<Selection>();
-  const selection: Selection = picked ?? {
+  const firstSelection: Selection = {
     solutions: readPositions(params.get("solution"), industry.solutions.length),
     addons: readPositions(params.get("addon"), industry.addons.length),
     chatbots: Number(params.get("chatbots")) || undefined,
     cycle: params.get("billing") === "yearly" ? "yearly" : "monthly",
   };
+  const selection = picked ?? firstSelection;
 
   const [customer, setCustomer] = useState(emptyCustomer);
   const [errors, setErrors] = useState<CustomerErrors>({});
@@ -75,35 +76,31 @@ function IndustryCheckoutPage({ industry }: { industry: IndustryItem }) {
     return () => window.removeEventListener("pageshow", onShow);
   }, []);
 
+  /** Starts from the latest choices, not from those on screen: of two quick taps, neither may undo the other. */
+  const changeSelection = (change: (current: Selection) => Partial<Selection>) => {
+    setPicked((current = firstSelection) => ({ ...current, ...change(current) }));
+    setFormError(undefined);
+  };
+
   const toggleSolution = (position: number) => {
     // A solution sold in sizes starts at its first size each time it is ticked.
     const hasSizes = getPrices(industry).solutions[position - 1].sizes.length > 1;
-    setPicked({
-      ...selection,
-      solutions: toggle(selection.solutions, position),
-      chatbots: hasSizes ? undefined : selection.chatbots,
-    });
+    changeSelection(({ solutions, chatbots }) => ({
+      solutions: toggle(solutions, position),
+      chatbots: hasSizes ? undefined : chatbots,
+    }));
     setSolutionError(undefined);
-    setFormError(undefined);
   };
 
   /** Picking a size also chooses the solution it belongs to. */
   const pickSize = (position: number, chatbots?: number) => {
-    const { solutions } = selection;
-    setPicked({ ...selection, solutions: solutions.includes(position) ? solutions : toggle(solutions, position), chatbots });
+    changeSelection(({ solutions }) => ({ solutions: solutions.includes(position) ? solutions : toggle(solutions, position), chatbots }));
     setSolutionError(undefined);
-    setFormError(undefined);
   };
 
-  const toggleAddon = (position: number) => {
-    setPicked({ ...selection, addons: toggle(selection.addons, position) });
-    setFormError(undefined);
-  };
+  const toggleAddon = (position: number) => changeSelection(({ addons }) => ({ addons: toggle(addons, position) }));
 
-  const changeCycle = (cycle: BillingCycle) => {
-    setPicked({ ...selection, cycle });
-    setFormError(undefined);
-  };
+  const changeCycle = (cycle: BillingCycle) => changeSelection(() => ({ cycle }));
 
   const changeField = (name: keyof Customer, value: string) => {
     const next = { ...customer, [name]: value };

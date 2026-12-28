@@ -7,7 +7,7 @@ import { phoneTitle } from "../components/industry/phone/headingSize";
 import PhoneRow from "../components/phone/PhoneRow";
 import { paymentLink } from "../constants/payment";
 import BillingSelector from "../components/billing/BillingSelector";
-import { ByBilling, SubscriptionPrice, YearlySaving } from "../components/billing/SubscriptionPrice";
+import { RecurringNote, SubscriptionPrice, YearlySaving } from "../components/billing/SubscriptionPrice";
 import { plans } from "../data/plans";
 
 function AIBusinessPromotion() {
@@ -214,7 +214,8 @@ function AIBusinessPromotion() {
                     className="text-4xl font-bold text-slate-900"
                   />
                   <p className="text-sm text-slate-500 mt-1">
-                    user/month, paid <ByBilling>{(cycle) => cycle}</ByBilling>
+                    user/month
+                    <RecurringNote />
                   </p>
                   <YearlySaving monthly={plans["promotion-startup"].monthly} />
                 </div>
@@ -294,7 +295,8 @@ function AIBusinessPromotion() {
                     className="text-4xl font-bold text-slate-900"
                   />
                   <p className="text-sm text-slate-500 mt-1">
-                    user/month, paid <ByBilling>{(cycle) => cycle}</ByBilling>
+                    user/month
+                    <RecurringNote />
                   </p>
                   <YearlySaving monthly={plans["promotion-business"].monthly} />
                 </div>

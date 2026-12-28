@@ -54,7 +54,7 @@ export const isApproved = ({ addons }: Selection) =>
 /** The industry pages' own prices, turned into the site's shared order calculation. */
 export function quoteOrder(industry: IndustryItem, { solutions, addons, chatbots, cycle }: Selection, coupon?: Coupon) {
   const prices = getPrices(industry);
-  const { bundle, vatPercent } = industryPricing;
+  const { bundle } = industryPricing;
   const bundlePercent = bundle.approved && solutions.length === prices.solutions.length ? bundle.percent : 0;
 
   const setupItems: OrderItem[] = [];
@@ -76,5 +76,5 @@ export function quoteOrder(industry: IndustryItem, { solutions, addons, chatbots
     monthly: true,
   }));
 
-  return quoteItems([...setupItems, ...solutionItems, ...addonItems], { cycle, vatPercent, coupon });
+  return quoteItems([...setupItems, ...solutionItems, ...addonItems], { cycle, coupon });
 }
