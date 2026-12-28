@@ -15,8 +15,8 @@ const green = "text-green-700";
 const small = "text-[0.8125rem]";
 const due = "border-t border-slate-200 pt-3 text-lg font-bold text-slate-900";
 
-const row = (label: string, value: string, labelTone = "text-slate-500", valueTone = "text-slate-900") => (
-  <div key={label} className="contents">
+const row = (label: string, value: string, labelTone = "text-slate-500", valueTone = "text-slate-900", folds = false) => (
+  <div key={label} className="contents" data-folds={folds || undefined}>
     <dt className={labelTone}>{label}</dt>
     <dd className={`whitespace-nowrap text-right tabular-nums ${valueTone}`}>{value}</dd>
   </div>
@@ -34,7 +34,7 @@ function OrderTotals({ quote, coupon, setupLabel = "One-time setup", bundlePerce
     <dl className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-2 text-[0.9375rem]">
       {hasNextPayment && row("Billing", isYearly ? "Yearly" : "Monthly")}
       {quote.setup > 0 && row(setupLabel, formatCents(quote.setup))}
-      {quote.regularSubscription > 0 && row(isYearly ? "12 months" : "First month", formatCents(quote.regularSubscription))}
+      {quote.regularSubscription > 0 && row(isYearly ? "12 months" : "First month", formatCents(quote.regularSubscription), undefined, undefined, true)}
       {quote.yearlySaving > 0 && row("1 month free", `−${formatCents(quote.yearlySaving)}`, green, green)}
       {quote.bundle > 0 && row(`All-three bundle (−${bundlePercent}%)`, `−${formatCents(quote.bundle)}`, green, green)}
       {quote.discount > 0 && row(couponLabel, `−${formatCents(quote.discount)}`, green, green)}

@@ -11,7 +11,7 @@ import BillingSelector from "../components/billing/BillingSelector";
 import { RegularPrice, SubscriptionPrice, YearlySaving } from "../components/billing/SubscriptionPrice";
 import { useBillingCycle } from "../components/billing/useBillingCycle";
 import { getPlan } from "../data/plans";
-import { formatPrice, priceSubscription, type BillingCycle } from "../utils/billing";
+import { formatPrice, priceSubscription } from "../utils/billing";
 
 type AvatarPlan = {
   /** Left out for a plan that is sold by quote. */
@@ -28,7 +28,8 @@ const avatarPlans: AvatarPlan[] = [
 ];
 
 /** A plan's price in large, with what it covers next to it. A plan with a setup fee shows that fee first. */
-function AvatarPrice({ id, cycle }: { id: AvatarPlan["id"]; cycle: BillingCycle }) {
+function AvatarPrice({ id }: { id: AvatarPlan["id"] }) {
+  const cycle = useBillingCycle();
   if (!id) {
     return (
       <>
@@ -43,11 +44,11 @@ function AvatarPrice({ id, cycle }: { id: AvatarPlan["id"]; cycle: BillingCycle 
 
   return (
     <>
-      <strong>{setup ? formatPrice(setup.amount) : <SubscriptionPrice monthly={monthly} cycle={cycle} />}</strong>
+      <strong>{setup ? formatPrice(setup.amount) : <SubscriptionPrice monthly={monthly} />}</strong>
       <small>
         {setup ? (
           <>
-            Setup + <RegularPrice monthly={monthly} cycle={cycle} />
+            Setup + <RegularPrice monthly={monthly} />
             {formatPrice(perMonth)}/mo
           </>
         ) : (
@@ -55,7 +56,7 @@ function AvatarPrice({ id, cycle }: { id: AvatarPlan["id"]; cycle: BillingCycle 
         )}
       </small>
       <span className="col-span-full basis-full">
-        <YearlySaving monthly={monthly} cycle={cycle} className="text-xs!" />
+        <YearlySaving monthly={monthly} className="text-xs!" />
       </span>
     </>
   );
@@ -90,7 +91,7 @@ const avatarFeatures: [string, ...boolean[]][] = [
 ];
 
 /** The comparison table below doesn't fit a phone, so there each plan is a card with its own list. */
-function AvatarPlanCards({ cycle }: { cycle: BillingCycle }) {
+function AvatarPlanCards() {
   return (
     <div className="mt-6 md:hidden">
       <PhoneRow label="Real time avatar plans">
@@ -101,7 +102,7 @@ function AvatarPlanCards({ cycle }: { cycle: BillingCycle }) {
               {name} <span className="font-medium text-slate-500">Avatar</span>
             </h3>
             <p className="mt-2 flex flex-wrap items-baseline gap-x-2 [&>small]:text-sm [&>small]:text-slate-500 [&>strong]:text-3xl [&>strong]:font-bold [&>strong]:tracking-tight [&>strong]:text-slate-900">
-              <AvatarPrice id={id} cycle={cycle} />
+              <AvatarPrice id={id} />
             </p>
             <div className="ph-plan-buttons mt-4 flex">
               {id && <a className="pricing-buy" {...paymentLink(id)}>Buy now</a>}
@@ -127,7 +128,6 @@ function AvatarPlanCards({ cycle }: { cycle: BillingCycle }) {
 }
 
 function AIAddonServices() {
-  const cycle = useBillingCycle();
   const serviceData = {
     id: "ai-addon-services",
     title: "AI Add-on Services",
@@ -260,7 +260,7 @@ function AIAddonServices() {
 
           <BillingSelector className="mb-8 max-md:mb-0 max-md:mt-7" />
 
-          <AvatarPlanCards cycle={cycle} />
+          <AvatarPlanCards />
 
           <div className="pricing-table-wrap max-md:hidden">
             <div
@@ -282,7 +282,7 @@ function AIAddonServices() {
                     <h3>
                       {name} <span>Avatar</span>
                     </h3>
-                    <AvatarPrice id={id} cycle={cycle} />
+                    <AvatarPrice id={id} />
                     <div className="pricing-actions">
                       {id && (
                         <a className="pricing-buy" {...paymentLink(id)}>

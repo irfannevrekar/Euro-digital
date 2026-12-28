@@ -10,8 +10,7 @@ import { useFold } from "../components/phone/foldContext";
 import PhoneRow from "../components/phone/PhoneRow";
 import { paymentLink } from "../constants/payment";
 import BillingSelector from "../components/billing/BillingSelector";
-import { RegularPrice, SubscriptionPrice, YearlySaving } from "../components/billing/SubscriptionPrice";
-import { useBillingCycle } from "../components/billing/useBillingCycle";
+import { ByBilling, RegularPrice, SubscriptionPrice, YearlySaving } from "../components/billing/SubscriptionPrice";
 import { getPlan, type PlanId } from "../data/plans";
 import { formatPrice, priceSubscription } from "../utils/billing";
 import {
@@ -58,7 +57,6 @@ type ChatbotPlan = {
 };
 
 function AIAutomatedChatbot() {
-  const cycle = useBillingCycle();
   const prefersReducedMotion = useReducedMotion();
   const serviceData = {
     id: "ai-automated-chatbot",
@@ -265,7 +263,7 @@ function AIAutomatedChatbot() {
             </p>
           </div>
 
-          <BillingSelector centered className="-mt-4 mb-10 max-md:mb-6 max-md:mt-7" />
+          <BillingSelector className="-mt-4 mb-10 max-md:mb-6 max-md:mt-7" />
 
           <PhoneRow label="AI chatbot plans" className="grid items-stretch gap-5 md:grid-cols-2 xl:grid-cols-6 xl:gap-6">
             {chatbotPlans.map((plan, index) => {
@@ -327,6 +325,9 @@ function AIAutomatedChatbot() {
                       </p>
                     </div>
                   </div>
+                  <ByBilling>
+                  {(cycle) => (
+                  <>
                   <div className="relative mt-6 grid grid-cols-[minmax(0,1fr)_2rem_minmax(0,1fr)] items-center gap-2 rounded-2xl border border-slate-200 bg-slate-50 p-3 max-[359px]:gap-1 max-[359px]:p-1.5 sm:gap-3 sm:p-4">
                     {!plan.id ? (
                       <div className="col-span-3 rounded-xl border border-slate-200/80 bg-white px-4 py-4">
@@ -365,10 +366,10 @@ function AIAutomatedChatbot() {
                             Recurring fee
                           </div>
                           <div className={`text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl ${cycle === "yearly" ? "md:max-[56rem]:text-2xl" : ""}`}>
-                            <SubscriptionPrice monthly={monthly} cycle={cycle} showRegular={false} />
+                            <SubscriptionPrice monthly={monthly} showRegular={false} />
                           </div>
                           <div className={`mt-1 whitespace-nowrap text-[11px] leading-4 text-slate-500 sm:text-xs ${cycle === "yearly" ? "md:max-[56rem]:text-[11px]" : ""}`}>
-                            <RegularPrice monthly={monthly} cycle={cycle} />
+                            <RegularPrice monthly={monthly} />
                             per month
                           </div>
                         </div>
@@ -380,7 +381,7 @@ function AIAutomatedChatbot() {
                       ? `Setup is charged once. The recurring fee is billed ${cycle === "yearly" ? "annually" : "monthly"}.`
                       : "We’ll confirm the integration and ongoing costs with you."}
                   </p>
-                  {plan.id && <YearlySaving monthly={monthly} cycle={cycle} />}
+                  {plan.id && <YearlySaving monthly={monthly} />}
                   <div className="mt-4 flex items-center justify-between gap-3 border-t border-slate-100 pt-4 text-sm">
                     <span className="text-slate-500">
                       {plan.id ? "First 12 months" : "Estimated pricing"}
@@ -394,6 +395,9 @@ function AIAutomatedChatbot() {
                         : "Custom quote"}
                     </span>
                   </div>
+                  </>
+                  )}
+                  </ByBilling>
                   <div className="ph-chatbot-buttons mt-6 grid grid-cols-1 gap-3 max-md:mt-4 sm:grid-cols-2">
                     {plan.id ? (
                       <>

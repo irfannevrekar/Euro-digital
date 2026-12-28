@@ -11,9 +11,8 @@ import { BOOKING_URL as bookingUrl, openBookingModal } from "../constants/bookin
 import { paymentLink } from "../constants/payment";
 import BillingSelector from "../components/billing/BillingSelector";
 import { RegularPrice, SubscriptionPrice, YearlySaving } from "../components/billing/SubscriptionPrice";
-import { useBillingCycle } from "../components/billing/useBillingCycle";
 import { getPlan, type Plan, type PlanId } from "../data/plans";
-import { formatPrice, type BillingCycle } from "../utils/billing";
+import { formatPrice } from "../utils/billing";
 
 type ProductPlan = {
   /** Its prices are in data/plans.ts. Left out for a plan that is sold by quote. */
@@ -47,21 +46,21 @@ type ProductPageProps = {
   pricingSubtitle?: string;
 };
 
-type ProductPriceProps = { plan: ProductPlan; cycle: BillingCycle; className: string; unitClassName: string };
+type ProductPriceProps = { plan: ProductPlan; className: string; unitClassName: string };
 
-function ProductPrice({ plan, cycle, className, unitClassName }: ProductPriceProps) {
+function ProductPrice({ plan, className, unitClassName }: ProductPriceProps) {
   const { setup, monthly } = plan.id ? getPlan(plan.id) : {};
   const unit = plan.subprice ?? (monthly && "per month");
 
   return (
     <>
       {monthly ? (
-        <SubscriptionPrice monthly={monthly} cycle={cycle} className={className} />
+        <SubscriptionPrice monthly={monthly} className={className} />
       ) : (
         <span className={className}>{setup ? formatPrice(setup.amount) : "Custom"}</span>
       )}
       {unit && <p className={unitClassName}>{unit}</p>}
-      {monthly && <YearlySaving monthly={monthly} cycle={cycle} className="pb-3" />}
+      {monthly && <YearlySaving monthly={monthly} className="pb-3" />}
     </>
   );
 }
@@ -1484,7 +1483,6 @@ function ProductPage({
   pricingTitle = "Pricing",
   pricingSubtitle,
 }: ProductPageProps) {
-  const cycle = useBillingCycle();
   const faqs = useMemo(() => (showFAQs ? getFAQsByServiceId(id) : undefined), [showFAQs, id]);
 
   return (
@@ -1587,7 +1585,7 @@ function ProductPage({
             </div>
           )}
 
-          {pricingVariant !== "ghl" && <BillingSelector centered className="-mt-4 mb-10 max-md:mb-6 max-md:mt-7" />}
+          {pricingVariant !== "ghl" && <BillingSelector className="-mt-4 mb-10 max-md:mb-6 max-md:mt-7" />}
 
           {pricingVariant === "ghl" ? (
             <div className="space-y-12 max-md:space-y-10">
@@ -1606,7 +1604,7 @@ function ProductPage({
                 )}
               </div>
 
-              <BillingSelector centered className="max-md:mt-3" />
+              <BillingSelector className="max-md:mt-3" />
 
               <PhoneRow label={pricingTitle} className="mx-auto grid max-w-5xl gap-6 lg:grid-cols-2">
                 {plans.map((plan) => (
@@ -1631,7 +1629,7 @@ function ProductPage({
                     </p>
 
                     <div className="mt-6">
-                      <ProductPrice plan={plan} cycle={cycle} className="text-4xl font-bold text-slate-900" unitClassName="mt-2 text-sm font-medium text-slate-500" />
+                      <ProductPrice plan={plan} className="text-4xl font-bold text-slate-900" unitClassName="mt-2 text-sm font-medium text-slate-500" />
                     </div>
 
                     <button
@@ -1703,7 +1701,7 @@ function ProductPage({
                       </p>
 
                       <div className="mb-8">
-                        <ProductPrice plan={plan} cycle={cycle} className="text-5xl md:text-7xl font-bold text-slate-800" unitClassName="text-base text-slate-600 mt-2" />
+                        <ProductPrice plan={plan} className="text-5xl md:text-7xl font-bold text-slate-800" unitClassName="text-base text-slate-600 mt-2" />
                       </div>
 
                       <div className="flex flex-wrap gap-3 mb-8">
@@ -1793,7 +1791,6 @@ function ProductPage({
                         <div className="mb-5 text-center">
                           <ProductPrice
                             plan={plan}
-                            cycle={cycle}
                             className={`text-6xl font-black leading-none md:text-7xl ${isHighlighted ? "text-white" : "text-slate-950"}`}
                             unitClassName={`mt-4 text-sm font-medium ${isHighlighted ? "text-white/70" : "text-slate-500"}`}
                           />
@@ -1864,7 +1861,7 @@ function ProductPage({
                       {plan.description}
                     </p>
                     <div className="mt-6">
-                      <ProductPrice plan={plan} cycle={cycle} className="text-5xl font-bold leading-none text-slate-950" unitClassName="mt-2 text-sm font-medium text-slate-500" />
+                      <ProductPrice plan={plan} className="text-5xl font-bold leading-none text-slate-950" unitClassName="mt-2 text-sm font-medium text-slate-500" />
                       {plan.maintenance && (
                         <div className="mt-6 rounded-xl border border-[#b9e9f5] bg-[#f1fbfe] px-4 py-3.5">
                           <div className="flex items-center justify-between gap-3">
@@ -1877,14 +1874,14 @@ function ProductPage({
                               </p>
                             </div>
                             <div className="shrink-0 text-right">
-                              <SubscriptionPrice monthly={plan.maintenance.monthly} cycle={cycle} showRegular={false} className="text-3xl font-bold leading-none text-slate-950" />
+                              <SubscriptionPrice monthly={plan.maintenance.monthly} showRegular={false} className="text-3xl font-bold leading-none text-slate-950" />
                               <p className="mt-1 text-sm text-slate-500">
-                                <RegularPrice monthly={plan.maintenance.monthly} cycle={cycle} />
+                                <RegularPrice monthly={plan.maintenance.monthly} />
                                 per month
                               </p>
                             </div>
                           </div>
-                          <YearlySaving monthly={plan.maintenance.monthly} cycle={cycle} />
+                          <YearlySaving monthly={plan.maintenance.monthly} />
                         </div>
                       )}
                     </div>

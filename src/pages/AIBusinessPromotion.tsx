@@ -7,12 +7,10 @@ import { phoneTitle } from "../components/industry/phone/headingSize";
 import PhoneRow from "../components/phone/PhoneRow";
 import { paymentLink } from "../constants/payment";
 import BillingSelector from "../components/billing/BillingSelector";
-import { SubscriptionPrice, YearlySaving } from "../components/billing/SubscriptionPrice";
-import { useBillingCycle } from "../components/billing/useBillingCycle";
+import { ByBilling, SubscriptionPrice, YearlySaving } from "../components/billing/SubscriptionPrice";
 import { plans } from "../data/plans";
 
 function AIBusinessPromotion() {
-  const cycle = useBillingCycle();
   const serviceData = {
     id: "ai-business-promotion",
     title: "AI Business Promotion",
@@ -213,13 +211,12 @@ function AIBusinessPromotion() {
                 <div className="mb-4">
                   <SubscriptionPrice
                     monthly={plans["promotion-startup"].monthly}
-                    cycle={cycle}
                     className="text-4xl font-bold text-slate-900"
                   />
                   <p className="text-sm text-slate-500 mt-1">
-                    user/month, paid {cycle}
+                    user/month, paid <ByBilling>{(cycle) => cycle}</ByBilling>
                   </p>
-                  <YearlySaving monthly={plans["promotion-startup"].monthly} cycle={cycle} />
+                  <YearlySaving monthly={plans["promotion-startup"].monthly} />
                 </div>
 
                 <div className="ph-plan-buttons flex gap-3 mb-8">
@@ -294,13 +291,12 @@ function AIBusinessPromotion() {
                 <div className="mb-4">
                   <SubscriptionPrice
                     monthly={plans["promotion-business"].monthly}
-                    cycle={cycle}
                     className="text-4xl font-bold text-slate-900"
                   />
                   <p className="text-sm text-slate-500 mt-1">
-                    user/month, paid {cycle}
+                    user/month, paid <ByBilling>{(cycle) => cycle}</ByBilling>
                   </p>
-                  <YearlySaving monthly={plans["promotion-business"].monthly} cycle={cycle} />
+                  <YearlySaving monthly={plans["promotion-business"].monthly} />
                 </div>
 
                 <div className="ph-plan-buttons flex gap-3 mb-8">

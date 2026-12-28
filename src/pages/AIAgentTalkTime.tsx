@@ -47,9 +47,19 @@ const widgetPlans: { id: PlanId; monthly: number; features: string[] }[] = [
   },
 ];
 
+/** Both sentences take their room, because one of them needs an extra line on phones and would push the switch away from the finger. */
+function PlansIntro({ monthly, yearly }: { monthly: string; yearly: string }) {
+  const isYearly = useBillingCycle() === "yearly";
+
+  return (
+    <span className="grid *:[grid-area:1/1]">
+      <span className={isYearly ? "invisible" : ""}>{monthly}</span>
+      <span className={isYearly ? "" : "invisible"}>{yearly}</span>
+    </span>
+  );
+}
+
 function AIAgentTalkTime() {
-  const cycle = useBillingCycle();
-  const isYearly = cycle === "yearly";
   const serviceData = {
     id: "ai-agent-talk-time",
     title: "AI Agent Talk Time",
@@ -176,13 +186,11 @@ function AIAgentTalkTime() {
               </h2>
             </div>
             <p className="ph-text text-lg text-slate-600 max-w-3xl mx-auto">
-              {isYearly
-                ? "Yearly plans with included AI calling minutes every month."
-                : "Monthly plans with included AI calling minutes."}
+              <PlansIntro monthly="Monthly plans with included AI calling minutes." yearly="Yearly plans with included AI calling minutes every month." />
             </p>
           </div>
 
-          <BillingSelector centered className="-mt-4 mb-10 max-md:mb-6 max-md:mt-7" />
+          <BillingSelector className="-mt-4 mb-10 max-md:mb-6 max-md:mt-7" />
           <PhoneRow label="AI Calling Plans" className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {/* Card 1 - AI Startup Talk time */}
             <div className="ph-card flex h-full flex-col rounded-xl border border-slate-200 bg-white shadow-sm transition duration-200 hover:-translate-y-1 hover:border-slate-300 hover:shadow-lg">
@@ -195,13 +203,12 @@ function AIAgentTalkTime() {
                   <div className="mb-7 border-b border-slate-100 pb-6">
                     <SubscriptionPrice
                       monthly={plans["talk-time-startup"].monthly}
-                      cycle={cycle}
                       className="text-4xl font-bold tracking-tight text-slate-900"
                     />
                     <span className="text-sm text-slate-500 ml-2">
                       Per Month
                     </span>
-                    <YearlySaving monthly={plans["talk-time-startup"].monthly} cycle={cycle} />
+                    <YearlySaving monthly={plans["talk-time-startup"].monthly} />
                   </div>
 
                   <div className="space-y-3">
@@ -262,13 +269,12 @@ function AIAgentTalkTime() {
                   <div className="mb-7 border-b border-slate-100 pb-6">
                     <SubscriptionPrice
                       monthly={plans["talk-time-business"].monthly}
-                      cycle={cycle}
                       className="text-4xl font-bold tracking-tight text-slate-900"
                     />
                     <span className="text-sm text-slate-500 ml-2">
                       Per Month
                     </span>
-                    <YearlySaving monthly={plans["talk-time-business"].monthly} cycle={cycle} />
+                    <YearlySaving monthly={plans["talk-time-business"].monthly} />
                   </div>
 
                   <div className="space-y-3">
@@ -337,13 +343,12 @@ function AIAgentTalkTime() {
                   <div className="mb-7 border-b border-slate-100 pb-6">
                     <SubscriptionPrice
                       monthly={plans["talk-time-professional"].monthly}
-                      cycle={cycle}
                       className="text-4xl font-bold tracking-tight text-slate-900"
                     />
                     <span className="text-sm text-slate-500 ml-2">
                       Per Month
                     </span>
-                    <YearlySaving monthly={plans["talk-time-professional"].monthly} cycle={cycle} />
+                    <YearlySaving monthly={plans["talk-time-professional"].monthly} />
                   </div>
 
                   <div className="space-y-3">
@@ -420,12 +425,10 @@ function AIAgentTalkTime() {
               </h2>
             </div>
             <p className="ph-text text-lg text-slate-600 max-w-3xl mx-auto">
-              {isYearly
-                ? "Yearly plans with the same included minutes every month for website voice widgets."
-                : "Monthly plans with the same included minutes for website voice widgets."}
+              <PlansIntro monthly="Monthly plans with the same included minutes for website voice widgets." yearly="Yearly plans with the same included minutes every month for website voice widgets." />
             </p>
           </div>
-          <BillingSelector centered className="-mt-4 mb-10 max-md:mb-6 max-md:mt-7" />
+          <BillingSelector className="-mt-4 mb-10 max-md:mb-6 max-md:mt-7" />
           <PhoneRow label="AI Voice Widget Plans" className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {widgetPlans.map((plan) => (
               <div
@@ -438,11 +441,10 @@ function AIAgentTalkTime() {
                 <div className="mb-7 border-b border-slate-100 pb-6">
                   <SubscriptionPrice
                     monthly={plan.monthly}
-                    cycle={cycle}
                     className="text-4xl font-bold tracking-tight text-slate-900"
                   />
                   <span className="text-sm text-slate-500 ml-2">Per Month</span>
-                  <YearlySaving monthly={plan.monthly} cycle={cycle} />
+                  <YearlySaving monthly={plan.monthly} />
                 </div>
                 <ul className="space-y-3">
                   {plan.features.map((feature) => (
