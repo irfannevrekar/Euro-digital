@@ -190,7 +190,7 @@ function AIAgentTalkTime() {
             </p>
           </div>
 
-          <BillingSelector className="-mt-4 mb-10 max-md:mb-6 max-md:mt-7" />
+          <BillingSelector plans={["talk-time-startup", "talk-time-business", "talk-time-professional"]} className="-mt-4 mb-10 max-md:mb-6 max-md:mt-7" />
           <PhoneRow label="AI Calling Plans" className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {/* Card 1 - AI Startup Talk time */}
             <div className="ph-card flex h-full flex-col rounded-xl border border-slate-200 bg-white shadow-sm transition duration-200 hover:-translate-y-1 hover:border-slate-300 hover:shadow-lg">
@@ -428,7 +428,7 @@ function AIAgentTalkTime() {
               <PlansIntro monthly="Monthly plans with the same included minutes for website voice widgets." yearly="Yearly plans with the same included minutes every month for website voice widgets." />
             </p>
           </div>
-          <BillingSelector className="-mt-4 mb-10 max-md:mb-6 max-md:mt-7" />
+          <BillingSelector plans={widgetPlans.map(({ id }) => id)} className="-mt-4 mb-10 max-md:mb-6 max-md:mt-7" />
           <PhoneRow label="AI Voice Widget Plans" className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {widgetPlans.map((plan) => (
               <div

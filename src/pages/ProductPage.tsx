@@ -1585,7 +1585,7 @@ function ProductPage({
             </div>
           )}
 
-          {pricingVariant !== "ghl" && <BillingSelector className="-mt-4 mb-10 max-md:mb-6 max-md:mt-7" />}
+          {pricingVariant !== "ghl" && <BillingSelector plans={plans.map(({ id }) => id)} className="-mt-4 mb-10 max-md:mb-6 max-md:mt-7" />}
 
           {pricingVariant === "ghl" ? (
             <div className="space-y-12 max-md:space-y-10">
@@ -1604,7 +1604,7 @@ function ProductPage({
                 )}
               </div>
 
-              <BillingSelector className="max-md:mt-3" />
+              <BillingSelector plans={plans.map(({ id }) => id)} className="max-md:mt-3" />
 
               <PhoneRow label={pricingTitle} className="mx-auto grid max-w-5xl gap-6 lg:grid-cols-2">
                 {plans.map((plan) => (

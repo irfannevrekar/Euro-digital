@@ -263,7 +263,7 @@ function AIAutomatedChatbot() {
             </p>
           </div>
 
-          <BillingSelector className="-mt-4 mb-10 max-md:mb-6 max-md:mt-7" />
+          <BillingSelector plans={chatbotPlans.map(({ id }) => id)} className="-mt-4 mb-10 max-md:mb-6 max-md:mt-7" />
 
           <PhoneRow label="AI chatbot plans" className="grid items-stretch gap-5 md:grid-cols-2 xl:grid-cols-6 xl:gap-6">
             {chatbotPlans.map((plan, index) => {

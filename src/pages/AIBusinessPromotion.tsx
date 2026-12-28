@@ -189,7 +189,7 @@ function AIBusinessPromotion() {
             </h2>
           </div>
 
-          <BillingSelector className="-mt-8 mb-10 max-md:mb-6 max-md:mt-7" />
+          <BillingSelector plans={["promotion-startup", "promotion-business"]} className="-mt-8 mb-10 max-md:mb-6 max-md:mt-7" />
 
           <PhoneRow label="Pay only for what you use" className="grid md:grid-cols-3 gap-6">
             {/* AI Startup Card */}

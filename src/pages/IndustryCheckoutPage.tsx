@@ -15,7 +15,7 @@ import SolutionOptions from "../components/checkout/SolutionOptions";
 import { phoneTitle } from "../components/industry/phone/headingSize";
 import { industryPricing } from "../data/industryPricing";
 import type { IndustryItem } from "../data/industries";
-import { formatCents, type BillingCycle, type Coupon } from "../utils/billing";
+import { describeSaving, formatCents, type BillingCycle, type Coupon } from "../utils/billing";
 import { findCustomerErrors, type Customer, type CustomerErrors } from "../utils/checkoutCustomer";
 import { getPrices, quoteOrder, type Selection } from "../utils/industryQuote";
 import { newOrderId, PaymentRequestError, postPayment } from "../utils/paymentApi";
@@ -59,6 +59,9 @@ function IndustryCheckoutPage({ industry }: { industry: IndustryItem }) {
   const form = useRef<HTMLFormElement>(null);
 
   const quote = quoteOrder(industry, selection, coupon);
+  const saving = selection.solutions.length
+    ? describeSaving([quote.month / 100])
+    : `${describeSaving(getPrices(industry).solutions.flatMap(({ sizes }) => sizes.map(({ monthly }) => monthly)))} per solution`;
 
   const finishSending = () => {
     sending.current = false;
@@ -264,7 +267,7 @@ function IndustryCheckoutPage({ industry }: { industry: IndustryItem }) {
 
               <div className="grid items-start gap-8 max-md:gap-4 lg:grid-cols-[minmax(0,1fr)_24rem]">
                 <div className="grid min-w-0 gap-6 max-md:gap-4">
-                  <BillingBar value={selection.cycle} onChange={changeCycle} />
+                  <BillingBar value={selection.cycle} onChange={changeCycle} saving={saving} />
                   <SolutionOptions industry={industry} selection={selection} onToggle={toggleSolution} onPickSize={pickSize} error={solutionError} />
                   <AddonOptions industry={industry} selected={selection.addons} cycle={selection.cycle} onToggle={toggleAddon} />
                   <StepCard step={3} title="Your details">

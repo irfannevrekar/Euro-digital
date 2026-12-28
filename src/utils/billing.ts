@@ -39,6 +39,13 @@ export function priceSubscription(monthly: number, cycle: BillingCycle) {
   };
 }
 
+/** "$97", or "up to $699" where the prices of one month differ: what choosing yearly saves on one of them. */
+export function describeSaving(monthlyPrices: number[]) {
+  const savings = monthlyPrices.map((monthly) => priceSubscription(monthly, "yearly").saving);
+  const most = Math.max(...savings);
+  return `${savings.every((saving) => saving === most) ? "" : "up to "}${formatPrice(most)}`;
+}
+
 /** One thing in an order. Amounts are in cents, before VAT. */
 export type OrderItem = {
   /** Names the item's product and prices in Stripe. */

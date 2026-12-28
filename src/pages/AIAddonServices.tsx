@@ -258,7 +258,7 @@ function AIAddonServices() {
             </a>
           </div>
 
-          <BillingSelector className="mb-8 max-md:mb-0 max-md:mt-7" />
+          <BillingSelector plans={avatarPlans.map(({ id }) => id)} className="mb-8 max-md:mb-0 max-md:mt-7" />
 
           <AvatarPlanCards />
 
