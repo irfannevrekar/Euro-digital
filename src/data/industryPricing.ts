@@ -1,4 +1,4 @@
-/** Picks the icon of a solution. */
+/** The type of a solution: it sets the price and the icon. */
 export type SolutionKind = "calling-agent" | "lead-generation" | "omnichannel";
 
 export type SolutionPrice = {
@@ -35,15 +35,15 @@ export const industryPricing = {
   /** Off the monthly solution fees when all three are chosen. Applied only once approved. */
   bundle: { percent: 10, approved: false },
 
-  /** Solutions 1 to 3 as numbered on the page, whatever their type. The first size is the one chosen to begin with. */
-  solutions: [
-    [{ monthly: 97, setup: 997 }],
-    [{ monthly: 97, setup: 499 }],
-    [
+  /** By type, so a solution costs the same on every page, wherever it stands there. The first size is the one chosen to begin with. */
+  solutions: {
+    "calling-agent": [{ monthly: 97, setup: 997 }],
+    "lead-generation": [{ monthly: 97, setup: 499 }],
+    omnichannel: [
       { monthly: 97, setup: 299, chatbots: 1 },
       { monthly: 97, setup: 799, chatbots: 3 },
     ],
-  ] as SolutionPrice[][],
+  } as Record<SolutionKind, SolutionPrice[]>,
 
   addonMonthly: 49,
 
