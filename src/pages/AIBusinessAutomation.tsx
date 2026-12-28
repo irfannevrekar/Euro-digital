@@ -6,8 +6,13 @@ import { openBookingModal } from "../constants/booking";
 import { phoneTitle } from "../components/industry/phone/headingSize";
 import PhoneRow from "../components/phone/PhoneRow";
 import { paymentLink } from "../constants/payment";
+import BillingSelector from "../components/billing/BillingSelector";
+import { SubscriptionPrice, YearlySaving } from "../components/billing/SubscriptionPrice";
+import { useBillingCycle } from "../components/billing/useBillingCycle";
+import { plans } from "../data/plans";
 
 function AIBusinessAutomation() {
+  const cycle = useBillingCycle();
   const serviceData = {
     id: "ai-business-automation",
     title: "AI Business Automation",
@@ -129,6 +134,8 @@ function AIBusinessAutomation() {
             </h2>
           </div>
 
+          <BillingSelector className="-mt-8 mb-10 max-md:mb-6 max-md:mt-7" />
+
           <PhoneRow label="Pay only for what you use" className="grid md:grid-cols-3 gap-6">
             {/* AI Startup Card */}
             <motion.div
@@ -147,18 +154,20 @@ function AIBusinessAutomation() {
                   operations.
                 </p>
                 <div className="mb-4">
-                  <span className="text-4xl font-bold text-slate-900">
-                    $399
-                  </span>
+                  <SubscriptionPrice
+                    monthly={plans["automation-startup"].monthly}
+                    cycle={cycle}
+                    className="text-4xl font-bold text-slate-900"
+                  />
                   <p className="text-sm text-slate-500 mt-1">
-                    user/month, paid yearly
+                    user/month, paid {cycle}
                   </p>
+                  <YearlySaving monthly={plans["automation-startup"].monthly} cycle={cycle} />
                 </div>
 
                 <div className="ph-plan-buttons flex gap-3 mb-8">
                   <a
-                    href="https://buy.stripe.com/5kQ4gtaHPcyH8dOcsmcEw00"
-                    {...paymentLink(serviceData.title, "AI Startup")}
+                    {...paymentLink("automation-startup")}
                     target="_blank"
                     rel="noopener noreferrer"
                   >
@@ -226,18 +235,20 @@ function AIBusinessAutomation() {
                   For rapidly scaling businesses needing advanced features.
                 </p>
                 <div className="mb-4">
-                  <span className="text-4xl font-bold text-slate-900">
-                    $699
-                  </span>
+                  <SubscriptionPrice
+                    monthly={plans["automation-business"].monthly}
+                    cycle={cycle}
+                    className="text-4xl font-bold text-slate-900"
+                  />
                   <p className="text-sm text-slate-500 mt-1">
-                    user/month, paid yearly
+                    user/month, paid {cycle}
                   </p>
+                  <YearlySaving monthly={plans["automation-business"].monthly} cycle={cycle} />
                 </div>
 
                 <div className="ph-plan-buttons flex gap-3 mb-8">
                   <a
-                    href="https://buy.stripe.com/dRm3cpeY5buDfGg63YcEw01"
-                    {...paymentLink(serviceData.title, "AI Business")}
+                    {...paymentLink("automation-business")}
                     target="_blank"
                     rel="noopener noreferrer"
                   >

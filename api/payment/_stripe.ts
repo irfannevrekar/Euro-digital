@@ -1,5 +1,4 @@
-import { industryPricing } from "../../src/data/industryPricing.js";
-import type { Coupon } from "../../src/utils/industryQuote.js";
+import { CURRENCY, intervalOf, type BillingCycle, type Coupon, type OrderItem } from "../../src/utils/billing.js";
 
 export type RequestLike = {
   method?: string;
@@ -100,6 +99,8 @@ export async function stripe<T>(method: "GET" | "POST", path: string, params: Pa
   return result as T;
 }
 
+export const currency = CURRENCY.toLowerCase();
+
 type StripeCoupon = {
   valid: boolean;
   percent_off: number | null;
@@ -125,7 +126,6 @@ export async function findCoupon(code: string): Promise<Coupon & { id: string }>
     limit: 1,
     expand: ["data.coupon.applies_to"],
   });
-  const currency = industryPricing.currency.toLowerCase();
   const promotion = data[0];
   const coupon = promotion?.coupon;
   const minimum = promotion?.restrictions?.minimum_amount ?? undefined;
@@ -152,8 +152,7 @@ export async function findCoupon(code: string): Promise<Coupon & { id: string }>
 type TaxRate = { id: string; percentage: number; country: string | null };
 
 /** Uses the account's own UAE VAT rate, and adds it only if there is none yet. */
-export async function findVatRate() {
-  const percentage = industryPricing.vatPercent;
+export async function findVatRate(percentage: number) {
   const { data } = await stripe<{ data: TaxRate[] }>("GET", "tax_rates", { active: true, inclusive: false, limit: 100 });
   const existing = data.find((rate) => rate.percentage === percentage && rate.country === "AE");
   if (existing) return existing.id;
@@ -165,4 +164,54 @@ export async function findVatRate() {
     `eurodigital-vat-ae-${percentage}`,
   );
   return created.id;
+}
+
+type Price = { id: string; lookup_key: string };
+
+/**
+ * Every subscription has one product in Stripe, with a monthly and a yearly price of its own. They are
+ * set up the first time they are sold and used again after that. The amount is part of the key, so a
+ * new price here gets a new price in Stripe while running subscriptions keep the old one.
+ */
+export async function findPrices(subscriptions: OrderItem[], cycle: BillingCycle) {
+  const keyOf = ({ id, amount }: OrderItem) => `eurodigital-${id}-${cycle}-${amount}-${currency}`;
+  const productOf = ({ id }: OrderItem) => `eurodigital-${id}`;
+
+  const { data } = await stripe<{ data: Price[] }>("GET", "prices", {
+    lookup_keys: subscriptions.map(keyOf),
+    active: true,
+    limit: 100,
+  });
+  const prices = new Map(data.map((price) => [price.lookup_key, price.id]));
+  const missing = subscriptions.filter((item) => !prices.has(keyOf(item)));
+
+  if (missing.length) {
+    const products = await stripe<{ data: { id: string }[] }>("GET", "products", { ids: missing.map(productOf), limit: 100 });
+    const known = new Set(products.data.map((product) => product.id));
+
+    await Promise.all(
+      missing.map(async (item) => {
+        const product = productOf(item);
+        const key = keyOf(item);
+        if (!known.has(product)) await stripe("POST", "products", { id: product, name: item.name }, `product-${product}`);
+        const price = await stripe<Price>(
+          "POST",
+          "prices",
+          {
+            product,
+            currency,
+            unit_amount: item.amount,
+            recurring: { interval: intervalOf(cycle) },
+            nickname: cycle === "yearly" ? "Yearly: 12 months for the price of 11" : "Monthly",
+            lookup_key: key,
+            transfer_lookup_key: true,
+          },
+          `price-${key}`,
+        );
+        prices.set(key, price.id);
+      }),
+    );
+  }
+
+  return new Map(subscriptions.map((item) => [item.id, prices.get(keyOf(item))]));
 }

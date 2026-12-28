@@ -3,26 +3,50 @@ import {
   useEffect,
   useRef,
   useState,
+  useSyncExternalStore,
   type FormEvent,
   type InputHTMLAttributes,
+  type MouseEvent,
   type PointerEvent,
+  type ReactNode,
 } from "react";
-import { useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { X } from "lucide-react";
-import { PAYMENT_MODAL_EVENT, type PaymentItem } from "../constants/payment";
-import { stripeCharges, VAT_PERCENT } from "../data/stripeCharges";
+import { openPaymentModal, PAYMENT_MODAL_EVENT, type PaymentRequest } from "../constants/payment";
+import { getPlan, isPlanId, type Plan } from "../data/plans";
+import { formatPrice, priceSubscription, type BillingCycle, type Quote } from "../utils/billing";
+import type { Customer } from "../utils/checkoutCustomer";
+import { newOrderId, PaymentRequestError, postPayment } from "../utils/paymentApi";
+import { quotePlan, quotePlanLink } from "../utils/planQuote";
+import BillingToggle from "./billing/BillingToggle";
+import OrderTotals from "./billing/OrderTotals";
+import { setBillingCycle, useBillingCycle } from "./billing/useBillingCycle";
+import { SubscriptionPrice } from "./billing/SubscriptionPrice";
+import YearlyNotice from "./billing/YearlyNotice";
+import { CheckBox, resultLinkClass } from "./checkout/CheckoutParts";
+import PaymentResult from "./checkout/PaymentResult";
 
 type FieldName = "email" | "name" | "company" | "mobile" | "referral" | "coupon";
 type Notes = Partial<Record<FieldName, string>>;
 
 const CODE_NOTE = "Codes can't be applied online yet.";
 
-const money = (amount: number) =>
-  `USD ${amount.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+/** What api/payment calls each field. */
+const customerFields: Partial<Record<keyof Customer, FieldName>> = {
+  email: "email",
+  fullName: "name",
+  company: "company",
+  phone: "mobile",
+  referralCode: "referral",
+};
+
+function readForm(form: HTMLFormElement) {
+  const data = new FormData(form);
+  return (name: FieldName) => String(data.get(name) ?? "").trim();
+}
 
 function findErrors(form: HTMLFormElement): Notes {
-  const data = new FormData(form);
-  const value = (name: FieldName) => String(data.get(name) ?? "").trim();
+  const value = readForm(form);
   const digits = value("mobile").replace(/\D/g, "").length;
   const errors: Notes = {};
 
@@ -75,57 +99,151 @@ function Field({ name, label, error, note, ...input }: FieldProps) {
   );
 }
 
-function Summary({ checkoutUrl }: { checkoutUrl: string }) {
-  const charge = stripeCharges[checkoutUrl];
+type SummaryProps = {
+  plan: Plan;
+  cycle: BillingCycle;
+  withAddon: boolean;
+  onAddonChange: (withAddon: boolean) => void;
+  quote: Quote;
+  /** Paid through the plan's own Stripe payment link, not through api/payment. */
+  throughLink: boolean;
+};
 
-  if (!charge) {
-    return (
-      <p className="leading-normal text-slate-500">
-        The amount is shown on Stripe’s secure page before you pay.
-      </p>
-    );
-  }
-
-  const withVat = (amount: number) => amount * (1 + VAT_PERCENT / 100);
-  const subtotal = charge.today.reduce((sum, row) => sum + row.amount, 0);
-  const rows = [
-    ...charge.today.map((row) => [row.label, money(row.amount)]),
-    VAT_PERCENT > 0
-      ? [`VAT (${VAT_PERCENT}%)`, money(withVat(subtotal) - subtotal)]
-      : ["VAT", "Added at checkout if due"],
-  ];
+function Summary({ plan, cycle, withAddon, onAddonChange, quote, throughLink }: SummaryProps) {
+  const { addon, monthly, link } = plan;
+  const hasSubscription = Boolean(monthly) || withAddon;
+  const isAutomatic = !throughLink || link.takes === "every month";
 
   return (
     <>
-      <dl className="grid gap-2">
-        {rows.map(([label, value]) => (
-          <div key={label} className="flex items-baseline justify-between gap-4 text-slate-700">
-            <dt>{label}</dt>
-            <dd className="shrink-0 tabular-nums">{value}</dd>
-          </div>
-        ))}
-        <div className="mt-1.5 flex items-baseline justify-between gap-4 border-t border-slate-200 pt-3 text-[1.0625rem] font-bold text-[var(--primary-navy-dark)]">
-          <dt>Due today</dt>
-          <dd className="shrink-0 tabular-nums">{money(withVat(subtotal))}</dd>
+      {addon && (
+        <label className={`grid cursor-pointer grid-cols-[auto_1fr_auto] items-start gap-3 rounded-xl border-[1.5px] bg-white px-3.5 py-3 transition-colors motion-reduce:transition-none ${withAddon ? "border-cyan-700" : "border-slate-200 hover:border-slate-400"}`}>
+          <CheckBox name="addon" checked={withAddon} onChange={() => onAddonChange(!withAddon)} labelledBy="payment-addon-name" describedBy="payment-addon-price" />
+          <span id="payment-addon-name" className="text-sm font-semibold leading-snug text-slate-900">
+            {addon.name}
+            <span className="block font-normal text-slate-500">
+              Optional add-on{cycle === "yearly" && !withAddon && `, ${formatPrice(priceSubscription(addon.monthly, cycle).price)} billed annually`}
+            </span>
+          </span>
+          <span id="payment-addon-price" className="text-right text-sm font-bold leading-snug text-slate-900">
+            <SubscriptionPrice monthly={addon.monthly} cycle={cycle} />
+            <span className="block font-normal text-slate-500">/month</span>
+          </span>
+        </label>
+      )}
+      {hasSubscription && (
+        <div>
+          <BillingToggle value={cycle} onChange={setBillingCycle} compact className="mt-3" />
+          <YearlyNotice cycle={cycle} monthly={quote.month / 100} className="pt-2.5" />
         </div>
-      </dl>
+      )}
+      <div className="mt-1">
+        <OrderTotals quote={quote} setupLabel={plan.setup?.label} noVat={throughLink ? "Added at checkout if due" : "Not charged"} hasNextPayment={hasSubscription} />
+      </div>
       <p className="mt-1 text-[0.8125rem] leading-normal text-slate-500">
-        {charge.monthly
-          ? `Then ${money(withVat(charge.monthly))} every month${VAT_PERCENT > 0 ? ", VAT included" : ""}, charged automatically to the same card.`
+        {isAutomatic
+          ? `Renews automatically every ${quote.interval} on the same card.`
           : "One payment today. This card is not charged again automatically."}
       </p>
     </>
   );
 }
 
-/** The payment popup. Any link to Stripe opens it through paymentLink() in constants/payment.ts. */
-function PaymentModal() {
+type PaymentDialogProps = {
+  titleId: string;
+  /** Changes when the popup should open again. */
+  openFor: unknown;
+  onClosed?: () => void;
+  children: ReactNode;
+};
+
+const closeDialog = (event: MouseEvent) => event.currentTarget.closest("dialog")?.close();
+
+/** The popup itself: opens over the page, keeps the page behind it still, and closes on a press outside it. */
+function PaymentDialog({ titleId, openFor, onClosed, children }: PaymentDialogProps) {
   const { pathname } = useLocation();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const pressedOutside = useRef(false);
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog || dialog.open) return;
+
+    // The padding takes the scrollbar's place, so nothing shifts.
+    const page = document.documentElement;
+    const scrollbar = window.innerWidth - page.clientWidth;
+    const unlock = () => {
+      page.style.overflow = "";
+      document.body.style.paddingRight = "";
+    };
+    const onClose = () => {
+      if (!dialog.open) unlock();
+    };
+
+    page.style.overflow = "hidden";
+    document.body.style.paddingRight = `${scrollbar}px`;
+    dialog.showModal();
+    dialog.addEventListener("close", onClose);
+    return () => {
+      dialog.removeEventListener("close", onClose);
+      unlock();
+    };
+  }, [openFor]);
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    return () => dialog?.close();
+  }, [pathname, openFor]);
+
+  return (
+    <dialog
+      ref={dialogRef}
+      aria-labelledby={titleId}
+      onClose={() => !dialogRef.current?.open && onClosed?.()}
+      onPointerDown={(event: PointerEvent) => {
+        pressedOutside.current = event.target === dialogRef.current;
+      }}
+      onClick={(event) => {
+        if (pressedOutside.current && event.target === dialogRef.current) closeDialog(event);
+      }}
+      className="m-auto max-h-[min(46rem,calc(100dvh-2rem))] w-[min(56rem,calc(100vw-2rem))] max-w-none translate-y-3 scale-[0.98] overflow-hidden rounded-[1.25rem] bg-white text-slate-900 opacity-0 shadow-[0_24px_64px_rgba(11,21,56,0.28),0_2px_8px_rgba(11,21,56,0.12)] transition-[opacity,translate,scale,overlay,display] transition-discrete duration-200 ease-out backdrop:bg-[#0b1538]/55 open:flex open:translate-y-0 open:scale-100 open:opacity-100 motion-reduce:transition-none starting:open:translate-y-3 starting:open:scale-[0.98] starting:open:opacity-0 max-sm:h-dvh max-sm:max-h-none max-sm:w-screen max-sm:rounded-none"
+    >
+      {children}
+    </dialog>
+  );
+}
+
+/** Shown when Stripe sends a customer back to the page of the plan they paid for. */
+function PlanPaymentResult({ sessionId }: { sessionId: string }) {
+  const { pathname } = useLocation();
+  const navigate = useNavigate();
+
+  return (
+    <PaymentDialog titleId="payment-result" openFor={sessionId} onClosed={() => navigate(pathname, { replace: true, preventScrollReset: true })}>
+      <div id="payment-result" aria-label="Your payment" className="w-full overflow-y-auto p-5 sm:p-8">
+        <PaymentResult sessionId={sessionId} title="EuroDigital" thanks="Thank you. Our team will contact you to get you started.">
+          <button type="button" onClick={closeDialog} className={`${resultLinkClass} cursor-pointer`}>Back to the page</button>
+          <Link to="/contact" className={resultLinkClass}>Contact our team</Link>
+        </PaymentResult>
+      </div>
+    </PaymentDialog>
+  );
+}
+
+const noUpdates = () => () => {};
+
+/** The payment popup. Any "Buy now" link opens it through paymentLink() in constants/payment.ts. */
+function PaymentModal() {
+  const { pathname, search } = useLocation();
+  const navigate = useNavigate();
+  // The ready-made page has no "?…" part, so it is read only once the page is live.
+  const isLive = useSyncExternalStore(noUpdates, () => true, () => false);
+  const cycle = useBillingCycle();
   const opening = useRef(false);
   const failTimer = useRef(0);
-  const [item, setItem] = useState<PaymentItem | null>(null);
+  const orderId = useRef("");
+  const [request, setRequest] = useState<PaymentRequest | null>(null);
+  const [withAddon, setWithAddon] = useState(false);
   const [busy, setBusy] = useState(false);
   const [errors, setErrors] = useState<Notes>({});
   const [codeNotes, setCodeNotes] = useState<Notes>({});
@@ -141,8 +259,10 @@ function PaymentModal() {
 
   useEffect(() => {
     const open = (event: Event) => {
+      const { detail } = event as CustomEvent<PaymentRequest>;
       reset();
-      setItem((event as CustomEvent<PaymentItem>).detail);
+      setRequest(detail);
+      setWithAddon(detail.withAddon ?? false);
     };
 
     window.addEventListener(PAYMENT_MODAL_EVENT, open);
@@ -155,32 +275,27 @@ function PaymentModal() {
     };
   }, [reset]);
 
+  // Back from Stripe without paying: the same plan opens again, with the same choices.
   useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!item || !dialog || dialog.open) return;
+    const params = new URLSearchParams(search);
+    const plan = params.get("plan");
+    if (!params.has("cancelled") || !isPlanId(plan)) return;
+    setBillingCycle(params.get("billing") === "yearly" ? "yearly" : "monthly");
+    openPaymentModal({ plan, withAddon: params.has("addon"), message: "You left the payment page before paying. Nothing was charged." });
+    navigate(pathname, { replace: true, preventScrollReset: true });
+  }, [search, pathname, navigate]);
 
-    // The page behind stays still. The padding takes the scrollbar's place, so nothing shifts.
-    const page = document.documentElement;
-    const scrollbar = window.innerWidth - page.clientWidth;
-    const unlock = () => {
-      page.style.overflow = "";
-      document.body.style.paddingRight = "";
-    };
+  // The payment pages under /payment show the result themselves.
+  const sessionId = isLive && !pathname.startsWith("/payment/") ? new URLSearchParams(search).get("session_id") : null;
+  if (sessionId) return <PlanPaymentResult sessionId={sessionId} />;
+  if (!request) return null;
 
-    page.style.overflow = "hidden";
-    document.body.style.paddingRight = `${scrollbar}px`;
-    dialog.showModal();
-    dialog.addEventListener("close", unlock, { once: true });
-  }, [item]);
-
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    return () => dialog?.close();
-  }, [pathname, item]);
-
-  if (!item) return null;
-
-  const close = () => dialogRef.current?.close();
+  const plan = getPlan(request.plan);
+  const hasSubscription = Boolean(plan.monthly) || withAddon;
+  // The payment links know only monthly plans. Everything else is opened by api/payment, which also
+  // takes over the monthly plans once it has a Stripe key.
+  const throughLink = !hasSubscription || (cycle === "monthly" && !withAddon && !__STRIPE_READY__);
+  const quote = throughLink ? quotePlanLink(request.plan) : quotePlan(request.plan, cycle, withAddon);
 
   const clearError = (event: FormEvent<HTMLFormElement>) => {
     const { name, value } = event.target as HTMLInputElement;
@@ -190,19 +305,19 @@ function PaymentModal() {
     }
   };
 
-  const submit = (event: FormEvent<HTMLFormElement>) => {
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (opening.current) return;
 
     const form = event.currentTarget;
-    const found = findErrors(form);
-    const firstWrong = Object.keys(found)[0];
-    setErrors(found);
+    const showErrors = (found: Notes) => {
+      const firstWrong = Object.keys(found)[0];
+      setErrors(found);
+      if (firstWrong) (form.elements.namedItem(firstWrong) as HTMLInputElement).focus();
+      return Boolean(firstWrong);
+    };
     setProblem("");
-    if (firstWrong) {
-      (form.elements.namedItem(firstWrong) as HTMLInputElement).focus();
-      return;
-    }
+    if (showErrors(findErrors(form))) return;
 
     const failed = () => {
       reset();
@@ -215,38 +330,53 @@ function PaymentModal() {
 
     opening.current = true;
     setBusy(true);
+
+    let url = plan.link.url;
+    if (!throughLink) {
+      const value = readForm(form);
+      orderId.current ||= newOrderId();
+      try {
+        const answer = await postPayment<{ url: string }>("checkout", {
+          orderId: orderId.current,
+          plan: request.plan,
+          cycle,
+          withAddon,
+          customer: Object.fromEntries(Object.entries(customerFields).map(([name, field]) => [name, value(field)])),
+          expectedTotal: quote.dueToday,
+        });
+        url = answer.url;
+      } catch (error) {
+        const { message, field } = error as PaymentRequestError;
+        const wrong = customerFields[field as keyof Customer];
+        reset();
+        if (wrong) showErrors({ [wrong]: message });
+        else setProblem(message);
+        return;
+      }
+    }
+
     failTimer.current = window.setTimeout(failed, 20000);
-    window.location.assign(item.checkoutUrl);
+    window.location.assign(url);
   };
 
   return (
-    <dialog
-      ref={dialogRef}
-      aria-labelledby="payment-title"
-      onPointerDown={(event: PointerEvent) => {
-        pressedOutside.current = event.target === dialogRef.current;
-      }}
-      onClick={(event) => {
-        if (pressedOutside.current && event.target === dialogRef.current) close();
-      }}
-      className="m-auto max-h-[min(46rem,calc(100dvh-2rem))] w-[min(56rem,calc(100vw-2rem))] max-w-none translate-y-3 scale-[0.98] overflow-hidden rounded-[1.25rem] bg-white text-slate-900 opacity-0 shadow-[0_24px_64px_rgba(11,21,56,0.28),0_2px_8px_rgba(11,21,56,0.12)] transition-[opacity,translate,scale,overlay,display] transition-discrete duration-200 ease-out backdrop:bg-[#0b1538]/55 open:flex open:translate-y-0 open:scale-100 open:opacity-100 motion-reduce:transition-none starting:open:translate-y-3 starting:open:scale-[0.98] starting:open:opacity-0 max-sm:h-dvh max-sm:max-h-none max-sm:w-screen max-sm:rounded-none"
-    >
+    <PaymentDialog titleId="payment-title" openFor={request}>
       <form noValidate onSubmit={submit} onInput={clearError} className="flex min-h-0 w-full flex-col">
         <header className="flex shrink-0 items-start justify-between gap-4 border-b border-slate-200 px-5 pb-3.5 pt-4 sm:px-6 sm:pb-4 sm:pt-5">
           <div className="min-w-0">
             <p className="mb-0.5 text-xs font-bold uppercase tracking-[0.14em] text-blue-700">
-              {item.category}
+              {plan.category}
             </p>
             <h2
               id="payment-title"
               className="text-xl font-bold leading-tight tracking-[-0.01em] text-[var(--primary-navy-dark)] [overflow-wrap:anywhere]"
             >
-              {item.name}
+              {plan.name}
             </h2>
           </div>
           <button
             type="button"
-            onClick={close}
+            onClick={closeDialog}
             aria-label="Close"
             className="-mr-3 -mt-2 flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900"
           >
@@ -256,6 +386,11 @@ function PaymentModal() {
 
         <div className="grid min-h-0 gap-6 overflow-y-auto overscroll-contain px-5 pb-5 pt-4 sm:px-6 sm:pb-6 sm:pt-5 md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] md:items-start md:gap-8">
           <div className="grid min-w-0 gap-3.5">
+            {request.message && (
+              <p role="status" className="rounded-[0.625rem] px-3.5 py-3 text-sm leading-normal text-slate-700 ring-1 ring-inset ring-slate-300">
+                {request.message}
+              </p>
+            )}
             <Field name="email" label="Email" type="email" inputMode="email" autoComplete="email" autoCapitalize="none" spellCheck={false} maxLength={200} required error={errors.email} />
             <Field name="name" label="Full name" type="text" autoComplete="name" maxLength={120} required error={errors.name} />
             <Field name="company" label="Company" type="text" autoComplete="organization" maxLength={120} />
@@ -268,7 +403,14 @@ function PaymentModal() {
 
           <section aria-label="Your payment" className="grid min-w-0 gap-3.5 md:sticky md:top-0">
             <div className="grid gap-2 rounded-[0.875rem] bg-slate-50 px-[1.125rem] py-4 text-[0.9375rem] ring-1 ring-inset ring-slate-200">
-              <Summary checkoutUrl={item.checkoutUrl} />
+              <Summary
+                plan={plan}
+                cycle={cycle}
+                withAddon={withAddon}
+                onAddonChange={setWithAddon}
+                quote={quote}
+                throughLink={throughLink}
+              />
             </div>
             <p role="alert" className="rounded-[0.625rem] bg-red-50 px-3.5 py-3 text-sm leading-normal text-red-800 empty:hidden">
               {problem}
@@ -294,7 +436,7 @@ function PaymentModal() {
           </section>
         </div>
       </form>
-    </dialog>
+    </PaymentDialog>
   );
 }
 

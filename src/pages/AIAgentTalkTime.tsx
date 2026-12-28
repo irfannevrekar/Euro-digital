@@ -6,8 +6,50 @@ import { openBookingModal } from "../constants/booking";
 import { phoneTitle } from "../components/industry/phone/headingSize";
 import PhoneRow from "../components/phone/PhoneRow";
 import { paymentLink } from "../constants/payment";
+import BillingSelector from "../components/billing/BillingSelector";
+import { SubscriptionPrice, YearlySaving } from "../components/billing/SubscriptionPrice";
+import { useBillingCycle } from "../components/billing/useBillingCycle";
+import { getPlan, plans, type PlanId } from "../data/plans";
+
+const widgetPlans: { id: PlanId; monthly: number; features: string[] }[] = [
+  {
+    id: "widget-starter",
+    monthly: plans["widget-starter"].monthly,
+    features: [
+      "1,000 Voice Widget Minutes",
+      "Basic Voice Customisation",
+      "Standard Support",
+      "Analytics Dashboard",
+    ],
+  },
+  {
+    id: "widget-business",
+    monthly: plans["widget-business"].monthly,
+    features: [
+      "2,500 Voice Widget Minutes",
+      "Advanced Voice Customisation",
+      "Priority Support",
+      "Advanced Analytics",
+      "API Integration",
+    ],
+  },
+  {
+    id: "widget-professional",
+    monthly: plans["widget-professional"].monthly,
+    features: [
+      "5,500 Voice Widget Minutes",
+      "Premium Voice Customisation",
+      "24/7 Support",
+      "Real-time Analytics",
+      "Full API Access",
+      "Custom Integrations",
+    ],
+  },
+];
 
 function AIAgentTalkTime() {
+  const cycle = useBillingCycle();
+  const isYearly = cycle === "yearly";
   const serviceData = {
     id: "ai-agent-talk-time",
     title: "AI Agent Talk Time",
@@ -134,10 +176,13 @@ function AIAgentTalkTime() {
               </h2>
             </div>
             <p className="ph-text text-lg text-slate-600 max-w-3xl mx-auto">
-              Monthly plans with included AI calling minutes.
+              {isYearly
+                ? "Yearly plans with included AI calling minutes every month."
+                : "Monthly plans with included AI calling minutes."}
             </p>
           </div>
 
+          <BillingSelector centered className="-mt-4 mb-10 max-md:mb-6 max-md:mt-7" />
           <PhoneRow label="AI Calling Plans" className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {/* Card 1 - AI Startup Talk time */}
             <div className="ph-card flex h-full flex-col rounded-xl border border-slate-200 bg-white shadow-sm transition duration-200 hover:-translate-y-1 hover:border-slate-300 hover:shadow-lg">
@@ -148,12 +193,15 @@ function AIAgentTalkTime() {
                   </h3>
 
                   <div className="mb-7 border-b border-slate-100 pb-6">
-                    <span className="text-4xl font-bold tracking-tight text-slate-900">
-                      $150
-                    </span>
+                    <SubscriptionPrice
+                      monthly={plans["talk-time-startup"].monthly}
+                      cycle={cycle}
+                      className="text-4xl font-bold tracking-tight text-slate-900"
+                    />
                     <span className="text-sm text-slate-500 ml-2">
                       Per Month
                     </span>
+                    <YearlySaving monthly={plans["talk-time-startup"].monthly} cycle={cycle} />
                   </div>
 
                   <div className="space-y-3">
@@ -191,8 +239,7 @@ function AIAgentTalkTime() {
                     </div>
                   </div>
                   <a
-                    href="https://buy.stripe.com/fZu00d17ffKTgKkfEycEw0b"
-                    {...paymentLink(serviceData.title, "AI Startup Talk time")}
+                    {...paymentLink("talk-time-startup")}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="mt-auto w-full rounded-full px-5 py-3 text-center font-semibold text-white shadow-lg transition hover:brightness-110"
@@ -213,12 +260,15 @@ function AIAgentTalkTime() {
                   </h3>
 
                   <div className="mb-7 border-b border-slate-100 pb-6">
-                    <span className="text-4xl font-bold tracking-tight text-slate-900">
-                      $750
-                    </span>
+                    <SubscriptionPrice
+                      monthly={plans["talk-time-business"].monthly}
+                      cycle={cycle}
+                      className="text-4xl font-bold tracking-tight text-slate-900"
+                    />
                     <span className="text-sm text-slate-500 ml-2">
                       Per Month
                     </span>
+                    <YearlySaving monthly={plans["talk-time-business"].monthly} cycle={cycle} />
                   </div>
 
                   <div className="space-y-3">
@@ -264,8 +314,7 @@ function AIAgentTalkTime() {
                     </div>
                   </div>
                   <a
-                    href="https://buy.stripe.com/4gMeV75nv9mvbq0eAucEw0c"
-                    {...paymentLink(serviceData.title, "AI Business Talk time")}
+                    {...paymentLink("talk-time-business")}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="mt-auto w-full rounded-full px-5 py-3 text-center font-semibold text-white shadow-lg transition hover:brightness-110"
@@ -286,12 +335,15 @@ function AIAgentTalkTime() {
                   </h3>
 
                   <div className="mb-7 border-b border-slate-100 pb-6">
-                    <span className="text-4xl font-bold tracking-tight text-slate-900">
-                      $2,250
-                    </span>
+                    <SubscriptionPrice
+                      monthly={plans["talk-time-professional"].monthly}
+                      cycle={cycle}
+                      className="text-4xl font-bold tracking-tight text-slate-900"
+                    />
                     <span className="text-sm text-slate-500 ml-2">
                       Per Month
                     </span>
+                    <YearlySaving monthly={plans["talk-time-professional"].monthly} cycle={cycle} />
                   </div>
 
                   <div className="space-y-3">
@@ -345,8 +397,7 @@ function AIAgentTalkTime() {
                     </div>
                   </div>
                   <a
-                    href="https://buy.stripe.com/bJe14h8zHaqzbq0fEycEw0d"
-                    {...paymentLink(serviceData.title, "AI Professional Talk time")}
+                    {...paymentLink("talk-time-professional")}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="mt-auto w-full rounded-full px-5 py-3 text-center font-semibold text-white shadow-lg transition hover:brightness-110"
@@ -369,61 +420,29 @@ function AIAgentTalkTime() {
               </h2>
             </div>
             <p className="ph-text text-lg text-slate-600 max-w-3xl mx-auto">
-              Monthly plans with the same included minutes for website voice
-              widgets.
+              {isYearly
+                ? "Yearly plans with the same included minutes every month for website voice widgets."
+                : "Monthly plans with the same included minutes for website voice widgets."}
             </p>
           </div>
+          <BillingSelector centered className="-mt-4 mb-10 max-md:mb-6 max-md:mt-7" />
           <PhoneRow label="AI Voice Widget Plans" className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {[
-              {
-                name: "AI Widget Starter",
-                price: "$100",
-                checkoutUrl: "https://buy.stripe.com/9B6fZb7vD8ireCccsmcEw0e",
-                features: [
-                  "1,000 Voice Widget Minutes",
-                  "Basic Voice Customisation",
-                  "Standard Support",
-                  "Analytics Dashboard",
-                ],
-              },
-              {
-                name: "AI Widget Business",
-                price: "$250",
-                checkoutUrl: "https://buy.stripe.com/4gM4gt6rz1U3alWboicEw0f",
-                features: [
-                  "2,500 Voice Widget Minutes",
-                  "Advanced Voice Customisation",
-                  "Priority Support",
-                  "Advanced Analytics",
-                  "API Integration",
-                ],
-              },
-              {
-                name: "AI Widget Professional",
-                price: "$550",
-                checkoutUrl: "https://buy.stripe.com/4gM5kx8zH0PZ8dOfEycEw0g",
-                features: [
-                  "5,500 Voice Widget Minutes",
-                  "Premium Voice Customisation",
-                  "24/7 Support",
-                  "Real-time Analytics",
-                  "Full API Access",
-                  "Custom Integrations",
-                ],
-              },
-            ].map((plan) => (
+            {widgetPlans.map((plan) => (
               <div
-                key={plan.name}
+                key={plan.id}
                 className="ph-card ph-minutes flex h-full flex-col rounded-xl border border-slate-200 bg-white p-7 shadow-sm transition duration-200 hover:-translate-y-1 hover:border-slate-300 hover:shadow-lg"
               >
                 <h3 className="text-xl font-semibold text-slate-900 mb-5">
-                  {plan.name}
+                  {getPlan(plan.id).name}
                 </h3>
                 <div className="mb-7 border-b border-slate-100 pb-6">
-                  <span className="text-4xl font-bold tracking-tight text-slate-900">
-                    {plan.price}
-                  </span>
+                  <SubscriptionPrice
+                    monthly={plan.monthly}
+                    cycle={cycle}
+                    className="text-4xl font-bold tracking-tight text-slate-900"
+                  />
                   <span className="text-sm text-slate-500 ml-2">Per Month</span>
+                  <YearlySaving monthly={plan.monthly} cycle={cycle} />
                 </div>
                 <ul className="space-y-3">
                   {plan.features.map((feature) => (
@@ -437,8 +456,7 @@ function AIAgentTalkTime() {
                   ))}
                 </ul>
                 <a
-                  href={plan.checkoutUrl}
-                  {...paymentLink(serviceData.title, plan.name)}
+                  {...paymentLink(plan.id)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="mt-auto w-full rounded-full px-5 py-3 text-center font-semibold text-white shadow-lg transition hover:brightness-110"

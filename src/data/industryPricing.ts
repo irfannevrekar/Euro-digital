@@ -19,10 +19,10 @@ type IndustryPricing = {
 
 /**
  * The only place industry prices are set: the /payment pages and the payment
- * server both read them from here. Amounts are before VAT, in `currency`.
+ * server both read them from here. Amounts are in US dollars, before VAT. The
+ * yearly price follows from the monthly one in utils/billing.ts.
  */
 export const industryPricing = {
-  currency: "USD",
   vatPercent: 5,
 
   /**

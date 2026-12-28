@@ -1,6 +1,10 @@
 import { Check, CircleCheck } from "lucide-react";
 import type { ReactNode } from "react";
 
+/** The buttons after a payment. */
+export const resultLinkClass =
+  "inline-flex min-h-11 items-center rounded-xl border-[1.5px] border-slate-200 bg-white px-5 py-3 font-semibold text-slate-900 hover:border-slate-400";
+
 export function Eyebrow({ children }: { children: ReactNode }) {
   return <p className="mb-1 text-xs font-bold uppercase tracking-[0.16em] text-blue-700">{children}</p>;
 }

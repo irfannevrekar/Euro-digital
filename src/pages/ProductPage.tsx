@@ -9,20 +9,24 @@ import PhoneFold from "../components/phone/PhoneFold";
 import PhoneRow from "../components/phone/PhoneRow";
 import { BOOKING_URL as bookingUrl, openBookingModal } from "../constants/booking";
 import { paymentLink } from "../constants/payment";
+import BillingSelector from "../components/billing/BillingSelector";
+import { RegularPrice, SubscriptionPrice, YearlySaving } from "../components/billing/SubscriptionPrice";
+import { useBillingCycle } from "../components/billing/useBillingCycle";
+import { getPlan, type Plan, type PlanId } from "../data/plans";
+import { formatPrice, type BillingCycle } from "../utils/billing";
 
 type ProductPlan = {
+  /** Its prices are in data/plans.ts. Left out for a plan that is sold by quote. */
+  id?: PlanId;
   name: string;
-  price: string;
   description: string;
   features: string[];
   highlighted?: boolean;
   badge?: string;
   hideBadge?: boolean;
   subprice?: string;
-  maintenancePrice?: string;
-  maintenanceLabel?: string;
+  maintenance?: Plan["addon"];
   image?: string;
-  checkoutUrl?: string;
 };
 
 type ProductPageProps = {
@@ -42,6 +46,25 @@ type ProductPageProps = {
   pricingTitle?: string;
   pricingSubtitle?: string;
 };
+
+type ProductPriceProps = { plan: ProductPlan; cycle: BillingCycle; className: string; unitClassName: string };
+
+function ProductPrice({ plan, cycle, className, unitClassName }: ProductPriceProps) {
+  const { setup, monthly } = plan.id ? getPlan(plan.id) : {};
+  const unit = plan.subprice ?? (monthly && "per month");
+
+  return (
+    <>
+      {monthly ? (
+        <SubscriptionPrice monthly={monthly} cycle={cycle} className={className} />
+      ) : (
+        <span className={className}>{setup ? formatPrice(setup.amount) : "Custom"}</span>
+      )}
+      {unit && <p className={unitClassName}>{unit}</p>}
+      {monthly && <YearlySaving monthly={monthly} cycle={cycle} className="pb-3" />}
+    </>
+  );
+}
 
 const stackedCardThemes = [
   "from-cyan-50 to-blue-100",
@@ -1461,6 +1484,7 @@ function ProductPage({
   pricingTitle = "Pricing",
   pricingSubtitle,
 }: ProductPageProps) {
+  const cycle = useBillingCycle();
   const faqs = useMemo(() => (showFAQs ? getFAQsByServiceId(id) : undefined), [showFAQs, id]);
 
   return (
@@ -1563,6 +1587,8 @@ function ProductPage({
             </div>
           )}
 
+          {pricingVariant !== "ghl" && <BillingSelector centered className="-mt-4 mb-10 max-md:mb-6 max-md:mt-7" />}
+
           {pricingVariant === "ghl" ? (
             <div className="space-y-12 max-md:space-y-10">
               <div className="-mx-6 overflow-x-auto px-6 pb-2 max-md:mx-0 max-md:px-0 max-md:pb-0 md:mx-0 md:px-0">
@@ -1579,6 +1605,8 @@ function ProductPage({
                   </p>
                 )}
               </div>
+
+              <BillingSelector centered className="max-md:mt-3" />
 
               <PhoneRow label={pricingTitle} className="mx-auto grid max-w-5xl gap-6 lg:grid-cols-2">
                 {plans.map((plan) => (
@@ -1603,12 +1631,7 @@ function ProductPage({
                     </p>
 
                     <div className="mt-6">
-                      <span className="text-4xl font-bold text-slate-900">{plan.price}</span>
-                      {plan.subprice ? (
-                        <p className="mt-2 text-sm font-medium text-slate-500">{plan.subprice}</p>
-                      ) : plan.price !== "Custom" ? (
-                        <p className="mt-2 text-sm font-medium text-slate-500">per month, paid yearly</p>
-                      ) : null}
+                      <ProductPrice plan={plan} cycle={cycle} className="text-4xl font-bold text-slate-900" unitClassName="mt-2 text-sm font-medium text-slate-500" />
                     </div>
 
                     <button
@@ -1620,22 +1643,22 @@ function ProductPage({
                     </button>
 
                     <a
-                      href={plan.checkoutUrl ?? bookingUrl}
+                      href={bookingUrl}
                       target="_blank"
                       rel="noopener noreferrer"
                       onClick={(event) => {
-                        if (plan.price === "Custom") {
+                        if (!plan.id) {
                           event.preventDefault();
                           openBookingModal();
                         }
                       }}
-                      {...(plan.checkoutUrl && paymentLink(title, plan.name))}
+                      {...(plan.id && paymentLink(plan.id))}
                       className="mt-7"
                     >
                       <button
                         className="touch-target touch-feedback w-full rounded-lg bg-[#18b6e3] px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-[#109dca] cursor-pointer"
                       >
-                        {plan.price === "Custom" ? "Contact Sales" : "Buy now"}
+                        {!plan.id ? "Contact Sales" : "Buy now"}
                       </button>
                     </a>
 
@@ -1680,29 +1703,24 @@ function ProductPage({
                       </p>
 
                       <div className="mb-8">
-                        <span className="text-5xl md:text-7xl font-bold text-slate-800">{plan.price}</span>
-                        {plan.subprice ? (
-                          <div className="text-base text-slate-600 mt-2">{plan.subprice}</div>
-                        ) : plan.price !== "Custom" ? (
-                          <div className="text-base text-slate-600 mt-2">per month, paid yearly</div>
-                        ) : null}
+                        <ProductPrice plan={plan} cycle={cycle} className="text-5xl md:text-7xl font-bold text-slate-800" unitClassName="text-base text-slate-600 mt-2" />
                       </div>
 
                       <div className="flex flex-wrap gap-3 mb-8">
                         <a
-                          href={plan.checkoutUrl ?? bookingUrl}
+                          href={bookingUrl}
                           target="_blank"
                           rel="noopener noreferrer"
                           onClick={(event) => {
-                            if (plan.price === "Custom") {
+                            if (!plan.id) {
                               event.preventDefault();
                               openBookingModal();
                             }
                           }}
-                          {...(plan.checkoutUrl && paymentLink(title, plan.name))}
+                          {...(plan.id && paymentLink(plan.id))}
                         >
                           <button className="bg-[#18b6e3] text-white px-5 py-2.5 rounded-lg font-semibold text-sm transition-colors cursor-pointer">
-                            {plan.price === "Custom" ? "Contact Sales" : "Buy now"}
+                            {!plan.id ? "Contact Sales" : "Buy now"}
                           </button>
                         </a>
                         <a
@@ -1773,21 +1791,12 @@ function ProductPage({
                         </div>
 
                         <div className="mb-5 text-center">
-                          <div className="flex items-end justify-center gap-2 md:gap-3">
-                            <span className={`text-6xl font-black leading-none md:text-7xl ${isHighlighted ? "text-white" : "text-slate-950"}`}>
-                              {plan.price}
-                            </span>
-                            {plan.price !== "Custom" && (
-                              <span className={`pb-1.5 text-xl font-medium md:text-2xl ${isHighlighted ? "text-white/90" : "text-slate-700"}`}>
-                                /Month
-                              </span>
-                            )}
-                          </div>
-                          {plan.subprice && (
-                            <p className={`mt-4 text-sm font-medium ${isHighlighted ? "text-white/70" : "text-slate-500"}`}>
-                              {plan.subprice}
-                            </p>
-                          )}
+                          <ProductPrice
+                            plan={plan}
+                            cycle={cycle}
+                            className={`text-6xl font-black leading-none md:text-7xl ${isHighlighted ? "text-white" : "text-slate-950"}`}
+                            unitClassName={`mt-4 text-sm font-medium ${isHighlighted ? "text-white/70" : "text-slate-500"}`}
+                          />
                         </div>
 
                         <p className={`mx-auto mb-8 max-w-[18rem] text-center text-lg leading-8 font-medium ${isHighlighted ? "text-white/90" : "text-slate-700"}`}>
@@ -1809,16 +1818,16 @@ function ProductPage({
                         </div>
 
                         <a
-                          href={plan.checkoutUrl ?? bookingUrl}
+                          href={bookingUrl}
                           target="_blank"
                           rel="noopener noreferrer"
                           onClick={(event) => {
-                            if (!plan.checkoutUrl) {
+                            if (!plan.id) {
                               event.preventDefault();
                               openBookingModal();
                             }
                           }}
-                          {...(plan.checkoutUrl && paymentLink(title, plan.name))}
+                          {...(plan.id && paymentLink(plan.id))}
                           className="mt-auto block"
                         >
                           <button
@@ -1827,7 +1836,7 @@ function ProductPage({
                               : "bg-[#1d8fff] text-white hover:bg-[#0f7ce0]"
                               }`}
                           >
-                            {plan.price === "Custom" ? "Contact Sales" : "Start Your Trial"}
+                            {!plan.id ? "Contact Sales" : "Start Your Trial"}
                           </button>
                         </a>
                       </div>
@@ -1855,51 +1864,49 @@ function ProductPage({
                       {plan.description}
                     </p>
                     <div className="mt-6">
-                      <span className="text-5xl font-bold leading-none text-slate-950">{plan.price}</span>
-                      {plan.subprice ? (
-                        <p className="mt-2 text-sm font-medium text-slate-500">{plan.subprice}</p>
-                      ) : plan.price !== "Custom" ? (
-                        <p className="mt-2 text-sm font-medium text-slate-500">per month, paid yearly</p>
-                      ) : null}
-                      {plan.maintenancePrice && (
+                      <ProductPrice plan={plan} cycle={cycle} className="text-5xl font-bold leading-none text-slate-950" unitClassName="mt-2 text-sm font-medium text-slate-500" />
+                      {plan.maintenance && (
                         <div className="mt-6 rounded-xl border border-[#b9e9f5] bg-[#f1fbfe] px-4 py-3.5">
                           <div className="flex items-center justify-between gap-3">
                             <div>
                               <p className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-[#129fc6]">
                                 Optional add-on
                               </p>
-                              {plan.maintenanceLabel && (
-                                <p className="mt-1 max-w-[10rem] text-sm leading-5 text-slate-600">
-                                  {plan.maintenanceLabel}
-                                </p>
-                              )}
+                              <p className="mt-1 max-w-[10rem] text-sm leading-5 text-slate-600">
+                                {plan.maintenance.name}
+                              </p>
                             </div>
-                            <span className="shrink-0 text-3xl font-bold leading-none text-slate-950">
-                              {plan.maintenancePrice}
-                            </span>
+                            <div className="shrink-0 text-right">
+                              <SubscriptionPrice monthly={plan.maintenance.monthly} cycle={cycle} showRegular={false} className="text-3xl font-bold leading-none text-slate-950" />
+                              <p className="mt-1 text-sm text-slate-500">
+                                <RegularPrice monthly={plan.maintenance.monthly} cycle={cycle} />
+                                per month
+                              </p>
+                            </div>
                           </div>
+                          <YearlySaving monthly={plan.maintenance.monthly} cycle={cycle} />
                         </div>
                       )}
                     </div>
 
-                    <div className={`ph-plan-buttons grid gap-3 pt-1 max-md:pt-4 ${plan.price === "Custom" ? "grid-cols-1" : "grid-cols-2"}`}>
+                    <div className={`ph-plan-buttons grid gap-3 pt-1 max-md:pt-4 ${!plan.id ? "grid-cols-1" : "grid-cols-2"}`}>
                       <a
-                        href={plan.checkoutUrl ?? bookingUrl}
+                        href={bookingUrl}
                         target="_blank"
                         rel="noopener noreferrer"
                         onClick={(event) => {
-                          if (plan.price === "Custom") {
+                          if (!plan.id) {
                             event.preventDefault();
                             openBookingModal();
                           }
                         }}
-                        {...(plan.checkoutUrl && paymentLink(title, plan.name))}
+                        {...(plan.id && paymentLink(plan.id))}
                       >
                         <button className="w-full cursor-pointer rounded-lg bg-[#18b6e3] px-4 py-3 text-sm font-bold text-white transition-colors hover:bg-[#109dca]">
-                          {plan.price === "Custom" ? "Contact Sales" : "Buy now"}
+                          {!plan.id ? "Contact Sales" : "Buy now"}
                         </button>
                       </a>
-                      {plan.price !== "Custom" && (
+                      {plan.id && (
                         <a
                           href={bookingUrl}
                           onClick={(event) => {

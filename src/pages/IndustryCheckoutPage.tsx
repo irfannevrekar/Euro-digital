@@ -4,7 +4,8 @@ import { Link, useLocation } from "react-router-dom";
 import Breadcrumbs from "../components/Breadcrumbs";
 import AddonOptions from "../components/checkout/AddonOptions";
 import AfterPayment from "../components/checkout/AfterPayment";
-import { StepCard } from "../components/checkout/CheckoutParts";
+import BillingBar from "../components/billing/BillingBar";
+import { resultLinkClass, StepCard } from "../components/checkout/CheckoutParts";
 import CustomerFields from "../components/checkout/CustomerFields";
 import IncludedCard from "../components/checkout/IncludedCard";
 import OrderSummary from "../components/checkout/OrderSummary";
@@ -14,8 +15,10 @@ import SolutionOptions from "../components/checkout/SolutionOptions";
 import { phoneTitle } from "../components/industry/phone/headingSize";
 import { industryPricing } from "../data/industryPricing";
 import type { IndustryItem } from "../data/industries";
+import { formatCents, type BillingCycle, type Coupon } from "../utils/billing";
 import { findCustomerErrors, type Customer, type CustomerErrors } from "../utils/checkoutCustomer";
-import { formatCents, getPrices, quoteOrder, type Coupon, type Selection } from "../utils/industryQuote";
+import { getPrices, quoteOrder, type Selection } from "../utils/industryQuote";
+import { newOrderId, PaymentRequestError, postPayment } from "../utils/paymentApi";
 
 const emptyCustomer: Customer = { email: "", fullName: "", company: "", phone: "", referralCode: "", couponCode: "" };
 
@@ -30,34 +33,6 @@ function readPositions(value: string | null, count: number) {
 const toggle = (positions: number[], position: number) =>
   positions.includes(position) ? positions.filter((item) => item !== position) : [...positions, position].sort();
 
-class RequestError extends Error {
-  field?: string;
-}
-
-async function post<T>(path: string, body: unknown): Promise<T> {
-  let response: Response;
-  let result: T & { error?: string; field?: string };
-
-  try {
-    response = await fetch(`/api/payment/${path}`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
-      signal: AbortSignal.timeout(30_000),
-    });
-    result = await response.json();
-  } catch {
-    throw new RequestError("We couldn't reach the payment service. Nothing was charged. Please try again.");
-  }
-
-  if (!response.ok) {
-    const error = new RequestError(result.error ?? "Something went wrong. Nothing was charged. Please try again.");
-    error.field = result.field;
-    throw error;
-  }
-  return result;
-}
-
 function IndustryCheckoutPage({ industry }: { industry: IndustryItem }) {
   // The ready-made page has no "?…" part, so it is read only once the page is live.
   const isLive = useSyncExternalStore(noUpdates, () => true, () => false);
@@ -66,10 +41,11 @@ function IndustryCheckoutPage({ industry }: { industry: IndustryItem }) {
   const sessionId = params.get("session_id");
 
   const [picked, setPicked] = useState<Selection>();
-  const selection = picked ?? {
+  const selection: Selection = picked ?? {
     solutions: readPositions(params.get("solution"), industry.solutions.length),
     addons: readPositions(params.get("addon"), industry.addons.length),
     chatbots: Number(params.get("chatbots")) || undefined,
+    cycle: params.get("billing") === "yearly" ? "yearly" : "monthly",
   };
 
   const [customer, setCustomer] = useState(emptyCustomer);
@@ -121,6 +97,11 @@ function IndustryCheckoutPage({ industry }: { industry: IndustryItem }) {
     setFormError(undefined);
   };
 
+  const changeCycle = (cycle: BillingCycle) => {
+    setPicked({ ...selection, cycle });
+    setFormError(undefined);
+  };
+
   const changeField = (name: keyof Customer, value: string) => {
     const next = { ...customer, [name]: value };
     setCustomer(next);
@@ -136,11 +117,11 @@ function IndustryCheckoutPage({ industry }: { industry: IndustryItem }) {
   /** Asks the server what the code is worth. Returns nothing if it can't be used. */
   const checkCoupon = async (code: string) => {
     try {
-      const found = await post<Coupon>("coupon", { couponCode: code });
+      const found = await postPayment<Coupon>("coupon", { couponCode: code });
       // The code may have been edited while the answer was on its way.
       if (form.current?.couponCode.value.trim() !== code) return undefined;
       if (!quoteOrder(industry, selection, found).couponApplies && selection.solutions.length) {
-        throw new RequestError("This order is below the minimum for this coupon code.");
+        throw new PaymentRequestError("This order is below the minimum for this coupon code.");
       }
       setCoupon(found);
       setErrors((current) => ({ ...current, couponCode: undefined }));
@@ -200,11 +181,10 @@ function IndustryCheckoutPage({ industry }: { industry: IndustryItem }) {
       }
     }
 
-    // The same number goes with every try from this page, so an order is only ever opened once.
-    orderId.current ||= `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+    orderId.current ||= newOrderId();
 
     try {
-      const { url } = await post<{ url: string }>("checkout", {
+      const { url } = await postPayment<{ url: string }>("checkout", {
         orderId: orderId.current,
         industry: industry.slug,
         ...selection,
@@ -213,7 +193,7 @@ function IndustryCheckoutPage({ industry }: { industry: IndustryItem }) {
       });
       window.location.assign(url);
     } catch (error) {
-      const { message, field } = error as RequestError;
+      const { message, field } = error as PaymentRequestError;
       finishSending();
       if (field && field in values) {
         setErrors({ [field]: message });
@@ -266,7 +246,14 @@ function IndustryCheckoutPage({ industry }: { industry: IndustryItem }) {
       <section aria-label="Checkout" className="bg-slate-50 pb-16 pt-12 max-md:pb-12 max-md:pt-6 md:pb-20 md:pt-16">
         <div className="mx-auto max-w-7xl px-6 max-md:px-4 md:px-12">
           {sessionId ? (
-            <PaymentResult sessionId={sessionId} industryTitle={industry.title} />
+            <PaymentResult
+              sessionId={sessionId}
+              title={`${industry.title} AI solutions`}
+              thanks="Thank you. Our team will contact you within one business day to start the discovery call."
+            >
+              <Link to="/services/industry-specific" className={resultLinkClass}>Back to all industries</Link>
+              <Link to="/contact" className={resultLinkClass}>Contact our team</Link>
+            </PaymentResult>
           ) : (
             <form ref={form} onSubmit={submit} noValidate>
               {params.has("cancelled") && (
@@ -277,8 +264,9 @@ function IndustryCheckoutPage({ industry }: { industry: IndustryItem }) {
 
               <div className="grid items-start gap-8 max-md:gap-4 lg:grid-cols-[minmax(0,1fr)_24rem]">
                 <div className="grid min-w-0 gap-6 max-md:gap-4">
+                  <BillingBar value={selection.cycle} onChange={changeCycle} />
                   <SolutionOptions industry={industry} selection={selection} onToggle={toggleSolution} onPickSize={pickSize} error={solutionError} />
-                  <AddonOptions industry={industry} selected={selection.addons} onToggle={toggleAddon} />
+                  <AddonOptions industry={industry} selected={selection.addons} cycle={selection.cycle} onToggle={toggleAddon} />
                   <StepCard step={3} title="Your details">
                     <CustomerFields customer={customer} errors={errors} onChange={changeField} onBlur={leaveField} />
                     <p className="mt-4 text-[0.8125rem] leading-[1.55] text-slate-500">
@@ -290,7 +278,7 @@ function IndustryCheckoutPage({ industry }: { industry: IndustryItem }) {
                 </div>
                 <aside aria-labelledby="order-summary-title" className="flex min-w-0 flex-col gap-5 self-stretch max-md:gap-4">
                   <IncludedCard />
-                  <OrderSummary industry={industry} selection={selection} quote={quote} coupon={coupon} error={formError} isSending={isSending} />
+                  <OrderSummary industry={industry} selection={selection} quote={quote} coupon={coupon} error={formError} isSending={isSending} onCycleChange={changeCycle} />
                 </aside>
               </div>
               <PhoneTotal summary="order-summary" total={selection.solutions.length ? formatCents(quote.dueToday) : undefined} />
