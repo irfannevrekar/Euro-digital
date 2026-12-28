@@ -36,7 +36,7 @@ export function getPrices({ slug }: IndustryItem) {
   return {
     solutions: (own?.kinds ?? usualKinds).map((kind, index) => ({
       kind,
-      sizes: own?.solutions?.[index + 1] ?? industryPricing.solutions[index],
+      sizes: own?.solutions?.[index + 1] ?? industryPricing.solutions[kind],
     })),
     addons: [1, 2, 3, 4].map((position) => own?.addons?.[position] ?? industryPricing.addonMonthly),
   };
