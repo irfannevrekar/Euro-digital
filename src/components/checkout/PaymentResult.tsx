@@ -1,14 +1,20 @@
 import { CircleCheck, Clock } from "lucide-react";
-import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
-import { formatCents } from "../../utils/industryQuote";
+import { useEffect, useState, type ReactNode } from "react";
+import { formatCents } from "../../utils/billing";
 
 type Result = { paid: boolean; total: number; reference: string | null };
 
-const linkClass = "inline-flex min-h-11 items-center rounded-xl border-[1.5px] border-slate-200 bg-white px-5 py-3 font-semibold text-slate-900 hover:border-slate-400";
+type PaymentResultProps = {
+  sessionId: string;
+  /** What was bought. */
+  title: string;
+  thanks: string;
+  /** Where to go from here. */
+  children: ReactNode;
+};
 
 /** Shown when Stripe sends the customer back; the payment is confirmed with Stripe first. */
-function PaymentResult({ sessionId, industryTitle }: { sessionId: string; industryTitle: string }) {
+function PaymentResult({ sessionId, title, thanks, children }: PaymentResultProps) {
   const [result, setResult] = useState<Result | "checking" | "unknown">("checking");
 
   useEffect(() => {
@@ -33,7 +39,7 @@ function PaymentResult({ sessionId, industryTitle }: { sessionId: string; indust
         {paid ? <CircleCheck className="h-8 w-8" aria-hidden="true" /> : <Clock className="h-8 w-8" aria-hidden="true" />}
       </span>
       <h2 className="mb-2 text-3xl font-bold text-slate-900">{heading}</h2>
-      <p className="leading-relaxed text-slate-700">{industryTitle} AI solutions</p>
+      <p className="leading-relaxed text-slate-700">{title}</p>
 
       {paid && (
         <>
@@ -43,9 +49,7 @@ function PaymentResult({ sessionId, industryTitle }: { sessionId: string; indust
               {formatCents(result.total)}
             </span>
           </p>
-          <p className="leading-relaxed text-slate-700">
-            Thank you. Our team will contact you within one business day to start the discovery call.
-          </p>
+          <p className="leading-relaxed text-slate-700">{thanks}</p>
         </>
       )}
       {!paid && result !== "checking" && (
@@ -54,12 +58,7 @@ function PaymentResult({ sessionId, industryTitle }: { sessionId: string; indust
         </p>
       )}
 
-      {result !== "checking" && (
-        <div className="mt-6 flex flex-wrap justify-center gap-3">
-          <Link to="/services/industry-specific" className={linkClass}>Back to all industries</Link>
-          <Link to="/contact" className={linkClass}>Contact our team</Link>
-        </div>
-      )}
+      {result !== "checking" && <div className="mt-6 flex flex-wrap justify-center gap-3">{children}</div>}
     </div>
   );
 }

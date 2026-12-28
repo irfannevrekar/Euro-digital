@@ -1,14 +1,17 @@
 import type { IndustryItem } from "../../data/industries";
-import { formatPrice, getPrices } from "../../utils/industryQuote";
+import type { BillingCycle } from "../../utils/billing";
+import { getPrices } from "../../utils/industryQuote";
+import { SubscriptionPrice, YearlySaving } from "../billing/SubscriptionPrice";
 import { CheckBox, StepCard } from "./CheckoutParts";
 
 type AddonOptionsProps = {
   industry: IndustryItem;
   selected: number[];
+  cycle: BillingCycle;
   onToggle: (position: number) => void;
 };
 
-function AddonOptions({ industry, selected, onToggle }: AddonOptionsProps) {
+function AddonOptions({ industry, selected, cycle, onToggle }: AddonOptionsProps) {
   const prices = getPrices(industry).addons;
 
   return (
@@ -37,8 +40,9 @@ function AddonOptions({ industry, selected, onToggle }: AddonOptionsProps) {
                 <span className="text-sm leading-normal text-slate-500">{addon.description}</span>
               </span>
               <span id={`${id}-price`} className="col-start-2 text-[0.9375rem] font-bold text-slate-900">
-                + {formatPrice(prices[index])}
+                + <SubscriptionPrice monthly={prices[index]} cycle={cycle} />
                 <span className="text-[0.8125rem] font-medium text-slate-500">/month</span>
+                <YearlySaving monthly={prices[index]} cycle={cycle} className="text-[0.8125rem] font-normal" />
               </span>
             </label>
           );

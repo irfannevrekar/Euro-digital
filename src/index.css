@@ -445,6 +445,23 @@ a[href],
   animation: service-card-enter 260ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
 }
 
+/* Confetti around the billing switch: a handful of pieces flies out as one. */
+@keyframes billing-burst {
+  from {
+    opacity: 1;
+    transform: rotate(var(--burst-turn)) scale(0.06);
+  }
+
+  55% {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+    transform: none;
+  }
+}
+
 @keyframes testimonial-background-in {
   from { opacity: 0; }
   to { opacity: 1; }

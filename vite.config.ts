@@ -106,5 +106,9 @@ function localPaymentApi() {
 
 // https://vite.dev/config/
 export default defineConfig({
+  define: {
+    // Whether api/payment can take payments, so that the popup knows. Only a yes or no: the key itself stays on the server.
+    __STRIPE_READY__: JSON.stringify(Boolean(process.env.STRIPE_SECRET_KEY?.trim())),
+  },
   plugins: [localApiMiddleware(), localPaymentApi(), reactRouter(), tailwindcss()],
 });

@@ -19,9 +19,8 @@ function AIBuilder() {
       detailedDescription="From your website to the phone line, Emotion AI helps you meet customers where they are—with language they understand, tone they trust, and conversations that move them closer to a yes."
       plans={[
         {
+          id: "emotion-ai-launch",
           name: "Launch",
-          price: "$199",
-          checkoutUrl: "https://buy.stripe.com/9B66oBeY59mvdy8fEycEw09",
           description: "For one AI assistant or automation flow.",
           features: [
             "1 assistant",
@@ -31,9 +30,8 @@ function AIBuilder() {
           ],
         },
         {
+          id: "emotion-ai-scale",
           name: "Scale",
-          price: "$499",
-          checkoutUrl: "https://buy.stripe.com/fZucMZg2956fgKk2RMcEw0a",
           description: "For teams building multiple AI workflows.",
           highlighted: true,
           features: [
@@ -45,7 +43,6 @@ function AIBuilder() {
         },
         {
           name: "Custom",
-          price: "Custom",
           description: "For advanced AI systems and private workflows.",
           features: [
             "Custom agents",

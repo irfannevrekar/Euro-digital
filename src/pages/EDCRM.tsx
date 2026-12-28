@@ -22,13 +22,11 @@ function EDCRM() {
       pricingSubtitle="USD $49 per month, plus a one-time customization fee of USD $500–$1,000."
       plans={[
         {
+          id: "edcrm-basic",
           name: "ED-CRM (Basic)",
-          price: "$49",
-          checkoutUrl: "https://buy.stripe.com/00wbIVcPXfKT65G4ZUcEw07",
           description:
             "A complete CRM platform for managing leads, automations, conversations, funnels, and reporting.",
           highlighted: true,
-          subprice: "per month",
           features: [
             "Email + SMS Marketing",
             "Inbound & outbound calling",
@@ -52,13 +50,11 @@ function EDCRM() {
           ],
         },
         {
+          id: "edcrm-ai-pro",
           name: "ED-CRM (AI Pro)",
-          price: "$99",
-          checkoutUrl: "https://buy.stripe.com/4gMaER9DL56f51C1NIcEw08",
           description:
             "Everything in ED-CRM, plus an AI growth layer that qualifies leads, handles conversations, and turns insights into action.",
           badge: "RECOMMENDED",
-          subprice: "per month",
           features: [
             "Everything in ED-CRM",
             "AI lead scoring & qualification",

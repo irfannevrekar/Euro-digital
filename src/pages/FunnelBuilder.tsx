@@ -1,4 +1,5 @@
 import ProductPage from "./ProductPage";
+import { getPlan } from "../data/plans";
 import { FileText, LayoutTemplate, PanelsTopLeft, Sparkles, Workflow } from "lucide-react";
 
 function FunnelBuilder() {
@@ -25,12 +26,10 @@ function FunnelBuilder() {
       pricingSubtitle="Choose the build that fits your goals—from a fast launch to a fully custom site."
       plans={[
         {
+          id: "website-basic",
           name: "Basic Build",
-          price: "$300",
-          checkoutUrl: "https://buy.stripe.com/00w8wJ17f9mveCcdwqcEw05",
           subprice: "one-time project fee",
-          maintenancePrice: "$49",
-          maintenanceLabel: "Monthly Maintenance / Website Support ",
+          maintenance: getPlan("website-basic").addon,
           description:
             "Perfect for startups and solo founders who need a polished site live fast.",
           features: [
@@ -44,12 +43,10 @@ function FunnelBuilder() {
           ],
         },
         {
+          id: "website-premium",
           name: "Premium Build",
-          price: "$500",
-          checkoutUrl: "https://buy.stripe.com/8x2dR39DL0PZbq0akecEw06",
           subprice: "one-time project fee",
-          maintenancePrice: "$49",
-          maintenanceLabel: "Monthly Maintenance / Website Support ",
+          maintenance: getPlan("website-basic").addon,
           description:
             "Best for growing brands that need more pages, polish, and conversions.",
           highlighted: true,
@@ -66,10 +63,8 @@ function FunnelBuilder() {
         },
         {
           name: "Custom Build",
-          price: "Custom",
           subprice: "tailored scope & quote",
-          maintenancePrice: "$49",
-          maintenanceLabel: "Monthly Maintenance / Website Support ",
+          maintenance: getPlan("website-basic").addon,
           description:
             "For businesses that need unique layouts, integrations, and ongoing flexibility.",
           features: [

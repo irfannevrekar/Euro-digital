@@ -1,9 +1,11 @@
 import { createHash } from "node:crypto";
-import { industryPricing } from "../../src/data/industryPricing.js";
 import { getIndustryBySlug } from "../../src/data/industries.js";
+import { getPlan, isPlanId } from "../../src/data/plans.js";
+import { formatCents, type BillingCycle, type Coupon, type Quote } from "../../src/utils/billing.js";
 import { customerLimits, findCustomerErrors, type Customer } from "../../src/utils/checkoutCustomer.js";
 import { findSize, formatChatbots, getPrices, industryPaymentPath, isApproved, quoteOrder, type Selection } from "../../src/utils/industryQuote.js";
-import { endpoint, findCoupon, findVatRate, isLiveKey, PaymentError, readBody, stripe, type RequestLike } from "./_stripe.js";
+import { quotePlan } from "../../src/utils/planQuote.js";
+import { currency, endpoint, findCoupon, findPrices, findVatRate, isLiveKey, PaymentError, readBody, stripe, type RequestLike } from "./_stripe.js";
 
 type Session = { id: string; url: string | null; amount_total: number };
 
@@ -29,9 +31,24 @@ function readCustomer(value: unknown) {
   return customer;
 }
 
-/** Works out the price again from the shared price list, then opens Stripe's own payment page. */
-export default endpoint("POST", async (request) => {
-  const body = readBody(request);
+type Order = {
+  /** What was chosen. The same choices sent twice are one order. */
+  choices: unknown;
+  /** The letters its order number starts with. */
+  initials: string;
+  /** Where the customer comes back to, and the choices to show again after leaving Stripe unpaid. */
+  page: string;
+  chosen: string;
+  quote: (coupon?: Coupon) => Quote;
+  metadata: Record<string, string | undefined>;
+};
+
+const readCycle = (body: Record<string, unknown>): BillingCycle => (body.cycle === "yearly" ? "yearly" : "monthly");
+
+const initialsOf = (words: string) => words.split(/[\s-]+/).map((word) => word[0]).join("").toUpperCase();
+
+/** An order from one of the /payment/<industry> pages. */
+function readIndustryOrder(body: Record<string, unknown>): Order {
   const industry = getIndustryBySlug(String(body.industry));
   if (!industry) throw new PaymentError(422, "Choose an industry first.");
 
@@ -39,17 +56,62 @@ export default endpoint("POST", async (request) => {
     solutions: readPositions(body.solutions, industry.solutions.length),
     addons: readPositions(body.addons, industry.addons.length),
     chatbots: Number(body.chatbots) || undefined,
+    cycle: readCycle(body),
   };
   if (!selection.solutions.length) throw new PaymentError(422, "Choose at least one solution.", "solutions");
-
-  const customer = readCustomer(body.customer);
 
   if (isLiveKey() && !isApproved(selection)) {
     throw new PaymentError(503, "Online payment isn't switched on yet: these prices are still to be confirmed. Nothing was charged.");
   }
 
+  const chatbots = selection.solutions
+    .map((position) => findSize(getPrices(industry).solutions[position - 1].sizes, selection.chatbots).chatbots)
+    .find(Boolean);
+
+  return {
+    choices: [industry.slug, selection],
+    initials: initialsOf(industry.slug),
+    page: industryPaymentPath(industry.slug),
+    chosen: `solution=${selection.solutions.join()}&addon=${selection.addons.join()}${selection.chatbots ? `&chatbots=${selection.chatbots}` : ""}&billing=${selection.cycle}`,
+    quote: (coupon) => quoteOrder(industry, selection, coupon),
+    metadata: {
+      industry: industry.title,
+      solutions: selection.solutions.map((position) => industry.solutions[position - 1].title).join(", ").slice(0, 500),
+      addons: selection.addons.map((position) => industry.addons[position - 1].title).join(", ").slice(0, 500) || undefined,
+      included: chatbots ? formatChatbots(chatbots) : undefined,
+    },
+  };
+}
+
+/** An order from the payment popup on the service and product pages. */
+function readPlanOrder(body: Record<string, unknown>): Order {
+  if (!isPlanId(body.plan)) throw new PaymentError(422, "Choose a plan first.");
+
+  const id = body.plan;
+  const cycle = readCycle(body);
+  const { category, name, page, monthly, addon } = getPlan(id);
+  const withAddon = Boolean(addon) && body.withAddon === true;
+  if (!monthly && !withAddon) throw new PaymentError(422, "This plan is paid once and has no subscription.");
+
+  return {
+    choices: [id, cycle, withAddon],
+    initials: initialsOf(category),
+    page,
+    chosen: `plan=${id}&billing=${cycle}${withAddon ? "&addon=1" : ""}`,
+    quote: () => quotePlan(id, cycle, withAddon),
+    metadata: { service: category, plan: name, addons: withAddon ? addon?.name : undefined },
+  };
+}
+
+/** Works out the price again from the shared price lists, then opens Stripe's own payment page. */
+export default endpoint("POST", async (request) => {
+  const body = readBody(request);
+  const order = body.plan ? readPlanOrder(body) : readIndustryOrder(body);
+  const customer = readCustomer(body.customer);
+
   const coupon = customer.couponCode ? await findCoupon(customer.couponCode) : undefined;
-  const quote = quoteOrder(industry, selection, coupon);
+  const quote = order.quote(coupon);
+  const isYearly = quote.cycle === "yearly";
 
   if (coupon && !quote.couponApplies) {
     throw new PaymentError(422, "This order is below the minimum for this coupon code.", "couponCode");
@@ -58,20 +120,18 @@ export default endpoint("POST", async (request) => {
     throw new PaymentError(409, "The price has changed since you opened this page. Please reload it and check the total.");
   }
 
-  const vatRate = await findVatRate();
-  const orderId = createHash("sha256").update(`${String(body.orderId)}|${JSON.stringify([industry.slug, selection, customer])}`).digest("hex");
-  const initials = industry.slug.split("-").map((word) => word[0]).join("").toUpperCase();
-  const page = `${siteUrl(request)}${industryPaymentPath(industry.slug)}`;
-  const chosen = `solution=${selection.solutions.join()}&addon=${selection.addons.join()}${selection.chatbots ? `&chatbots=${selection.chatbots}` : ""}`;
-  const chatbots = selection.solutions
-    .map((position) => findSize(getPrices(industry).solutions[position - 1].sizes, selection.chatbots).chatbots)
-    .find(Boolean);
+  const [vatRate, prices] = await Promise.all([
+    quote.vatPercent ? findVatRate(quote.vatPercent) : undefined,
+    findPrices(quote.lines.filter((line) => line.monthly), quote.cycle),
+  ]);
+  const orderId = createHash("sha256").update(`${String(body.orderId)}|${JSON.stringify([order.choices, customer])}`).digest("hex");
+  const page = `${siteUrl(request)}${order.page}`;
 
   const metadata = {
-    industry: industry.title,
-    solutions: selection.solutions.map((position) => industry.solutions[position - 1].title).join(", ").slice(0, 500),
-    addons: selection.addons.map((position) => industry.addons[position - 1].title).join(", ").slice(0, 500) || undefined,
-    included: chatbots && formatChatbots(chatbots),
+    ...order.metadata,
+    billing_cycle: isYearly ? "Yearly" : "Monthly",
+    yearly_discount: isYearly ? `1 month free (${formatCents(quote.yearlySaving)})` : undefined,
+    next_payment: `${formatCents(quote.nextPayment)} in 1 ${quote.interval}`,
     full_name: customer.fullName,
     company: customer.company || undefined,
     mobile: customer.phone,
@@ -84,23 +144,21 @@ export default endpoint("POST", async (request) => {
     "checkout/sessions",
     {
       mode: "subscription",
-      client_reference_id: `ED-${initials}-${orderId.slice(0, 8).toUpperCase()}`,
+      client_reference_id: `ED-${order.initials}-${orderId.slice(0, 8).toUpperCase()}`,
       customer_email: customer.email,
-      line_items: quote.lines.map(({ name, amount, monthly }) => ({
+      line_items: quote.lines.map(({ id, name, amount, monthly }) => ({
         quantity: 1,
-        price_data: {
-          currency: industryPricing.currency.toLowerCase(),
-          unit_amount: amount,
-          product_data: { name },
-          recurring: monthly ? { interval: "month" } : undefined,
-        },
-        tax_rates: [vatRate],
+        ...(monthly ? { price: prices.get(id) } : { price_data: { currency, unit_amount: amount, product_data: { name } } }),
+        tax_rates: vatRate ? [vatRate] : undefined,
       })),
       discounts: coupon && [{ promotion_code: coupon.id }],
+      custom_text: isYearly
+        ? { submit: { message: `Billed annually: 12 months for the price of 11, so you save ${formatCents(quote.yearlySaving)}. The next payment is ${formatCents(quote.nextPayment)}${quote.vat ? " including VAT" : ""}, in 12 months.` } }
+        : undefined,
       metadata,
       subscription_data: { metadata },
       success_url: `${page}?session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${page}?cancelled=1&${chosen}`,
+      cancel_url: `${page}?cancelled=1&${order.chosen}`,
     },
     // The same order sent twice gets the same payment page back, not a second one.
     `order-${orderId}`,

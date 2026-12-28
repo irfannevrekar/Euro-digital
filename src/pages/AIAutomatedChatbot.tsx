@@ -9,6 +9,10 @@ import { usePhoneLayout } from "../components/industry/phone/usePhoneLayout";
 import { useFold } from "../components/phone/foldContext";
 import PhoneRow from "../components/phone/PhoneRow";
 import { paymentLink } from "../constants/payment";
+import BillingSelector from "../components/billing/BillingSelector";
+import { ByBilling, RegularPrice, SubscriptionPrice, YearlySaving } from "../components/billing/SubscriptionPrice";
+import { getPlan, type PlanId } from "../data/plans";
+import { formatPrice, priceSubscription } from "../utils/billing";
 import {
   ArrowRight,
   Building2,
@@ -19,25 +23,8 @@ import {
   Plus,
   Send,
   Sparkles,
+  type LucideIcon,
 } from "lucide-react";
-
-function getFirstYearEstimate(setupPrice: string, monthlyPrice: string) {
-  const setupAmount = Number(setupPrice.replace(/[$,]/g, ""));
-  const monthlyAmount = Number(monthlyPrice.replace(/[$,]/g, ""));
-
-  if (!Number.isFinite(setupAmount) || !Number.isFinite(monthlyAmount)) {
-    return "Custom quote";
-  }
-
-  return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "USD",
-    maximumFractionDigits: 0,
-  }).format(setupAmount + monthlyAmount * 12);
-}
-
-const CHATBOT_SETUP_CHECKOUT_URL =
-  "https://buy.stripe.com/3cIfZb8zH8ir79KakecEw0h";
 
 /** On phones the features of all plans open together, right under this link. On wider screens they always show, and it jumps to them. */
 function IncludedFeaturesLink(link: ComponentProps<"a">) {
@@ -58,6 +45,17 @@ function IncludedFeatures({ className, children }: { className: string; children
   return <div className={`${className} ${open ? "" : "max-md:hidden"}`}>{children}</div>;
 }
 
+type ChatbotPlan = {
+  /** Left out for a plan that is sold by quote. */
+  id?: PlanId;
+  name: string;
+  category: string;
+  icon: LucideIcon;
+  description: string;
+  badge?: string;
+  features: string[];
+};
+
 function AIAutomatedChatbot() {
   const prefersReducedMotion = useReducedMotion();
   const serviceData = {
@@ -77,17 +75,13 @@ function AIAutomatedChatbot() {
     primaryButtonText: "Talk to us",
   };
 
-  const chatbotPlans = [
+  const chatbotPlans: ChatbotPlan[] = [
     {
+      id: "chatbot-whatsapp",
       name: "WhatsApp AI Automated Chatbot",
       category: "Messaging channel",
       icon: MessageCircle,
       description: "Automate customer conversations on WhatsApp.",
-      setupPrice: "$600",
-      setupLabel: "one-time integration",
-      price: "$97",
-      priceDetail: "per month",
-      setupCheckoutUrl: CHATBOT_SETUP_CHECKOUT_URL,
       features: [
         "WhatsApp Business API automation",
         "Priority support",
@@ -96,16 +90,12 @@ function AIAutomatedChatbot() {
       ],
     },
     {
+      id: "chatbot-instagram",
       name: "Instagram AI Chatbot",
       category: "Messaging channel",
       icon: Instagram,
       description:
         "Turn Instagram messages and comments into timely conversations.",
-      setupPrice: "$600",
-      setupLabel: "one-time integration",
-      price: "$97",
-      priceDetail: "per month",
-      setupCheckoutUrl: CHATBOT_SETUP_CHECKOUT_URL,
       features: [
         "Instagram DM and comment automation",
         "Story mention auto-replies",
@@ -115,15 +105,11 @@ function AIAutomatedChatbot() {
       ],
     },
     {
+      id: "chatbot-messenger",
       name: "Facebook Messenger AI Chatbot",
       category: "Messaging channel",
       icon: Send,
       description: "Respond to customers and capture leads through Messenger.",
-      setupPrice: "$600",
-      setupLabel: "one-time integration",
-      price: "$97",
-      priceDetail: "per month",
-      setupCheckoutUrl: CHATBOT_SETUP_CHECKOUT_URL,
       features: [
         "Facebook Page DM and comment automation",
         "Instant replies",
@@ -140,11 +126,6 @@ function AIAutomatedChatbot() {
       description:
         "A tailored chatbot deployment built around your requirements.",
       badge: "Custom plan",
-      setupPrice: "Custom",
-      setupLabel: "integration scope",
-      price: "Custom",
-      priceDetail: "tailored scope & quote",
-      buttonLabel: "Contact Sales",
       features: [
         "Custom infrastructure",
         "Private deployment",
@@ -155,17 +136,13 @@ function AIAutomatedChatbot() {
       ],
     },
     {
+      id: "chatbot-ai-enhanced",
       name: "AI-Enhanced Chatbot Plan",
       category: "AI add-on",
       icon: Sparkles,
       description:
         "Add AI powered conversations and lead qualification to your platform.",
       badge: "AI powered",
-      setupPrice: "$600",
-      setupLabel: "one-time integration",
-      price: "$97",
-      priceDetail: "per month",
-      setupCheckoutUrl: CHATBOT_SETUP_CHECKOUT_URL,
       features: [
         "Everything in the selected platform plan",
         "AI-powered conversations",
@@ -286,8 +263,14 @@ function AIAutomatedChatbot() {
             </p>
           </div>
 
+          <BillingSelector plans={chatbotPlans.map(({ id }) => id)} className="-mt-4 mb-10 max-md:mb-6 max-md:mt-7" />
+
           <PhoneRow label="AI chatbot plans" className="grid items-stretch gap-5 md:grid-cols-2 xl:grid-cols-6 xl:gap-6">
-            {chatbotPlans.map((plan, index) => (
+            {chatbotPlans.map((plan, index) => {
+              const { setup, monthly = 0 } = plan.id ? getPlan(plan.id) : {};
+              const setupPrice = setup?.amount ?? 0;
+
+              return (
               <motion.article
                 key={plan.name}
                 initial={{
@@ -342,8 +325,11 @@ function AIAutomatedChatbot() {
                       </p>
                     </div>
                   </div>
+                  <ByBilling>
+                  {(cycle) => (
+                  <>
                   <div className="relative mt-6 grid grid-cols-[minmax(0,1fr)_2rem_minmax(0,1fr)] items-center gap-2 rounded-2xl border border-slate-200 bg-slate-50 p-3 max-[359px]:gap-1 max-[359px]:p-1.5 sm:gap-3 sm:p-4">
-                    {plan.price === "Custom" ? (
+                    {!plan.id ? (
                       <div className="col-span-3 rounded-xl border border-slate-200/80 bg-white px-4 py-4">
                         <div className="text-[10px] font-bold uppercase tracking-[0.12em] text-slate-500 sm:text-[11px]">
                           Custom pricing
@@ -357,12 +343,12 @@ function AIAutomatedChatbot() {
                       </div>
                     ) : (
                       <>
-                        <div className="min-w-0 rounded-xl border border-slate-200/80 bg-white px-3 py-3 max-[359px]:px-2 sm:px-4">
+                        <div className={`min-w-0 rounded-xl border border-slate-200/80 bg-white px-3 py-3 max-[359px]:px-2 sm:px-4 ${cycle === "yearly" ? "md:max-[56rem]:px-2.5" : ""}`}>
                           <div className="mb-1.5 text-[10px] font-bold uppercase leading-4 tracking-[0.12em] text-slate-500 max-[359px]:tracking-normal sm:text-[11px]">
                             One-time setup
                           </div>
-                          <div className="text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl">
-                            {plan.setupPrice}
+                          <div className={`text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl ${cycle === "yearly" ? "md:max-[56rem]:text-2xl" : ""}`}>
+                            {formatPrice(setupPrice)}
                           </div>
                           <div className="mt-1 text-[11px] leading-4 text-slate-500 sm:text-xs">
                             Integration
@@ -375,44 +361,48 @@ function AIAutomatedChatbot() {
                             aria-hidden="true"
                           />
                         </span>
-                        <div className="min-w-0 rounded-xl border border-slate-200/80 bg-white px-3 py-3 max-[359px]:px-2 sm:px-4">
+                        <div className={`min-w-0 rounded-xl border border-slate-200/80 bg-white px-3 py-3 max-[359px]:px-2 sm:px-4 ${cycle === "yearly" ? "md:max-[56rem]:px-2.5" : ""}`}>
                           <div className="mb-1.5 text-[10px] font-bold uppercase leading-4 tracking-[0.12em] text-slate-500 max-[359px]:tracking-normal sm:text-[11px]">
                             Recurring fee
                           </div>
-                          <div className="text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl">
-                            {plan.price}
+                          <div className={`text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl ${cycle === "yearly" ? "md:max-[56rem]:text-2xl" : ""}`}>
+                            <SubscriptionPrice monthly={monthly} showRegular={false} />
                           </div>
-                          <div className="mt-1 text-[11px] leading-4 text-slate-500 sm:text-xs">
-                            {plan.priceDetail}
+                          <div className={`mt-1 whitespace-nowrap text-[11px] leading-4 text-slate-500 sm:text-xs ${cycle === "yearly" ? "md:max-[56rem]:text-[11px]" : ""}`}>
+                            <RegularPrice monthly={monthly} />
+                            per month
                           </div>
                         </div>
                       </>
                     )}
                   </div>
                   <p className="mt-3 text-xs leading-5 text-slate-500">
-                    {plan.price === "Custom"
-                      ? "We’ll confirm the integration and ongoing costs with you."
-                      : "Setup is charged once. The recurring fee is billed monthly."}
+                    {plan.id
+                      ? `Setup is charged once. The recurring fee is billed ${cycle === "yearly" ? "annually" : "monthly"}.`
+                      : "We’ll confirm the integration and ongoing costs with you."}
                   </p>
+                  {plan.id && <YearlySaving monthly={monthly} />}
                   <div className="mt-4 flex items-center justify-between gap-3 border-t border-slate-100 pt-4 text-sm">
                     <span className="text-slate-500">
-                      {plan.price === "Custom"
-                        ? "Estimated pricing"
-                        : "First 12 months"}
-                      {plan.price !== "Custom" && (
+                      {plan.id ? "First 12 months" : "Estimated pricing"}
+                      {plan.id && (
                         <span className="text-xs"> (at listed rates)</span>
                       )}
                     </span>
                     <span className="shrink-0 font-bold text-slate-900">
-                      {getFirstYearEstimate(plan.setupPrice, plan.price)}
+                      {plan.id
+                        ? formatPrice(setupPrice + (cycle === "yearly" ? priceSubscription(monthly, cycle).price : monthly * 12))
+                        : "Custom quote"}
                     </span>
                   </div>
+                  </>
+                  )}
+                  </ByBilling>
                   <div className="ph-chatbot-buttons mt-6 grid grid-cols-1 gap-3 max-md:mt-4 sm:grid-cols-2">
-                    {plan.setupCheckoutUrl ? (
+                    {plan.id ? (
                       <>
                         <a
-                          href={plan.setupCheckoutUrl}
-                          {...paymentLink(serviceData.title, plan.name)}
+                          {...paymentLink(plan.id)}
                           target="_blank"
                           rel="noopener noreferrer"
                           aria-label={`Open payment link for ${plan.name}`}
@@ -433,16 +423,16 @@ function AIAutomatedChatbot() {
                       <button
                         type="button"
                         onClick={openBookingModal}
-                        aria-label={`${plan.buttonLabel || "Buy Now"}: ${plan.name}`}
+                        aria-label={`Contact Sales: ${plan.name}`}
                         className="inline-flex min-h-12 w-full items-center justify-center rounded-lg bg-sky-600 px-3 py-3 text-center text-sm font-bold text-white shadow-sm transition duration-200 hover:-translate-y-0.5 hover:bg-sky-700 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2"
                       >
-                        {plan.buttonLabel || "Book a Consultation"}
+                        Contact Sales
                       </button>
                     )}
                     <IncludedFeaturesLink
                       href={`#${plan.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-features`}
                       aria-label={`View included features for ${plan.name}`}
-                      className={`group inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-lg border border-slate-300 px-3 py-3 text-center text-sm font-bold text-slate-800 transition duration-200 hover:-translate-y-0.5 hover:border-sky-500 hover:bg-sky-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2 ${plan.setupCheckoutUrl ? "sm:col-span-2" : ""}`}
+                      className={`group inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-lg border border-slate-300 px-3 py-3 text-center text-sm font-bold text-slate-800 transition duration-200 hover:-translate-y-0.5 hover:border-sky-500 hover:bg-sky-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2 ${plan.id ? "sm:col-span-2" : ""}`}
                     >
                       See included features
                       <ArrowRight
@@ -483,10 +473,11 @@ function AIAutomatedChatbot() {
                   </ul>
                 </IncludedFeatures>
               </motion.article>
-            ))}
+              );
+            })}
           </PhoneRow>
 
-          <aside className="mt-10 max-md:mt-0 flex flex-col gap-5 rounded-2xl border border-sky-100 bg-gradient-to-r from-sky-50 via-white to-cyan-50 p-6 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:px-8">
+          <aside className="mt-10 max-md:mt-0 flex flex-col gap-5 rounded-2xl border border-sky-100 bg-gradient-to-r from-sky-50 via-white to-cyan-50 p-6 shadow-sm sm:px-8 md:flex-row md:items-center md:justify-between">
             <div className="flex items-start gap-4">
               <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white text-sky-700 shadow-sm ring-1 ring-sky-100">
                 <CircleHelp className="h-5 w-5" aria-hidden="true" />
