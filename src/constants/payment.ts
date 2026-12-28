@@ -22,8 +22,11 @@ export function paymentLink(plan: PlanId) {
     openPaymentModal({ plan });
   };
 
+  const { link, page } = getPlan(plan);
+
   return {
-    href: getPlan(plan).link.url,
+    // Followed only without the popup, for example in a new tab. The page then opens the popup itself.
+    href: link ?? `${page}?plan=${plan}`,
     onClick: open,
     // The middle mouse button would open Stripe in a new tab and skip the popup.
     onAuxClick: (event: MouseEvent<HTMLAnchorElement>) => {

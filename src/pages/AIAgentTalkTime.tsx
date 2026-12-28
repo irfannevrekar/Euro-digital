@@ -7,7 +7,7 @@ import { phoneTitle } from "../components/industry/phone/headingSize";
 import PhoneRow from "../components/phone/PhoneRow";
 import { paymentLink } from "../constants/payment";
 import BillingSelector from "../components/billing/BillingSelector";
-import { SubscriptionPrice, YearlySaving } from "../components/billing/SubscriptionPrice";
+import { RecurringNote, SubscriptionPrice, YearlySaving } from "../components/billing/SubscriptionPrice";
 import { useBillingCycle } from "../components/billing/useBillingCycle";
 import { getPlan, plans, type PlanId } from "../data/plans";
 
@@ -208,6 +208,7 @@ function AIAgentTalkTime() {
                     <span className="text-sm text-slate-500 ml-2">
                       Per Month
                     </span>
+                    <RecurringNote className="mt-1 text-sm text-slate-500" />
                     <YearlySaving monthly={plans["talk-time-startup"].monthly} />
                   </div>
 
@@ -274,6 +275,7 @@ function AIAgentTalkTime() {
                     <span className="text-sm text-slate-500 ml-2">
                       Per Month
                     </span>
+                    <RecurringNote className="mt-1 text-sm text-slate-500" />
                     <YearlySaving monthly={plans["talk-time-business"].monthly} />
                   </div>
 
@@ -348,6 +350,7 @@ function AIAgentTalkTime() {
                     <span className="text-sm text-slate-500 ml-2">
                       Per Month
                     </span>
+                    <RecurringNote className="mt-1 text-sm text-slate-500" />
                     <YearlySaving monthly={plans["talk-time-professional"].monthly} />
                   </div>
 
@@ -444,6 +447,7 @@ function AIAgentTalkTime() {
                     className="text-4xl font-bold tracking-tight text-slate-900"
                   />
                   <span className="text-sm text-slate-500 ml-2">Per Month</span>
+                  <RecurringNote className="mt-1 text-sm text-slate-500" />
                   <YearlySaving monthly={plan.monthly} />
                 </div>
                 <ul className="space-y-3">

@@ -149,23 +149,6 @@ export async function findCoupon(code: string): Promise<Coupon & { id: string }>
   };
 }
 
-type TaxRate = { id: string; percentage: number; country: string | null };
-
-/** Uses the account's own UAE VAT rate, and adds it only if there is none yet. */
-export async function findVatRate(percentage: number) {
-  const { data } = await stripe<{ data: TaxRate[] }>("GET", "tax_rates", { active: true, inclusive: false, limit: 100 });
-  const existing = data.find((rate) => rate.percentage === percentage && rate.country === "AE");
-  if (existing) return existing.id;
-
-  const created = await stripe<TaxRate>(
-    "POST",
-    "tax_rates",
-    { display_name: "VAT", percentage, inclusive: false, country: "AE" },
-    `eurodigital-vat-ae-${percentage}`,
-  );
-  return created.id;
-}
-
 type Price = { id: string; lookup_key: string };
 
 /**
@@ -201,6 +184,7 @@ export async function findPrices(subscriptions: OrderItem[], cycle: BillingCycle
             product,
             currency,
             unit_amount: item.amount,
+            tax_behavior: "exclusive",
             recurring: { interval: intervalOf(cycle) },
             nickname: cycle === "yearly" ? "Yearly: 12 months for the price of 11" : "Monthly",
             lookup_key: key,

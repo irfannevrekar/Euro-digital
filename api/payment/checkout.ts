@@ -5,9 +5,9 @@ import { formatCents, type BillingCycle, type Coupon, type Quote } from "../../s
 import { customerLimits, findCustomerErrors, type Customer } from "../../src/utils/checkoutCustomer.js";
 import { findSize, formatChatbots, getPrices, industryPaymentPath, isApproved, quoteOrder, type Selection } from "../../src/utils/industryQuote.js";
 import { quotePlan } from "../../src/utils/planQuote.js";
-import { currency, endpoint, findCoupon, findPrices, findVatRate, isLiveKey, PaymentError, readBody, stripe, type RequestLike } from "./_stripe.js";
+import { currency, endpoint, findCoupon, findPrices, isLiveKey, PaymentError, readBody, stripe, type RequestLike } from "./_stripe.js";
 
-type Session = { id: string; url: string | null; amount_total: number };
+type Session = { id: string; url: string | null; amount_total: number; total_details: { amount_tax: number } | null };
 
 const siteUrl = ({ headers }: RequestLike) => {
   const host = String(headers?.host ?? "");
@@ -42,6 +42,18 @@ type Order = {
   quote: (coupon?: Coupon) => Quote;
   metadata: Record<string, string | undefined>;
 };
+
+/** Shown on Stripe's page by the button: what is charged once, and what is charged again. */
+const describeOrder = ({ cycle, setup, yearlySaving, nextPayment }: Quote) =>
+  [
+    setup && "One-time fees are charged today only.",
+    cycle === "yearly"
+      ? `The recurring fee is billed annually: 12 months for the price of 11, so you save ${formatCents(yearlySaving)}.`
+      : "The recurring fee is billed monthly.",
+    `It renews automatically. The next payment is ${formatCents(nextPayment)}, plus VAT if due, in ${cycle === "yearly" ? "12 months" : "1 month"}.`,
+  ]
+    .filter(Boolean)
+    .join(" ");
 
 const readCycle = (body: Record<string, unknown>): BillingCycle => (body.cycle === "yearly" ? "yearly" : "monthly");
 
@@ -120,10 +132,7 @@ export default endpoint("POST", async (request) => {
     throw new PaymentError(409, "The price has changed since you opened this page. Please reload it and check the total.");
   }
 
-  const [vatRate, prices] = await Promise.all([
-    quote.vatPercent ? findVatRate(quote.vatPercent) : undefined,
-    findPrices(quote.lines.filter((line) => line.monthly), quote.cycle),
-  ]);
+  const prices = await findPrices(quote.lines.filter((line) => line.monthly), quote.cycle);
   const orderId = createHash("sha256").update(`${String(body.orderId)}|${JSON.stringify([order.choices, customer])}`).digest("hex");
   const page = `${siteUrl(request)}${order.page}`;
 
@@ -131,7 +140,7 @@ export default endpoint("POST", async (request) => {
     ...order.metadata,
     billing_cycle: isYearly ? "Yearly" : "Monthly",
     yearly_discount: isYearly ? `1 month free (${formatCents(quote.yearlySaving)})` : undefined,
-    next_payment: `${formatCents(quote.nextPayment)} in 1 ${quote.interval}`,
+    next_payment: `${formatCents(quote.nextPayment)} plus VAT if due, in 1 ${quote.interval}`,
     full_name: customer.fullName,
     company: customer.company || undefined,
     mobile: customer.phone,
@@ -148,13 +157,13 @@ export default endpoint("POST", async (request) => {
       customer_email: customer.email,
       line_items: quote.lines.map(({ id, name, amount, monthly }) => ({
         quantity: 1,
-        ...(monthly ? { price: prices.get(id) } : { price_data: { currency, unit_amount: amount, product_data: { name } } }),
-        tax_rates: vatRate ? [vatRate] : undefined,
+        ...(monthly ? { price: prices.get(id) } : { price_data: { currency, unit_amount: amount, tax_behavior: "exclusive", product_data: { name } } }),
       })),
+      // Stripe Tax works out the VAT from the customer's address, on this and every later payment. It
+      // has to be switched on in the Stripe account, or Stripe refuses to open the payment page.
+      automatic_tax: { enabled: true },
       discounts: coupon && [{ promotion_code: coupon.id }],
-      custom_text: isYearly
-        ? { submit: { message: `Billed annually: 12 months for the price of 11, so you save ${formatCents(quote.yearlySaving)}. The next payment is ${formatCents(quote.nextPayment)}${quote.vat ? " including VAT" : ""}, in 12 months.` } }
-        : undefined,
+      custom_text: { submit: { message: describeOrder(quote) } },
       metadata,
       subscription_data: { metadata },
       success_url: `${page}?session_id={CHECKOUT_SESSION_ID}`,
@@ -164,12 +173,13 @@ export default endpoint("POST", async (request) => {
     `order-${orderId}`,
   );
 
-  // Never send anyone to pay a different amount from the one they were shown. A
+  // Never send anyone to pay a different amount, before VAT, from the one they were shown. A
   // percentage coupon may round each line, so it can differ by a cent per line.
   const allowed = coupon ? quote.lines.length : 0;
-  if (!session.url || Math.abs(session.amount_total - quote.dueToday) > allowed) {
+  const total = session.amount_total - (session.total_details?.amount_tax ?? 0);
+  if (!session.url || Math.abs(total - quote.dueToday) > allowed) {
     await stripe("POST", `checkout/sessions/${session.id}/expire`);
-    throw new Error(`Stripe's total ${session.amount_total} differs from ours ${quote.dueToday}`);
+    throw new Error(`Stripe's total ${total} differs from ours ${quote.dueToday}`);
   }
 
   return { url: session.url };

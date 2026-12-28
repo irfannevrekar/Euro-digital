@@ -23,8 +23,6 @@ type IndustryPricing = {
  * yearly price follows from the monthly one in utils/billing.ts.
  */
 export const industryPricing = {
-  vatPercent: 5,
-
   /**
    * Both given by the owner on 24 December 2026. While one is false, the pages
    * say the prices are placeholders and the server refuses live payments, so set

@@ -8,10 +8,9 @@ import { phoneTitle } from "../components/industry/phone/headingSize";
 import PhoneRow from "../components/phone/PhoneRow";
 import { paymentLink } from "../constants/payment";
 import BillingSelector from "../components/billing/BillingSelector";
-import { RegularPrice, SubscriptionPrice, YearlySaving } from "../components/billing/SubscriptionPrice";
-import { useBillingCycle } from "../components/billing/useBillingCycle";
+import { RecurringNote, SubscriptionPrice, YearlySaving } from "../components/billing/SubscriptionPrice";
 import { getPlan } from "../data/plans";
-import { formatPrice, priceSubscription } from "../utils/billing";
+import { formatPrice } from "../utils/billing";
 
 type AvatarPlan = {
   /** Left out for a plan that is sold by quote. */
@@ -29,7 +28,6 @@ const avatarPlans: AvatarPlan[] = [
 
 /** A plan's price in large, with what it covers next to it. A plan with a setup fee shows that fee first. */
 function AvatarPrice({ id }: { id: AvatarPlan["id"] }) {
-  const cycle = useBillingCycle();
   if (!id) {
     return (
       <>
@@ -40,22 +38,21 @@ function AvatarPrice({ id }: { id: AvatarPlan["id"] }) {
   }
 
   const { setup, monthly = 0 } = getPlan(id);
-  const { perMonth } = priceSubscription(monthly, cycle);
 
   return (
     <>
       <strong>{setup ? formatPrice(setup.amount) : <SubscriptionPrice monthly={monthly} />}</strong>
-      <small>
-        {setup ? (
-          <>
-            Setup + <RegularPrice monthly={monthly} />
-            {formatPrice(perMonth)}/mo
-          </>
-        ) : (
-          "Per month"
-        )}
-      </small>
+      <small>{setup ? "One-time setup" : "Per month"}</small>
       <span className="col-span-full basis-full">
+        {setup && (
+          <span className="block text-sm leading-6 text-slate-500">
+            <b className="text-(--primary-navy)">
+              + <SubscriptionPrice monthly={monthly} />
+            </b>{" "}
+            per month
+          </span>
+        )}
+        <RecurringNote className="text-xs leading-5 text-slate-500" />
         <YearlySaving monthly={monthly} className="text-xs!" />
       </span>
     </>
@@ -274,7 +271,7 @@ function AIAddonServices() {
                 </div>
                 {avatarPlans.map(({ id, name, label }, index) => (
                   <div
-                    className={`pricing-plan-cell ${index === 1 ? "is-popular" : ""}`}
+                    className={`pricing-plan-cell flex flex-col ${index === 1 ? "is-popular" : ""}`}
                     role="columnheader"
                     key={name}
                   >
@@ -283,7 +280,7 @@ function AIAddonServices() {
                       {name} <span>Avatar</span>
                     </h3>
                     <AvatarPrice id={id} />
-                    <div className="pricing-actions">
+                    <div className="pricing-actions mt-auto! pt-4">
                       {id && (
                         <a className="pricing-buy" {...paymentLink(id)}>
                           Buy now

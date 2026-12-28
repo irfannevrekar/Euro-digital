@@ -10,7 +10,7 @@ import PhoneRow from "../components/phone/PhoneRow";
 import { BOOKING_URL as bookingUrl, openBookingModal } from "../constants/booking";
 import { paymentLink } from "../constants/payment";
 import BillingSelector from "../components/billing/BillingSelector";
-import { RegularPrice, SubscriptionPrice, YearlySaving } from "../components/billing/SubscriptionPrice";
+import { RecurringNote, RegularPrice, SubscriptionPrice, YearlySaving } from "../components/billing/SubscriptionPrice";
 import { getPlan, type Plan, type PlanId } from "../data/plans";
 import { formatPrice } from "../utils/billing";
 
@@ -60,6 +60,7 @@ function ProductPrice({ plan, className, unitClassName }: ProductPriceProps) {
         <span className={className}>{setup ? formatPrice(setup.amount) : "Custom"}</span>
       )}
       {unit && <p className={unitClassName}>{unit}</p>}
+      {monthly && <RecurringNote className="mt-0.5 text-sm font-medium text-slate-500" />}
       {monthly && <YearlySaving monthly={monthly} className="pb-3" />}
     </>
   );
@@ -1881,6 +1882,7 @@ function ProductPage({
                               </p>
                             </div>
                           </div>
+                          <RecurringNote className="mt-1 text-sm text-slate-500" />
                           <YearlySaving monthly={plan.maintenance.monthly} />
                         </div>
                       )}

@@ -14,10 +14,10 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { X } from "lucide-react";
 import { openPaymentModal, PAYMENT_MODAL_EVENT, type PaymentRequest } from "../constants/payment";
 import { getPlan, isPlanId, type Plan } from "../data/plans";
-import { formatPrice, priceSubscription, type BillingCycle, type Quote } from "../utils/billing";
+import { describeRenewal, formatPrice, priceSubscription, type BillingCycle, type Quote } from "../utils/billing";
 import type { Customer } from "../utils/checkoutCustomer";
 import { newOrderId, PaymentRequestError, postPayment } from "../utils/paymentApi";
-import { quotePlan, quotePlanLink } from "../utils/planQuote";
+import { quotePlan } from "../utils/planQuote";
 import BillingToggle from "./billing/BillingToggle";
 import OrderTotals from "./billing/OrderTotals";
 import { setBillingCycle, useBillingCycle } from "./billing/useBillingCycle";
@@ -105,14 +105,11 @@ type SummaryProps = {
   withAddon: boolean;
   onAddonChange: (withAddon: boolean) => void;
   quote: Quote;
-  /** Paid through the plan's own Stripe payment link, not through api/payment. */
-  throughLink: boolean;
 };
 
-function Summary({ plan, cycle, withAddon, onAddonChange, quote, throughLink }: SummaryProps) {
-  const { addon, monthly, link } = plan;
+function Summary({ plan, cycle, withAddon, onAddonChange, quote }: SummaryProps) {
+  const { addon, monthly, setup, separateFee } = plan;
   const hasSubscription = Boolean(monthly) || withAddon;
-  const isAutomatic = !throughLink || link.takes === "every month";
 
   return (
     <>
@@ -122,7 +119,7 @@ function Summary({ plan, cycle, withAddon, onAddonChange, quote, throughLink }: 
           <span id="payment-addon-name" className="text-sm font-semibold leading-snug text-slate-900">
             {addon.name}
             <span className="block font-normal text-slate-500">
-              Optional add-on{cycle === "yearly" && !withAddon && `, ${formatPrice(priceSubscription(addon.monthly, cycle).price)} billed annually`}
+              Optional recurring add-on{cycle === "yearly" && !withAddon && `, ${formatPrice(priceSubscription(addon.monthly, cycle).price)} billed annually`}
             </span>
           </span>
           <span id="payment-addon-price" className="text-right text-sm font-bold leading-snug text-slate-900">
@@ -138,13 +135,12 @@ function Summary({ plan, cycle, withAddon, onAddonChange, quote, throughLink }: 
         </div>
       )}
       <div className="mt-1">
-        <OrderTotals quote={quote} setupLabel={plan.setup?.label} noVat={throughLink ? "Added at checkout if due" : "Not charged"} hasNextPayment={hasSubscription} />
+        <OrderTotals quote={quote} setupLabel={setup?.label} hasNextPayment={hasSubscription} />
       </div>
-      <p className="mt-1 text-[0.8125rem] leading-normal text-slate-500">
-        {isAutomatic
-          ? `Renews automatically every ${quote.interval} on the same card.`
-          : "One payment today. This card is not charged again automatically."}
-      </p>
+      <div className="mt-1 grid gap-1 text-[0.8125rem] leading-normal text-slate-500">
+        <p>{hasSubscription ? describeRenewal(quote, setup?.label) : "One-time payment. This card is not charged again."}</p>
+        {separateFee && <p>{separateFee} is charged separately and is not part of this payment.</p>}
+      </div>
     </>
   );
 }
@@ -275,13 +271,18 @@ function PaymentModal() {
     };
   }, [reset]);
 
-  // Back from Stripe without paying: the same plan opens again, with the same choices.
+  // The page address names a plan: either a "Buy now" link was opened in a new tab, or the customer is
+  // back from Stripe without paying and sees the same choices again.
   useEffect(() => {
     const params = new URLSearchParams(search);
     const plan = params.get("plan");
-    if (!params.has("cancelled") || !isPlanId(plan)) return;
+    if (!isPlanId(plan)) return;
     setBillingCycle(params.get("billing") === "yearly" ? "yearly" : "monthly");
-    openPaymentModal({ plan, withAddon: params.has("addon"), message: "You left the payment page before paying. Nothing was charged." });
+    openPaymentModal({
+      plan,
+      withAddon: params.has("addon"),
+      message: params.has("cancelled") ? "You left the payment page before paying. Nothing was charged." : undefined,
+    });
     navigate(pathname, { replace: true, preventScrollReset: true });
   }, [search, pathname, navigate]);
 
@@ -292,10 +293,10 @@ function PaymentModal() {
 
   const plan = getPlan(request.plan);
   const hasSubscription = Boolean(plan.monthly) || withAddon;
-  // The payment links know only monthly plans. Everything else is opened by api/payment, which also
-  // takes over the monthly plans once it has a Stripe key.
-  const throughLink = !hasSubscription || (cycle === "monthly" && !withAddon && !__STRIPE_READY__);
-  const quote = throughLink ? quotePlanLink(request.plan) : quotePlan(request.plan, cycle, withAddon);
+  // A payment link knows only its plan by the month, without the add-on. Everything else is opened by
+  // api/payment, which also takes over the monthly plans once it has a Stripe key.
+  const link = !hasSubscription || (cycle === "monthly" && !withAddon && !__STRIPE_READY__) ? plan.link : undefined;
+  const quote = quotePlan(request.plan, cycle, withAddon);
 
   const clearError = (event: FormEvent<HTMLFormElement>) => {
     const { name, value } = event.target as HTMLInputElement;
@@ -331,8 +332,8 @@ function PaymentModal() {
     opening.current = true;
     setBusy(true);
 
-    let url = plan.link.url;
-    if (!throughLink) {
+    let url = link;
+    if (!url) {
       const value = readForm(form);
       orderId.current ||= newOrderId();
       try {
@@ -409,7 +410,6 @@ function PaymentModal() {
                 withAddon={withAddon}
                 onAddonChange={setWithAddon}
                 quote={quote}
-                throughLink={throughLink}
               />
             </div>
             <p role="alert" className="rounded-[0.625rem] bg-red-50 px-3.5 py-3 text-sm leading-normal text-red-800 empty:hidden">
