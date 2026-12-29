@@ -1,0 +1,330 @@
+/*
+ * The window of the voice assistant on phones. This file goes inside the assistant's own shadow root (see voiceWidget.ts),
+ * so its class names are the assistant's, and !important is needed to win from the styles it writes on its elements.
+ * The window opens out of the pill in the header, the way the Dynamic Island does: a clip in the shape of the pill grows
+ * to the whole window. Only the clip changes; the size of the window does not, so a phone has little to work out.
+ */
+@media (width < 48rem) {
+  :host([data-island]) {
+    --edge: 0.5rem;
+    --round: 2.25rem;
+    --pill-shape: inset(
+      calc(var(--pill-top, 17px) - var(--edge)) calc(var(--pill-right, 56px) - var(--edge))
+        calc(100% - var(--pill-top, 17px) - var(--pill-height, 30px) + var(--edge)) calc(var(--pill-left, 214px) - var(--edge)) round 1rem
+    );
+    --window-shape: inset(0 0 0 0 round var(--round));
+    /* From the name and the picture in the window to those in the pill. */
+    --down-to-pill: calc(var(--pill-top, 17px) + var(--pill-height, 30px) / 2 - var(--edge) - 2rem);
+    --name-to-pill: calc(var(--pill-name, 247px) - 4rem) var(--down-to-pill);
+    --picture-to-pill: calc(var(--pill-picture, 229px) - var(--edge) - 2rem) var(--down-to-pill);
+  }
+
+  /* The assistant's own button and its rings: the pill in the header takes their place. */
+  :host([data-island]) .lk-room-container > .fixed > .flex-col:not(.widget-container) {
+    display: none !important;
+  }
+
+  :host([data-island]) .lk-room-container > .fixed {
+    inset: var(--edge) var(--edge) auto !important;
+    align-items: stretch !important;
+    transform: none !important;
+  }
+
+  :host([data-island]) .widget-container {
+    width: 100% !important;
+    height: auto !important;
+    max-height: calc(100dvh - 2 * var(--edge));
+    border: 0 !important;
+    border-radius: var(--round);
+    background: #070d1f !important;
+    box-shadow: none;
+    color: #fff;
+    font-family: "Roboto", sans-serif;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    isolation: isolate;
+    clip-path: var(--window-shape);
+    will-change: clip-path;
+    animation: island-open 540ms cubic-bezier(0.32, 0.72, 0, 1) backwards;
+  }
+
+  /* First the colours of the pill, exactly where they were when it was tapped, then a wide blend of them, then the dark of the window. */
+  :host([data-island]) .widget-container::before,
+  :host([data-island]) .widget-container::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    opacity: 0;
+  }
+
+  :host([data-island]) .widget-container::before {
+    background: linear-gradient(170deg, #077ab3 22%, #86c440);
+    animation: island-color-open 380ms ease-in-out backwards;
+  }
+
+  :host([data-island]) .widget-container::after {
+    background: var(--voice-colors) calc(var(--pill-flow, 0px) - var(--edge)) 0 / var(--pill-flow-size, 240px) 100% repeat-x;
+    animation: island-color-open 90ms ease-out backwards;
+  }
+
+  /* The top row: logo and name on the left, the buttons on the right. */
+  :host([data-island]) .widget-container > :first-child {
+    height: 4rem;
+    padding: 0 0.5rem 0 1rem;
+    background: none !important;
+    color: #fff !important;
+  }
+
+  :host([data-island]) .widget-container > :first-child > :first-child > * {
+    margin: 0;
+  }
+
+  /* The same picture and name as in the pill, so they glide from the one to the other. */
+  :host([data-island]) .widget-container > :first-child > :first-child > div {
+    overflow: visible;
+    background: none !important;
+    animation: island-picture-open 540ms cubic-bezier(0.32, 0.72, 0, 1) backwards;
+  }
+
+  :host([data-island]) .widget-container > :first-child > :first-child > div > img {
+    background: #fff;
+    clip-path: circle(40%);
+    scale: 1.25;
+  }
+
+  :host([data-island]) .widget-container > :first-child > :first-child > span {
+    margin-left: 0.5rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1rem;
+    animation: island-name-open 540ms cubic-bezier(0.32, 0.72, 0, 1) backwards;
+  }
+
+  :host([data-island]) .widget-container > :first-child > :last-child {
+    animation: island-content-open 320ms 160ms ease-out backwards;
+  }
+
+  :host([data-island]) .widget-container > :first-child > :last-child > button {
+    width: 2.75rem;
+    height: 2.75rem;
+    margin: 0;
+  }
+
+  :host([data-island]) .widget-container > :first-child > :last-child > button:empty {
+    display: none;
+  }
+
+  /* Everything under the top row. */
+  :host([data-island]) .widget-container > :nth-child(2) {
+    animation: island-content-open 360ms 140ms ease-out backwards;
+  }
+
+  :host([data-island]) .widget-container > :nth-child(2) > .overflow-y-auto {
+    padding: 0.5rem 1rem 1rem;
+  }
+
+  /* The large logo, with a ring in the colours of the website that turns while the assistant is busy. */
+  :host([data-island]) .widget-container .w-28.h-28 {
+    position: relative;
+    isolation: isolate;
+    width: 4.75rem;
+    height: 4.75rem;
+    flex-shrink: 0;
+    margin: 0.25rem 0 0.75rem;
+    overflow: visible;
+    background: none !important;
+    box-shadow: none !important;
+  }
+
+  :host([data-island]) .widget-container .w-28.h-28::before {
+    content: "";
+    position: absolute;
+    inset: -0.3125rem;
+    z-index: -1;
+    border-radius: 50%;
+    background: conic-gradient(#18b6e3, #86c440, #67e8f9, #1f6feb, #18b6e3);
+    animation: island-turn 1.4s linear infinite;
+  }
+
+  :host([data-island][data-call="connected"]) .widget-container .w-28.h-28::before {
+    animation: island-turn 5s linear infinite;
+  }
+
+  /* "Connecting to…", "Connected to…" */
+  :host([data-island]) .widget-container .w-28.h-28 + div {
+    margin-bottom: 0.75rem;
+    padding: 0;
+    background: none !important;
+    color: #fff !important;
+    font-size: 1rem;
+    line-height: 1.5rem;
+  }
+
+  /* The conversation */
+  :host([data-island]) .widget-container .text-sm.font-medium.mb-2 {
+    margin-bottom: 0.375rem;
+    color: #94a3b8 !important;
+    font-size: 0.8125rem;
+  }
+
+  :host([data-island]) .widget-container .mb-4:has(> .transcript-box) {
+    margin-bottom: 0.625rem;
+  }
+
+  :host([data-island]) .widget-container .transcript-box {
+    height: 5rem;
+    border: 0 !important;
+    border-radius: 1.125rem;
+    background: rgb(255 255 255 / 0.08) !important;
+    padding: 0.75rem 0.875rem;
+    color: #fff !important;
+  }
+
+  :host([data-island]) .widget-container .transcript-box * {
+    color: inherit;
+    font-size: 0.9375rem;
+    line-height: 1.375rem;
+  }
+
+  :host([data-island]) .widget-container .transcript-box .italic {
+    color: #94a3b8;
+    font-style: normal;
+  }
+
+  /* Writing instead of talking. 1rem, because an iPhone zooms in on a field with smaller text. */
+  :host([data-island]) .widget-container .chat-input {
+    height: 3rem;
+    border: 0 !important;
+    border-radius: 9999px;
+    background: rgb(255 255 255 / 0.12) !important;
+    padding: 0 1.125rem;
+    color: #fff !important;
+    font-size: 1rem;
+  }
+
+  :host([data-island]) .widget-container .chat-input::placeholder {
+    color: #94a3b8;
+  }
+
+  :host([data-island]) .widget-container .chat-input + button {
+    border-radius: 9999px;
+    background: #129ec6 !important;
+  }
+
+  /* The questions before a call, for when these are switched on in the assistant's settings. */
+  :host([data-island]) .widget-container form label,
+  :host([data-island]) .widget-container h3 {
+    color: #fff !important;
+  }
+
+  :host([data-island]) .widget-container :focus-visible {
+    outline: 2px solid #67e8f9;
+    outline-offset: 2px;
+  }
+
+  /* Closing: the same way back, a little faster. */
+  :host([data-island][data-closing]) .widget-container {
+    animation: island-close 340ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  }
+
+  :host([data-island][data-closing]) .widget-container::before {
+    animation: island-color-close 190ms 50ms ease-in forwards;
+  }
+
+  :host([data-island][data-closing]) .widget-container::after {
+    animation: island-color-close 110ms 220ms ease-in forwards;
+  }
+
+  :host([data-island][data-closing]) .widget-container > :first-child > :first-child > div {
+    animation: island-picture-close 340ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  }
+
+  :host([data-island][data-closing]) .widget-container > :first-child > :first-child > span {
+    animation: island-name-close 340ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  }
+
+  :host([data-island][data-closing]) .widget-container > :first-child > :last-child,
+  :host([data-island][data-closing]) .widget-container > :nth-child(2) {
+    animation: island-content-close 140ms ease-in forwards;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :host([data-island]) .widget-container,
+    :host([data-island]) .widget-container::before,
+    :host([data-island]) .widget-container::after,
+    :host([data-island]) .widget-container *,
+    :host([data-island]) .widget-container *::before {
+      animation: none !important;
+    }
+  }
+}
+
+@keyframes island-open {
+  from {
+    clip-path: var(--pill-shape);
+  }
+}
+
+@keyframes island-close {
+  to {
+    clip-path: var(--pill-shape);
+  }
+}
+
+@keyframes island-color-open {
+  from {
+    opacity: 1;
+  }
+}
+
+@keyframes island-color-close {
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes island-name-open {
+  from {
+    translate: var(--name-to-pill);
+  }
+}
+
+@keyframes island-name-close {
+  to {
+    translate: var(--name-to-pill);
+  }
+}
+
+@keyframes island-picture-open {
+  from {
+    translate: var(--picture-to-pill);
+    scale: var(--picture-scale, 0.78);
+  }
+}
+
+@keyframes island-picture-close {
+  to {
+    translate: var(--picture-to-pill);
+    scale: var(--picture-scale, 0.78);
+  }
+}
+
+@keyframes island-content-open {
+  from {
+    opacity: 0;
+    transform: translateY(-0.75rem) scale(0.96);
+  }
+}
+
+@keyframes island-content-close {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes island-turn {
+  to {
+    transform: rotate(1turn);
+  }
+}
