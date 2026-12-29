@@ -1020,4 +1020,112 @@
     border-bottom-width: 1px;
     border-radius: 0 0 1.5rem 1.5rem;
   }
+
+  /* The voice assistant in the header (VoicePill). It fades in once the assistant has loaded. The blue and green of the logo flow through it (dark enough for white text), rings spread from it and its waves ripple along; during a call the waves keep moving. */
+  :root {
+    /* Also used by voiceIsland.css. It ends as it begins, so it can go on without a seam. */
+    --voice-colors: linear-gradient(90deg, #077ab3, #077ab3 22%, #0a8089 40%, #2e8540 58%, #0a8089 76%, #077ab3 94%);
+  }
+
+  .voice-flow {
+    background: var(--voice-colors) 0 0 / 66.6667% 100%;
+    animation: voice-flow 7s linear infinite;
+  }
+
+  .voice-ring {
+    opacity: 0;
+    animation: voice-ring 2.8s ease-out infinite;
+  }
+
+  .voice-ring + .voice-ring {
+    animation-delay: 450ms;
+  }
+
+  .voice-wave {
+    animation: voice-ripple 2.8s ease-in-out infinite;
+  }
+
+  .voice-pill[data-still] :is(.voice-flow, .voice-ring, .voice-wave) {
+    animation-play-state: paused;
+  }
+
+  /* Out of sight behind the open window. The colours stand still, so the window can shrink back into the same ones. */
+  .voice-pill[aria-expanded="true"] .voice-flow {
+    animation-play-state: paused;
+  }
+
+  .voice-pill[aria-expanded="true"] :is(.voice-ring, .voice-wave) {
+    animation: none;
+  }
+
+  .voice-pill[data-new] {
+    animation: voice-pill-in 240ms ease-out backwards;
+  }
+
+  .voice-pill[data-calling]:not([aria-expanded="true"]) .voice-wave {
+    animation-name: voice-wave;
+    animation-duration: 900ms;
+    animation-direction: alternate;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .voice-pill[data-new],
+    .voice-flow,
+    .voice-ring,
+    .voice-pill .voice-wave {
+      animation: none !important;
+    }
+  }
+}
+
+@keyframes voice-pill-in {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+}
+
+@keyframes voice-flow {
+  from {
+    transform: translateX(-66.6667%);
+  }
+}
+
+/* The pill is four times as wide as it is high, so this adds about as much on every side. */
+@keyframes voice-ring {
+  from {
+    opacity: 0.6;
+    transform: scale(1);
+  }
+
+  70%,
+  to {
+    opacity: 0;
+    transform: scale(1.12, 1.48);
+  }
+}
+
+@keyframes voice-ripple {
+  12%,
+  36% {
+    transform: scaleY(0.5);
+  }
+
+  24% {
+    transform: scaleY(1.15);
+  }
+
+  50% {
+    transform: none;
+  }
+}
+
+@keyframes voice-wave {
+  from {
+    transform: scaleY(0.5);
+  }
+
+  to {
+    transform: scaleY(1.15);
+  }
 }

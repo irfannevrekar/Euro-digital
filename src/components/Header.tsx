@@ -5,6 +5,8 @@ import { CUSTOMER_LOGIN_URL } from "../constants/account";
 import { BOOKING_MODAL_EVENT, CONSULTATION_BOOKING_URL } from "../constants/booking";
 import { solutionGroups, type SolutionService } from "../data/solutions";
 import BookingModal from "./BookingModal";
+import VoicePill from "./phone/VoicePill";
+import { useVoiceWidget } from "./phone/voiceWidget";
 
 const serviceDescriptions: Record<string, string> = Object.fromEntries(
   solutionGroups.flatMap((group) => group.services.map(({ title, description }) => [title, description])),
@@ -90,6 +92,9 @@ function Header() {
   const [isMobileSolutionsOpen, setIsMobileSolutionsOpen] = useState(false);
   const [isBookingOpen, setIsBookingOpen] = useState(false);
   const [isHeaderVisible, setIsHeaderVisible] = useState(true);
+  const voice = useVoiceWidget();
+  // The voice assistant lives in the header on phones, so the header stays while it is open or a call is going on.
+  const isVoiceInUse = voice.open || voice.calling;
   const lastScrollYRef = useRef(0);
   const servicesCloseTimerRef = useRef<number | null>(null);
   const aiToolsCloseTimerRef = useRef<number | null>(null);
@@ -191,7 +196,7 @@ function Header() {
     <>
       <header
         className={`fixed inset-x-0 top-0 z-50 border-b border-slate-200/80 bg-white/90 px-4 py-2.5 shadow-[0_8px_30px_rgba(15,31,56,0.06)] transition-transform duration-300 md:px-10 md:py-3.5 md:supports-[backdrop-filter]:backdrop-blur-xl ${
-          isHeaderVisible || isMobileMenuOpen
+          isHeaderVisible || isMobileMenuOpen || isVoiceInUse
             ? "translate-y-0 supports-[backdrop-filter]:backdrop-blur-xl"
             : // Phones draw the blur again on every frame of a scroll, even up here, so there it goes once the header has left the screen.
               "-translate-y-full max-md:[transition:translate_300ms_cubic-bezier(0.4,0,0.2,1),backdrop-filter_0s_300ms,-webkit-backdrop-filter_0s_300ms]"
@@ -364,9 +369,11 @@ function Header() {
           </button>
         </div>
 
+        <VoicePill />
+
         <button
           type="button"
-          className="touch-target touch-feedback z-50 flex items-center justify-center rounded-xl p-2 text-slate-700 lg:hidden"
+          className="touch-target touch-feedback z-50 flex items-center justify-center rounded-xl p-2 text-slate-700 max-md:-mr-2 lg:hidden"
           onClick={() => setIsMobileMenuOpen((open) => !open)}
           aria-label={isMobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
           aria-expanded={isMobileMenuOpen}
