@@ -157,13 +157,17 @@ export function openVoiceWidget(pill: HTMLElement) {
   const host = getHost();
   const box = pill.getBoundingClientRect();
   const picture = pill.querySelector(".voice-pill-picture")?.getBoundingClientRect() ?? box;
+  const flow = pill.querySelector(".voice-flow")?.getBoundingClientRect() ?? box;
   const sizes = {
-    left: picture.left,
+    left: box.left,
     right: document.documentElement.clientWidth - box.right,
     top: box.top,
     height: box.height,
     name: pill.querySelector(".voice-pill-name")?.getBoundingClientRect().left ?? box.left,
     picture: picture.left + picture.width / 2,
+    // Where the colours that flow through the pill are now. They repeat after two thirds of their strip.
+    flow: flow.left,
+    "flow-size": (flow.width * 2) / 3,
   };
   for (const [side, size] of Object.entries(sizes)) host?.style.setProperty(`--pill-${side}`, `${size}px`);
   // The picture in the window is 32 pixels wide.
