@@ -4,7 +4,8 @@ import nodemailer from "nodemailer";
   const CONTACT_EMAIL = "sales@eurodigi.ai";
   const SMTP_HOST = "us2.smtp.mailhostbox.com";
   const SMTP_PORT = 587;
-  const SMTP_PASSWORD = "EuroDigi@321";
+  // Read from the environment (Vercel Project Settings → Environment Variables). Never in source.
+  const SMTP_PASSWORD = process.env.SMTP_PASSWORD ?? "";
 
 
 type ContactSubmission = {
@@ -60,6 +61,11 @@ export default async function handler(request: RequestLike, response: ResponseLi
 
   if (request.method !== "POST") {
     response.status(405).json({ error: "Method not allowed." });
+    return;
+  }
+
+  if (!SMTP_PASSWORD) {
+    response.status(503).json({ error: "The contact form is not set up on this deployment." });
     return;
   }
 

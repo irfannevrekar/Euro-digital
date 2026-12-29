@@ -12,7 +12,7 @@ function JourneySection({ visuals }: { visuals: IndustryVisuals }) {
   return (
     <section className="relative overflow-hidden bg-white py-16 md:py-24">
       <Motif emblem={visuals.emblem} className="bottom-0 left-0 h-3/5 text-(--ind-deep) opacity-[0.08] [mask-image:linear-gradient(to_top,black,transparent)]" />
-      <div className="relative mx-auto max-w-7xl px-6 md:px-12">
+      <div data-agent-id="getting-started" className="relative mx-auto max-w-7xl px-6 md:px-12">
         <SectionHeading eyebrow="Getting started" title="Live in four steps" />
 
         <div className="relative mt-12 lg:mt-6">

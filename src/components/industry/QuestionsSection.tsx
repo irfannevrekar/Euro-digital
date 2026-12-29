@@ -7,7 +7,7 @@ import { SectionHeading } from "./StoryParts";
 function QuestionsSection({ industry, visuals }: { industry: IndustryItem; visuals: IndustryVisuals }) {
   return (
     <section className="bg-slate-50 py-16 md:py-24">
-      <div className="mx-auto grid max-w-7xl gap-10 px-6 md:px-12 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
+      <div data-agent-id="faqs" className="mx-auto grid max-w-7xl gap-10 px-6 md:px-12 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
         <div>
           <SectionHeading eyebrow="Questions" title="Common questions" />
           <div className="mt-8 hidden max-w-xs lg:block" aria-hidden="true">

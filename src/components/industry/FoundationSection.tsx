@@ -20,7 +20,7 @@ function FoundationSection({ visuals }: { visuals: IndustryVisuals }) {
   return (
     <section className="bg-slate-50 py-16 md:py-24">
       <div className="mx-auto grid max-w-7xl items-stretch gap-14 px-6 md:px-12 lg:grid-cols-2 lg:gap-16">
-        <div>
+        <div data-agent-id="included">
           <SectionHeading eyebrow="Standard" title="Included in every build" />
           <ul className="mt-8 border-t border-slate-300/80">
             {standardBuildItems.map((item, index) => {
@@ -37,7 +37,7 @@ function FoundationSection({ visuals }: { visuals: IndustryVisuals }) {
           </ul>
         </div>
 
-        <div className="flex flex-col">
+        <div data-agent-id="integrations" className="flex flex-col">
           <SectionHeading eyebrow="Integrations" title="Works with your tools" />
           <Live decorative={false} className="relative mt-8 min-h-[24rem] flex-1 overflow-hidden rounded-3xl bg-(--ind-navy) sm:min-h-[27rem]">
             <Motif emblem={visuals.emblem} className="inset-0 text-white opacity-[0.06]" />

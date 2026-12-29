@@ -138,7 +138,7 @@ function AIAgentTalkTime() {
             </p>
           </div>
 
-          <PhoneRow label="AI Calling Plans" className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          <PhoneRow label="AI Calling Plans" data-agent-id="calling-plans" className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {/* Card 1 - AI Startup Talk time */}
             <div className="ph-card flex h-full flex-col rounded-xl border border-slate-200 bg-white shadow-sm transition duration-200 hover:-translate-y-1 hover:border-slate-300 hover:shadow-lg">
               <div className="h-full">
@@ -373,7 +373,7 @@ function AIAgentTalkTime() {
               widgets.
             </p>
           </div>
-          <PhoneRow label="AI Voice Widget Plans" className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          <PhoneRow label="AI Voice Widget Plans" data-agent-id="widget-plans" className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {[
               {
                 name: "AI Widget Starter",

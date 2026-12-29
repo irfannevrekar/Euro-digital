@@ -34,7 +34,7 @@ function ProblemSection({ industry, visuals }: SectionProps) {
   return (
     <section className="relative overflow-hidden bg-white py-16 md:py-24">
       <Motif emblem={visuals.emblem} className="right-0 top-0 h-full max-w-xl text-(--ind-deep) opacity-[0.09] [mask-image:linear-gradient(to_bottom_left,black,transparent_55%)]" />
-      <div className="relative mx-auto max-w-7xl px-6 md:px-12">
+      <div data-agent-id="problems" className="relative mx-auto max-w-7xl px-6 md:px-12">
         <SectionHeading eyebrow="The problem" title={industry.problemHeading} wide />
 
         <div className="ind-rise relative mt-10 h-64 overflow-hidden rounded-3xl bg-(--ind-navy) md:mt-12 md:h-[25rem]">

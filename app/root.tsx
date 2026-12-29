@@ -1,6 +1,8 @@
 import { Links, Meta, Outlet, Scripts, ScrollRestoration } from "react-router";
 import { createElement, type ReactNode } from "react";
 import "../src/index.css";
+import VoiceIsland from "../src/voice/VoiceIsland";
+import { VoiceProvider } from "../src/voice/VoiceProvider";
 import "../src/phone.css";
 
 const GA_MEASUREMENT_ID = "G-J0GMS15LJ0";
@@ -19,10 +21,10 @@ export function Layout({ children }: { children: ReactNode }) {
           no manual page_view is sent here, which avoids duplicates.
         */}
         
-        <script async src={`https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`} />
+        {/* Analytics runs only on the real domain, so previews and test deployments do not pollute the reports. */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${GA_MEASUREMENT_ID}');`,
+            __html: `if(/(^|\\.)eurodigi\\.ai$/.test(location.hostname)){var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}';document.head.appendChild(s);window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments);};gtag('js',new Date());gtag('config','${GA_MEASUREMENT_ID}');}`,
           }}
         />
         <link rel="icon" type="image/svg+xml" href="/logo/logo.svg" />
@@ -49,7 +51,13 @@ export function Layout({ children }: { children: ReactNode }) {
 }
 
 export default function Root() {
-  return <Outlet />;
+  // The voice assistant lives here, above every page, so a conversation continues while pages change.
+  return (
+    <VoiceProvider>
+      <Outlet />
+      <VoiceIsland />
+    </VoiceProvider>
+  );
 }
 
 export function ErrorBoundary({ error }: { error: unknown }) {

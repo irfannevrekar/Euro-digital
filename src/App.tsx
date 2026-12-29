@@ -20,7 +20,9 @@ import AIBuilder from './pages/AIBuilder'
 import PrivacyPolicy from './pages/PrivacyPolicy'
 import TermsAndConditions from './pages/TermsAndConditions'
 import ScrollToTop from './components/ScrollToTop'
+import RememberLinkCodes from './components/RememberLinkCodes'
 import PaymentModal from './components/PaymentModal'
+import PaymentReturn from './components/PaymentReturn'
 import LoginRedirect from './pages/LoginRedirect'
 import About from './pages/About'
 import Seo from './components/Seo'
@@ -64,6 +66,7 @@ function App() {
     <>
       <Seo />
       <ScrollToTop />
+      <RememberLinkCodes />
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/about" element={<About />} />
@@ -157,6 +160,7 @@ function App() {
         <Route path="/terms" element={<TermsAndConditions />} />
       </Routes>
       <PaymentModal />
+      <PaymentReturn />
     </>
   )
 }

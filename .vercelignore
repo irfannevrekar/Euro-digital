@@ -10,3 +10,7 @@ node_modules
 coverage
 *.tsbuildinfo
 
+test-results
+playwright-report
+tests
+voice-bench

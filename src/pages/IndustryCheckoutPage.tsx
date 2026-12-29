@@ -16,6 +16,7 @@ import { industryPricing } from "../data/industryPricing";
 import type { IndustryItem } from "../data/industries";
 import { findCustomerErrors, type Customer, type CustomerErrors } from "../utils/checkoutCustomer";
 import { formatCents, getPrices, quoteOrder, type Coupon, type Selection } from "../utils/industryQuote";
+import { readLinkCodes } from "../utils/linkCodes";
 
 const emptyCustomer: Customer = { email: "", fullName: "", company: "", phone: "", referralCode: "", couponCode: "" };
 
@@ -33,6 +34,13 @@ const toggle = (positions: number[], position: number) =>
 class RequestError extends Error {
   field?: string;
 }
+
+/** What the server says about the typed referral code and coupon code. */
+type CodesAnswer = { coupon?: Coupon; referral?: { valid: boolean; message: string; moveToCoupon?: boolean } };
+
+type CodesResult = { ok: boolean; values: Customer; coupon?: Coupon; field?: keyof Customer };
+
+const codesKey = ({ email, referralCode, couponCode }: Customer) => `${email}|${referralCode}|${couponCode}`.toUpperCase();
 
 async function post<T>(path: string, body: unknown): Promise<T> {
   let response: Response;
@@ -74,12 +82,16 @@ function IndustryCheckoutPage({ industry }: { industry: IndustryItem }) {
 
   const [customer, setCustomer] = useState(emptyCustomer);
   const [errors, setErrors] = useState<CustomerErrors>({});
+  const [notes, setNotes] = useState<CustomerErrors>({});
+  const [linkRead, setLinkRead] = useState(false);
   const [solutionError, setSolutionError] = useState<string>();
   const [formError, setFormError] = useState<string>();
   const [coupon, setCoupon] = useState<Coupon>();
   const [isSending, setIsSending] = useState(false);
   const sending = useRef(false);
   const orderId = useRef("");
+  /** The email and codes the server was last asked about. */
+  const checked = useRef("");
   const form = useRef<HTMLFormElement>(null);
 
   const quote = quoteOrder(industry, selection, coupon);
@@ -125,42 +137,96 @@ function IndustryCheckoutPage({ industry }: { industry: IndustryItem }) {
     const next = { ...customer, [name]: value };
     setCustomer(next);
     setFormError(undefined);
-    if (name === "couponCode") {
+    if (name === "couponCode" || name === "referralCode") {
+      // Either code changes what the other is worth, so both are checked again.
+      checked.current = "";
       setCoupon(undefined);
-      setErrors({ ...errors, couponCode: undefined });
+      setNotes({});
+      setErrors({ ...errors, couponCode: undefined, referralCode: undefined });
     } else if (errors[name]) {
       setErrors({ ...errors, [name]: findCustomerErrors(trimmed(next))[name] });
     }
   };
 
-  /** Asks the server what the code is worth. Returns nothing if it can't be used. */
-  const checkCoupon = async (code: string) => {
+  /** The codes as they stand in the form right now: an answer for older ones is dropped. */
+  const typedCodes = () =>
+    `${form.current?.referralCode.value.trim()}|${form.current?.couponCode.value.trim()}`.toUpperCase();
+
+  /** Asks the server who the referral code belongs to and what the codes take off. */
+  const checkCodes = async (values: Customer): Promise<CodesResult> => {
+    const { email, referralCode, couponCode } = values;
+    const asked = `${referralCode}|${couponCode}`.toUpperCase();
+    checked.current = codesKey(values);
+
     try {
-      const found = await post<Coupon>("coupon", { couponCode: code });
-      // The code may have been edited while the answer was on its way.
-      if (form.current?.couponCode.value.trim() !== code) return undefined;
-      if (!quoteOrder(industry, selection, found).couponApplies && selection.solutions.length) {
+      const found = await post<CodesAnswer>("coupon", { email, referralCode, couponCode });
+      // The codes may have been edited while the answer was on its way.
+      if (typedCodes() !== asked) return { ok: false, values };
+
+      // A coupon typed in the referral field belongs in the coupon field.
+      if (found.referral?.moveToCoupon) {
+        const moved = { ...values, referralCode: "", couponCode: referralCode };
+        setCustomer((current) => ({ ...current, referralCode: "", couponCode: referralCode }));
+        form.current!.referralCode.value = "";
+        form.current!.couponCode.value = referralCode;
+        return checkCodes(moved);
+      }
+      if (found.coupon && selection.solutions.length && !quoteOrder(industry, selection, found.coupon).couponApplies) {
         throw new RequestError("This order is below the minimum for this coupon code.");
       }
-      setCoupon(found);
-      setErrors((current) => ({ ...current, couponCode: undefined }));
-      return found;
+
+      const wrongReferral = found.referral && !found.referral.valid
+        ? `${found.referral.message} Correct it, or clear the field to continue.`
+        : undefined;
+      setCoupon(found.coupon);
+      setNotes({
+        referralCode: found.referral?.valid ? found.referral.message : undefined,
+        couponCode: couponCode && found.coupon ? `Coupon ${found.coupon.code} applied.` : undefined,
+      });
+      setErrors((current) => ({ ...current, couponCode: undefined, referralCode: wrongReferral }));
+      return { ok: !wrongReferral, values, coupon: found.coupon, field: "referralCode" };
     } catch (error) {
-      if (form.current?.couponCode.value.trim() === code) {
-        setErrors((current) => ({ ...current, couponCode: (error as Error).message }));
+      const field = (error as RequestError).field === "referralCode" ? "referralCode" : "couponCode";
+      if (typedCodes() === asked) {
+        setCoupon(undefined);
+        setNotes({});
+        setErrors((current) => ({ ...current, [field]: (error as Error).message }));
       }
-      return undefined;
+      return { ok: false, values, field };
     }
   };
 
+  // A partner's link fills the codes in: /payment/real-estate?ref=RES-10001&coupon=LAUNCH.
+  if (isLive && !linkRead) {
+    setLinkRead(true);
+    const linked = readLinkCodes(search);
+    if (linked.referralCode || linked.couponCode) setCustomer({ ...customer, ...linked });
+  }
+  useEffect(() => {
+    if (!linkRead || sessionId) return;
+    const values = trimmed({ ...emptyCustomer, ...readLinkCodes(window.location.search) });
+    if (values.referralCode || values.couponCode) void checkCodes(values);
+    // Only once, when the page has read its address.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [linkRead]);
+
   const leaveField = (name: keyof Customer) => {
     const values = trimmed(customer);
-    if (!values[name] || sending.current) return;
-    const error = findCustomerErrors(values)[name];
-    if (error || name !== "couponCode") {
-      setErrors({ ...errors, [name]: error });
-    } else if (!coupon) {
-      void checkCoupon(values.couponCode);
+    if (sending.current) return;
+    const problems = findCustomerErrors(values);
+    const isCode = name === "referralCode" || name === "couponCode";
+
+    if (values[name] && (problems[name] || !isCode)) setErrors({ ...errors, [name]: problems[name] });
+    // The codes are checked as soon as one is typed, and again when the email changes:
+    // some coupons are made for one customer.
+    if (
+      (isCode || name === "email") &&
+      (values.referralCode || values.couponCode) &&
+      !problems.referralCode &&
+      !problems.couponCode &&
+      checked.current !== codesKey(values)
+    ) {
+      void checkCodes(values);
     }
   };
 
@@ -174,7 +240,7 @@ function IndustryCheckoutPage({ industry }: { industry: IndustryItem }) {
     event.preventDefault();
     if (sending.current) return;
 
-    const values = trimmed(customer);
+    let values = trimmed(customer);
     const problems = findCustomerErrors(values);
     const missingSolution = selection.solutions.length ? undefined : "Choose at least one solution.";
     setFormError(undefined);
@@ -190,14 +256,16 @@ function IndustryCheckoutPage({ industry }: { industry: IndustryItem }) {
     sending.current = true;
     setIsSending(true);
 
-    let discount = coupon;
-    if (values.couponCode && !discount) {
-      discount = await checkCoupon(values.couponCode);
-      if (!discount) {
+    // The codes are checked again at the last moment, so the total sent is the one that will be charged.
+    let discount: Coupon | undefined;
+    if (values.couponCode || values.referralCode) {
+      const result = await checkCodes(values);
+      if (!result.ok) {
         finishSending();
-        focusField("couponCode");
+        focusField(result.field ?? "couponCode");
         return;
       }
+      ({ values, coupon: discount } = result);
     }
 
     // The same number goes with every try from this page, so an order is only ever opened once.
@@ -280,7 +348,7 @@ function IndustryCheckoutPage({ industry }: { industry: IndustryItem }) {
                   <SolutionOptions industry={industry} selection={selection} onToggle={toggleSolution} onPickSize={pickSize} error={solutionError} />
                   <AddonOptions industry={industry} selected={selection.addons} onToggle={toggleAddon} />
                   <StepCard step={3} title="Your details">
-                    <CustomerFields customer={customer} errors={errors} onChange={changeField} onBlur={leaveField} />
+                    <CustomerFields customer={customer} errors={errors} notes={notes} onChange={changeField} onBlur={leaveField} />
                     <p className="mt-4 text-[0.8125rem] leading-[1.55] text-slate-500">
                       Card details are entered on Stripe&apos;s secure page. By continuing you agree to our{" "}
                       <a href="/terms" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">Terms</a> and{" "}

@@ -272,7 +272,7 @@ function AIAutomatedChatbot() {
 
       {/* Stacking Cards Section */}
       <section id="plans" className="ph-section ph-plans bg-slate-50 py-16 md:py-24">
-        <div className="ph-gutter max-w-7xl mx-auto px-6 md:px-8">
+        <div data-agent-id="pricing" className="ph-gutter max-w-7xl mx-auto px-6 md:px-8">
           <div className="ph-head mx-auto mb-12 max-w-2xl text-center md:mb-14">
             <p className="ph-eyebrow mb-3 text-sm font-bold uppercase tracking-[0.18em] text-sky-700">
               Clear pricing, built around your channels

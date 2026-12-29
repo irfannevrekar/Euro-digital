@@ -29,6 +29,8 @@ export type Selection = {
 /** A discount code that Stripe has confirmed. Amounts are in cents. */
 export type Coupon = {
   code: string;
+  /** What the order summary calls it, when it is not a typed coupon ("Referral discount"). */
+  label?: string;
   percentOff?: number;
   amountOff?: number;
   /** How many monthly payments it covers; left out when it never ends. */

@@ -1,9 +1,10 @@
 import { createHash } from "node:crypto";
 import { industryPricing } from "../../src/data/industryPricing.js";
-import { getIndustryBySlug } from "../../src/data/industries.js";
-import { customerLimits, findCustomerErrors, type Customer } from "../../src/utils/checkoutCustomer.js";
+import { getIndustryBySlug, type IndustryItem } from "../../src/data/industries.js";
 import { findSize, formatChatbots, getPrices, industryPaymentPath, isApproved, quoteOrder, type Selection } from "../../src/utils/industryQuote.js";
-import { endpoint, findCoupon, findVatRate, isLiveKey, PaymentError, readBody, stripe, type RequestLike } from "./_stripe.js";
+import { settleCodes, SOURCE } from "./_codes.js";
+import { readCustomer } from "./_customer.js";
+import { endpoint, findVatRate, isLiveKey, PaymentError, readBody, stripe, type RequestLike } from "./_stripe.js";
 
 type Session = { id: string; url: string | null; amount_total: number };
 
@@ -18,15 +19,15 @@ function readPositions(value: unknown, count: number) {
   return Array.from({ length: count }, (_, index) => index + 1).filter((position) => value.includes(position));
 }
 
-function readCustomer(value: unknown) {
-  const source = (value ?? {}) as Record<string, unknown>;
-  const customer = Object.fromEntries(
-    Object.entries(customerLimits).map(([name, limit]) => [name, String(source[name] ?? "").trim().slice(0, limit)]),
-  ) as Customer;
-  const [problem] = Object.entries(findCustomerErrors(customer));
+const metadataTitles = (industry: IndustryItem, { solutions, addons }: Selection) => ({
+  solutions: solutions.map((position) => industry.solutions[position - 1].title),
+  addons: addons.length,
+});
 
-  if (problem) throw new PaymentError(422, problem[1], problem[0]);
-  return customer;
+/** "Real Estate · Lead generation package + Omnichannel assistant + 2 add-ons", for the sales list. */
+function itemLabel(industry: string, chosen: { solutions: string[]; addons: number }) {
+  const addons = chosen.addons ? ` + ${chosen.addons} add-on${chosen.addons > 1 ? "s" : ""}` : "";
+  return `${industry} · ${chosen.solutions.join(" + ")}${addons}`.slice(0, 160);
 }
 
 /** Works out the price again from the shared price list, then opens Stripe's own payment page. */
@@ -48,7 +49,8 @@ export default endpoint("POST", async (request) => {
     throw new PaymentError(503, "Online payment isn't switched on yet: these prices are still to be confirmed. Nothing was charged.");
   }
 
-  const coupon = customer.couponCode ? await findCoupon(customer.couponCode) : undefined;
+  // The discount, and who referred the customer: checked with the Partners platform, as on the forms.
+  const { coupon, metadata: partner } = await settleCodes(customer);
   const quote = quoteOrder(industry, selection, coupon);
 
   if (coupon && !quote.couponApplies) {
@@ -77,6 +79,12 @@ export default endpoint("POST", async (request) => {
     mobile: customer.phone,
     referral_code: customer.referralCode || undefined,
     coupon_code: customer.couponCode || undefined,
+    // How the Partners platform files the sale: under this website, with what was bought and,
+    // from `partner`, the reseller to credit. Reward points follow from the recorded sale.
+    email: customer.email,
+    source: SOURCE,
+    item_label: itemLabel(industry.title, metadataTitles(industry, selection)),
+    ...partner,
   };
 
   const session = await stripe<Session>(

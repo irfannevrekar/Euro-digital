@@ -40,7 +40,7 @@ const monthlyRow = (label: string, cents: number) =>
 function Totals({ quote, coupon }: { quote: Quote; coupon?: Coupon }) {
   const green = "text-green-700";
   const due = "border-t border-slate-200 pt-3 text-lg font-bold text-slate-900";
-  const couponLabel = `Coupon ${coupon?.code}${coupon?.percentOff ? ` (−${coupon.percentOff}%)` : ""}`;
+  const couponLabel = `${coupon?.label ?? `Coupon ${coupon?.code}`}${coupon?.percentOff ? ` (−${coupon.percentOff}%)` : ""}`;
 
   return (
     <dl className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-2 text-[0.9375rem]">

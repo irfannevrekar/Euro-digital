@@ -15,7 +15,7 @@ function PhoneBeforeAfter({ industry, visuals }: { industry: IndustryItem; visua
   const track = useSlidingCards();
 
   return (
-    <section className="bg-white pt-12">
+    <section data-agent-id="before-after" className="bg-white pt-12">
       <div className="px-5"><PhoneHeading eyebrow="Before and after" title="What changes for your team" /></div>
       <div className="@container">
         <div

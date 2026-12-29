@@ -8,7 +8,7 @@ import { SectionHeading, Unbroken } from "./StoryParts";
 function AddonsSection({ industry, visuals }: { industry: IndustryItem; visuals: IndustryVisuals }) {
   return (
     <section className="bg-white py-16 md:py-24">
-      <div className="mx-auto max-w-7xl px-6 md:px-12">
+      <div data-agent-id="addons" className="mx-auto max-w-7xl px-6 md:px-12">
         <SectionHeading eyebrow="Add-ons" title="Add when you are ready" />
 
         <div className="relative mt-12 md:mt-14">

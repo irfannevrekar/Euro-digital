@@ -26,3 +26,9 @@ build
 *.njsproj
 *.sln
 *.sw?
+.vercel
+test-results
+playwright-report
+
+# voice benchmark recordings (large; the report keeps a small set)
+voice-bench/out

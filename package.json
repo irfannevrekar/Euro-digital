@@ -7,23 +7,33 @@
     "dev": "react-router dev",
     "build": "tsc -b && react-router build",
     "lint": "eslint .",
-    "preview": "vite preview build/client"
+    "preview": "vite preview build/client",
+    "test:voice": "node --import tsx --test tests/site-map.test.ts tests/speech.test.ts tests/client.test.ts tests/gemini-client.test.ts tests/gemini-prompt.test.ts tests/whatsapp.test.ts",
+    "test:payment": "node --import tsx --test tests/payment-codes.test.ts",
+    "test:voice:e2e": "playwright test",
+    "test:voice:played": "VOICE_PLAYED=${VOICE_PLAYED:-1} playwright test voice-played",
+    "voice:bench:lines": "node --import tsx voice-bench/fixed-lines.ts",
+    "voice:bench:call": "node --import tsx voice-bench/conversation.ts",
+    "voice:bench:consonants": "node --import tsx voice-bench/consonants.ts"
   },
   "dependencies": {
     "@react-router/node": "^7.18.8",
     "@tailwindcss/vite": "^4.1.18",
     "framer-motion": "^12.23.26",
     "isbot": "^5",
+    "libphonenumber-js": "^1.13.15",
     "lucide-react": "^0.562.0",
     "nodemailer": "^10.0.10",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "react-router": "^7.18.8",
     "react-router-dom": "^7.18.8",
-    "tailwindcss": "^4.1.18"
+    "tailwindcss": "^4.1.18",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.1",
+    "@playwright/test": "1.65.2",
     "@react-router/dev": "^7.18.8",
     "@types/node": "^24.10.1",
     "@types/nodemailer": "^8.0.2",
@@ -34,6 +44,7 @@
     "eslint-plugin-react-hooks": "^7.0.1",
     "eslint-plugin-react-refresh": "^0.4.24",
     "globals": "^16.5.0",
+    "tsx": "^4.23.15",
     "typescript": "~5.9.3",
     "typescript-eslint": "^8.46.4",
     "vite": "^7.2.4"

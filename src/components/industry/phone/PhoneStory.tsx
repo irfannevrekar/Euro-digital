@@ -26,7 +26,7 @@ const card = "overflow-hidden rounded-3xl bg-white shadow-[0_20px_50px_-34px_rgb
 function PhoneStory({ industry, visuals }: { industry: IndustryItem; visuals: IndustryVisuals }) {
   return (
     <div className="ind-story md:hidden" data-accent={visuals.accent}>
-      <section className="bg-white px-5 py-12">
+      <section data-agent-id="problems" className="bg-white px-5 py-12">
         <PhoneHeading eyebrow="The problem" title={industry.problemHeading} />
         <div className={`mt-6 ${card}`}>
           <div className="h-44 sm:h-72"><Photo photo={visuals.photos.problem} sizes="100vw" /></div>
@@ -44,7 +44,7 @@ function PhoneStory({ industry, visuals }: { industry: IndustryItem; visuals: In
 
       <PhoneBeforeAfter industry={industry} visuals={visuals} />
 
-      <section className="bg-slate-50 pb-2 pt-12">
+      <section data-agent-id="addons" className="bg-slate-50 pb-2 pt-12">
         <div className="px-5"><PhoneHeading eyebrow="Add-ons" title="Add when you are ready" /></div>
         {/* The next card always shows at the edge, which is what tells people to swipe. */}
         <div role="region" aria-label="Add-ons" tabIndex={0} className="scrollbar-hide isolate mt-6 snap-x snap-mandatory scroll-px-5 overflow-x-auto pb-12 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-cyan-600">
@@ -63,6 +63,8 @@ function PhoneStory({ industry, visuals }: { industry: IndustryItem; visuals: In
       </section>
 
       <section className="bg-white px-5 py-12">
+        {/* The two halves are separate places the voice assistant can show (data-agent-id). */}
+        <div data-agent-id="included">
         <PhoneHeading eyebrow="Standard" title="Included in every build" />
         <ul className="mt-6 grid grid-cols-2 gap-3">
           {standardBuildItems.map((item, index) => {
@@ -74,8 +76,10 @@ function PhoneStory({ industry, visuals }: { industry: IndustryItem; visuals: In
             );
           })}
         </ul>
+        </div>
 
-        <div className="mt-10"><PhoneHeading eyebrow="Integrations" title="Works with your tools" /></div>
+        <div data-agent-id="integrations" className="mt-10">
+        <div><PhoneHeading eyebrow="Integrations" title="Works with your tools" /></div>
         <ul className="mt-6 grid grid-cols-3 gap-y-5 rounded-3xl bg-(--ind-navy) px-3 py-6">
           {integrationTools.map((tool) => {
             const Icon = toolIcons[tool] ?? Workflow;
@@ -87,9 +91,10 @@ function PhoneStory({ industry, visuals }: { industry: IndustryItem; visuals: In
             );
           })}
         </ul>
+        </div>
       </section>
 
-      <section className="bg-slate-50 px-5 py-12">
+      <section data-agent-id="getting-started" className="bg-slate-50 px-5 py-12">
         <PhoneHeading eyebrow="Getting started" title="Live in four steps" />
         <ol className="mt-6">
           {gettingStartedSteps.map((step, index) => {
@@ -110,7 +115,7 @@ function PhoneStory({ industry, visuals }: { industry: IndustryItem; visuals: In
         </ol>
       </section>
 
-      <section className="bg-white px-5 py-12">
+      <section data-agent-id="faqs" className="bg-white px-5 py-12">
         <PhoneHeading eyebrow="Questions" title="Common questions" />
         <div className={`mt-6 divide-y divide-slate-200 ${card}`}>
           {industry.faqs.map((faq) => (
@@ -121,7 +126,7 @@ function PhoneStory({ industry, visuals }: { industry: IndustryItem; visuals: In
         </div>
       </section>
 
-      <section className="bg-(--ind-navy) text-white">
+      <section data-agent-id="book-demo" className="bg-(--ind-navy) text-white">
         <div className="h-48 sm:h-72"><Photo photo={visuals.photos.closing} sizes="100vw" /></div>
         <div className="px-5 pb-12 pt-8">
           <div className="@container"><h2 style={twoLineSize(industry.ctaHeading)} className="text-balance font-bold leading-[1.23] tracking-tight"><Unbroken always text={industry.ctaHeading} /></h2></div>
