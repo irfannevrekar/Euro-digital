@@ -8,13 +8,17 @@
   :host([data-island]) {
     --edge: 0.5rem;
     --round: 2.25rem;
+    /* Just inside the coloured edge of the pill, which stays in view around it. */
+    --rim: 1.5px;
     --pill-shape: inset(
-      calc(var(--pill-top, 12px) - var(--edge)) calc(var(--pill-right, 72px) - var(--edge))
-        calc(100% - var(--pill-top, 12px) - var(--pill-height, 40px) + var(--edge)) calc(var(--pill-left, 160px) - var(--edge)) round 1.25rem
+      calc(var(--pill-top, 16px) + var(--rim) - var(--edge)) calc(var(--pill-right, 56px) + var(--rim) - var(--edge))
+        calc(100% - var(--pill-top, 16px) - var(--pill-height, 32px) + var(--rim) + var(--edge)) calc(var(--pill-left, 234px) + var(--rim) - var(--edge)) round 1rem
     );
     --window-shape: inset(0 0 0 0 round var(--round));
-    /* From the logo in the window to the logo in the pill. */
-    --to-pill: calc(var(--pill-left, 160px) - var(--edge) - 0.875rem) calc(var(--pill-top, 12px) + var(--pill-height, 40px) / 2 - var(--edge) - 2rem);
+    /* From the name in the window to the name in the pill, and from the logo to the sound waves. */
+    --down-to-pill: calc(var(--pill-top, 16px) + var(--pill-height, 32px) / 2 - var(--edge) - 2rem);
+    --name-to-pill: calc(var(--pill-name, 264px) - 4rem) var(--down-to-pill);
+    --logo-to-pill: calc(var(--pill-left, 234px) - var(--edge) - 0.875rem) var(--down-to-pill);
   }
 
   /* The assistant's own button and its rings: the pill in the header takes their place. */
@@ -40,9 +44,30 @@
     font-family: "Roboto", sans-serif;
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
+    isolation: isolate;
     clip-path: var(--window-shape);
     will-change: clip-path;
     animation: island-open 540ms cubic-bezier(0.32, 0.72, 0, 1) backwards;
+  }
+
+  /* On its way from the white of the pill to the dark of the window, it takes on the blue and green of the logo. */
+  :host([data-island]) .widget-container::before,
+  :host([data-island]) .widget-container::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    opacity: 0;
+  }
+
+  :host([data-island]) .widget-container::before {
+    background: linear-gradient(120deg, #18b6e3 35%, #86c440);
+    animation: island-color-open 300ms 70ms ease-out backwards;
+  }
+
+  :host([data-island]) .widget-container::after {
+    background: #fff;
+    animation: island-color-open 130ms ease-out backwards;
   }
 
   /* The top row: logo and name on the left, the buttons on the right. */
@@ -53,20 +78,23 @@
     color: #fff !important;
   }
 
-  :host([data-island]) .widget-container > :first-child > :first-child {
-    animation: island-name-open 540ms cubic-bezier(0.32, 0.72, 0, 1) backwards;
-  }
-
-  /* The same sizes as in the pill, so the two flow into each other. */
   :host([data-island]) .widget-container > :first-child > :first-child > * {
     margin: 0;
   }
 
+  :host([data-island]) .widget-container > :first-child > :first-child > div {
+    animation: island-logo-open 540ms cubic-bezier(0.32, 0.72, 0, 1) backwards;
+  }
+
+  /* As large as in the pill, so the name glides from the one to the other. */
   :host([data-island]) .widget-container > :first-child > :first-child > span {
     margin-left: 0.5rem;
-    font-size: 0.875rem;
+    font-size: 0.8125rem;
     font-weight: 600;
-    line-height: 1.25rem;
+    line-height: 1rem;
+    animation:
+      island-name-open 540ms cubic-bezier(0.32, 0.72, 0, 1) backwards,
+      island-name-color-open 130ms ease-out backwards;
   }
 
   :host([data-island]) .widget-container > :first-child > :last-child {
@@ -196,8 +224,22 @@
     animation: island-close 340ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
   }
 
-  :host([data-island][data-closing]) .widget-container > :first-child > :first-child {
-    animation: island-name-close 340ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  :host([data-island][data-closing]) .widget-container::before {
+    animation: island-color-close 150ms 90ms ease-in forwards;
+  }
+
+  :host([data-island][data-closing]) .widget-container::after {
+    animation: island-color-close 110ms 225ms ease-in forwards;
+  }
+
+  :host([data-island][data-closing]) .widget-container > :first-child > :first-child > div {
+    animation: island-logo-close 340ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  }
+
+  :host([data-island][data-closing]) .widget-container > :first-child > :first-child > span {
+    animation:
+      island-name-close 340ms cubic-bezier(0.4, 0, 0.2, 1) forwards,
+      island-name-color-close 110ms 225ms ease-in forwards;
   }
 
   :host([data-island][data-closing]) .widget-container > :first-child > :last-child,
@@ -207,6 +249,8 @@
 
   @media (prefers-reduced-motion: reduce) {
     :host([data-island]) .widget-container,
+    :host([data-island]) .widget-container::before,
+    :host([data-island]) .widget-container::after,
     :host([data-island]) .widget-container *,
     :host([data-island]) .widget-container *::before {
       animation: none !important;
@@ -226,15 +270,59 @@
   }
 }
 
+@keyframes island-color-open {
+  from {
+    opacity: 1;
+  }
+}
+
+@keyframes island-color-close {
+  to {
+    opacity: 1;
+  }
+}
+
 @keyframes island-name-open {
   from {
-    translate: var(--to-pill);
+    translate: var(--name-to-pill);
   }
 }
 
 @keyframes island-name-close {
   to {
-    translate: var(--to-pill);
+    translate: var(--name-to-pill);
+  }
+}
+
+@keyframes island-name-color-open {
+  from {
+    color: #0f1f38;
+  }
+}
+
+@keyframes island-name-color-close {
+  to {
+    color: #0f1f38;
+  }
+}
+
+@keyframes island-logo-open {
+  from {
+    opacity: 0;
+    translate: var(--logo-to-pill);
+    scale: 0.4;
+  }
+}
+
+@keyframes island-logo-close {
+  60%,
+  to {
+    opacity: 0;
+  }
+
+  to {
+    translate: var(--logo-to-pill);
+    scale: 0.4;
   }
 }
 

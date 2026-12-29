@@ -18,10 +18,9 @@ export type VoiceWidget = {
   /** A call is going on, also while the window is closed. */
   calling: boolean;
   name: string;
-  logo: string;
 };
 
-const notReady: VoiceWidget = { ready: false, isNew: false, open: false, calling: false, name: "", logo: "" };
+const notReady: VoiceWidget = { ready: false, isNew: false, open: false, calling: false, name: "" };
 
 const TAG = "react-widget-uv";
 const WRAPPER = ".lk-room-container > .fixed";
@@ -66,7 +65,6 @@ function read(host: HTMLElement) {
       // The status is out of sight now, but the assistant clears its note of the call when the call ends.
       calling: current.calling && Boolean(localStorage.getItem("callId")),
       name: launcher[launcher.length - 1].textContent || "Voice assistant",
-      logo: launcher[0].querySelector("img")?.src ?? "",
     };
   }
 
@@ -101,7 +99,7 @@ function closeSlowly(host: HTMLElement, event: Event) {
     }, 4000);
   };
   const onEnd = (end: Event) => {
-    if (end.target === panel) passOn();
+    if ((end as AnimationEvent).animationName === "island-close") passOn();
   };
   panel.addEventListener("animationend", onEnd);
   timer = window.setTimeout(passOn, 600);
@@ -155,7 +153,13 @@ export function moveIntoHeader() {
 export function openVoiceWidget(pill: HTMLElement) {
   const host = getHost();
   const box = pill.getBoundingClientRect();
-  const sizes = { left: box.left, right: document.documentElement.clientWidth - box.right, top: box.top, height: box.height };
+  const sizes = {
+    left: box.left,
+    right: document.documentElement.clientWidth - box.right,
+    top: box.top,
+    height: box.height,
+    name: pill.querySelector(".voice-pill-name")?.getBoundingClientRect().left ?? box.left,
+  };
   for (const [side, size] of Object.entries(sizes)) host?.style.setProperty(`--pill-${side}`, `${size}px`);
   host?.shadowRoot?.querySelector<HTMLButtonElement>(LAUNCHER)?.click();
 }

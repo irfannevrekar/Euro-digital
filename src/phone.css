@@ -1021,7 +1021,14 @@
     border-radius: 0 0 1.5rem 1.5rem;
   }
 
-  /* The voice assistant in the header (VoicePill). It fades in once the assistant has loaded; its waves move during a call. */
+  /* The voice assistant in the header (VoicePill). Its edge runs from the blue to the green of the logo. It fades in once the assistant has loaded; its waves move during a call. */
+  .voice-pill {
+    border: 1.5px solid transparent;
+    background:
+      linear-gradient(#fff, #fff) padding-box,
+      linear-gradient(100deg, var(--primary-blue), var(--primary-green)) border-box;
+  }
+
   .voice-pill[data-new] {
     animation: voice-pill-in 240ms ease-out backwards;
   }

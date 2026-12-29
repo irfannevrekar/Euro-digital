@@ -370,7 +370,7 @@ function Header() {
 
         <button
           type="button"
-          className="touch-target touch-feedback z-50 flex items-center justify-center rounded-xl p-2 text-slate-700 lg:hidden"
+          className="touch-target touch-feedback z-50 flex items-center justify-center rounded-xl p-2 text-slate-700 max-md:-mr-2 lg:hidden"
           onClick={() => setIsMobileMenuOpen((open) => !open)}
           aria-label={isMobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
           aria-expanded={isMobileMenuOpen}
