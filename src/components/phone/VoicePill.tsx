@@ -1,17 +1,15 @@
 import { useEffect } from "react";
 import { moveIntoHeader, openVoiceWidget, useVoiceWidget } from "./voiceWidget";
 
-/** Sound waves in the two colours of the logo. They only move during a call. */
-const waves = [
-  "h-1.5 bg-(--primary-blue)",
-  "h-[0.8125rem] bg-(--primary-blue)",
-  "h-[0.5625rem] bg-(--primary-green)",
-  "h-[0.3125rem] bg-(--primary-green)",
-];
+/** Sound waves. They ripple now and then, and move all the time during a call. */
+const waves = ["h-1.5", "h-[0.8125rem]", "h-[0.5625rem]", "h-[0.3125rem]"];
 
-/** The voice assistant's button in the header of phones, next to the menu. Tapping it makes the pill grow into the assistant's window. */
+/**
+ * The voice assistant's button in the header of phones, next to the menu. As on laptops, the assistant's picture stands
+ * out of the button and rings spread from it. Tapping it makes the pill grow into the assistant's window.
+ */
 function VoicePill() {
-  const { ready, isNew, open, calling, name } = useVoiceWidget();
+  const { ready, isNew, open, calling, name, logo } = useVoiceWidget();
 
   useEffect(() => (ready ? moveIntoHeader() : undefined), [ready]);
 
@@ -25,14 +23,29 @@ function VoicePill() {
       aria-expanded={open}
       data-new={isNew || undefined}
       data-calling={calling || undefined}
-      className="voice-pill touch-feedback relative mr-1 ml-auto flex h-8 shrink-0 items-center gap-1.5 rounded-full pr-[0.6875rem] pl-2.5 before:absolute before:-inset-x-1 before:-inset-y-2 md:hidden"
+      className={`voice-pill touch-feedback relative isolate mr-1 ml-auto flex h-[1.875rem] shrink-0 items-center rounded-full pr-3 text-white [--picture:2.625rem] before:absolute before:-inset-x-2 before:-inset-y-2.5 max-[343px]:pr-2.5 max-[343px]:[--picture:2rem] md:hidden ${logo ? "" : "pl-1.5"}`}
     >
-      <span aria-hidden="true" className="flex h-3.5 items-center gap-0.5">
-        {waves.map((look, index) => (
-          <span key={look} className={`voice-wave w-0.5 rounded-full ${look}`} style={{ animationDelay: `${index * -230}ms` }} />
+      {logo && (
+        <span aria-hidden="true" className="absolute inset-y-0 -left-2 flex items-center">
+          <span className="relative size-(--picture)">
+            <span className="voice-ring absolute inset-0 rounded-full bg-(--primary-blue)" />
+            <span className="voice-ring absolute inset-0 rounded-full bg-(--primary-green)" />
+          </span>
+        </span>
+      )}
+      <span aria-hidden="true" className="absolute inset-0 rounded-full bg-[#077ab3]" />
+      {logo && (
+        <span className="voice-pill-picture relative -ml-2 size-(--picture) shrink-0 rounded-full p-[0.1625rem]">
+          {/* Shown a little larger, because the picture has a wide white edge. */}
+          <img src={logo} alt="" className="size-full scale-125 bg-white object-cover [clip-path:circle(40%)]" />
+        </span>
+      )}
+      <span className="voice-pill-name relative ml-1.5 text-[0.8125rem] leading-4 font-semibold whitespace-nowrap">{name}</span>
+      <span aria-hidden="true" className="relative ml-1.5 flex h-3.5 items-center gap-0.5 max-[359px]:hidden">
+        {waves.map((height, index) => (
+          <span key={height} className={`voice-wave w-0.5 rounded-full bg-white ${height}`} style={{ animationDelay: `${index * 110}ms` }} />
         ))}
       </span>
-      <span className="voice-pill-name text-[0.8125rem] leading-4 font-semibold whitespace-nowrap text-(--primary-navy)">{name}</span>
     </button>
   );
 }

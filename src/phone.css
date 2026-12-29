@@ -1021,12 +1021,27 @@
     border-radius: 0 0 1.5rem 1.5rem;
   }
 
-  /* The voice assistant in the header (VoicePill). Its edge runs from the blue to the green of the logo. It fades in once the assistant has loaded; its waves move during a call. */
-  .voice-pill {
-    border: 1.5px solid transparent;
-    background:
-      linear-gradient(#fff, #fff) padding-box,
-      linear-gradient(100deg, var(--primary-blue), var(--primary-green)) border-box;
+  /* The voice assistant in the header (VoicePill). It fades in once the assistant has loaded. Rings spread from its picture and its waves ripple along; during a call the waves keep moving. */
+  .voice-pill-picture {
+    background: conic-gradient(var(--primary-blue), var(--primary-green), #67e8f9, #0a86c0, var(--primary-blue));
+  }
+
+  .voice-ring {
+    opacity: 0;
+    animation: voice-ring 2.8s ease-out infinite;
+  }
+
+  .voice-ring + .voice-ring {
+    animation-delay: 450ms;
+  }
+
+  .voice-wave {
+    animation: voice-ripple 2.8s ease-in-out infinite;
+  }
+
+  /* Out of sight behind the open window. */
+  .voice-pill[aria-expanded="true"] :is(.voice-ring, .voice-wave) {
+    animation: none;
   }
 
   .voice-pill[data-new] {
@@ -1039,7 +1054,8 @@
 
   @media (prefers-reduced-motion: reduce) {
     .voice-pill[data-new],
-    .voice-pill[data-calling] .voice-wave {
+    .voice-ring,
+    .voice-pill .voice-wave {
       animation: none;
     }
   }
@@ -1049,6 +1065,34 @@
   from {
     opacity: 0;
     transform: scale(0.9);
+  }
+}
+
+@keyframes voice-ring {
+  from {
+    opacity: 0.6;
+    transform: scale(1);
+  }
+
+  70%,
+  to {
+    opacity: 0;
+    transform: scale(1.45);
+  }
+}
+
+@keyframes voice-ripple {
+  12%,
+  36% {
+    transform: scaleY(0.5);
+  }
+
+  24% {
+    transform: scaleY(1.15);
+  }
+
+  50% {
+    transform: none;
   }
 }
 
