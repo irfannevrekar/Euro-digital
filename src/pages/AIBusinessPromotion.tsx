@@ -5,10 +5,13 @@ import ServiceHeroVideo from "../components/ServiceHeroVideo";
 import { openBookingModal } from "../constants/booking";
 import { phoneTitle } from "../components/industry/phone/headingSize";
 import PhoneRow from "../components/phone/PhoneRow";
+import PlanOffer from "../components/PlanOffer";
 import { paymentLink } from "../constants/payment";
 import BillingSelector from "../components/billing/BillingSelector";
 import { RecurringNote, SubscriptionPrice, YearlySaving } from "../components/billing/SubscriptionPrice";
 import { plans } from "../data/plans";
+
+const offer = "Save up to 35% when you add AI Business Automation.";
 
 function AIBusinessPromotion() {
   const serviceData = {
@@ -183,7 +186,7 @@ function AIBusinessPromotion() {
       <section id="plans" className="ph-section ph-plans py-16 md:py-24 bg-white scroll-mt-32">
         <div className="ph-gutter max-w-7xl mx-auto px-6 md:px-12">
           {/* Heading */}
-          <div className="ph-head mb-16">
+          <div className="ph-head mb-16 md:text-center">
             <h2 className="ph-title text-4xl md:text-5xl font-bold text-slate-900 leading-tight" style={phoneTitle("Pay only for what you use")}>
               Pay only for what you use
             </h2>
@@ -200,11 +203,12 @@ function AIBusinessPromotion() {
               transition={{ duration: 0.5, delay: 0.1 }}
               className="ph-card ph-plan bg-white rounded-xl border border-gray-200 shadow-sm hover:shadow-md transition-all flex flex-col overflow-hidden"
             >
-              <div className="ph-plan-top p-8 pb-4 mt-12">
+              <PlanOffer isSpace>{offer}</PlanOffer>
+              <div className="ph-plan-top p-8 pb-4">
                 <h3 className="text-2xl font-bold text-slate-900 mb-4">
                   AI Startup
                 </h3>
-                <p className="text-[15px] text-slate-600 mb-6 min-h-[40px]">
+                <p className="text-[15px] text-slate-600 mb-6 min-h-[40px] lg:max-xl:min-h-[4.25rem]">
                   For startups and growing businesses looking to automate basic
                   marketing operations.
                 </p>
@@ -276,16 +280,12 @@ function AIBusinessPromotion() {
               transition={{ duration: 0.5, delay: 0.2 }}
               className="ph-card ph-plan bg-white rounded-xl border border-gray-200 shadow-lg hover:shadow-xl transition-all flex flex-col overflow-hidden relative"
             >
-              {/* Dark Header Banner */}
-              <div className="bg-[#18b6e3] text-white py-2 px-6 text-center text-[13px] font-extrabold">
-                Save up to 35% when you add AI Business Automation.
-              </div>
-
+              <PlanOffer>{offer}</PlanOffer>
               <div className="ph-plan-top p-8 pb-4">
                 <h3 className="text-2xl font-bold text-slate-900 mb-4">
                   AI Business
                 </h3>
-                <p className="text-[15px] text-slate-600 mb-6 min-h-[40px]">
+                <p className="text-[15px] text-slate-600 mb-6 min-h-[40px] lg:max-xl:min-h-[4.25rem]">
                   For rapidly scaling businesses needing advanced marketing
                   automation.
                 </p>
@@ -359,11 +359,12 @@ function AIBusinessPromotion() {
               transition={{ duration: 0.5, delay: 0.3 }}
               className="ph-card ph-plan bg-white rounded-xl border border-gray-200 shadow-sm hover:shadow-md transition-all flex flex-col overflow-hidden"
             >
-              <div className="ph-plan-top p-8 pb-4 mt-12">
+              <PlanOffer isSpace>{offer}</PlanOffer>
+              <div className="ph-plan-top p-8 pb-4">
                 <h3 className="text-2xl font-bold text-slate-900 mb-4">
                   AI Enterprise
                 </h3>
-                <p className="text-[15px] text-slate-600 mb-6 min-h-[40px]">
+                <p className="text-[15px] text-slate-600 mb-6 min-h-[40px] lg:max-xl:min-h-[4.25rem]">
                   Advanced marketing solutions for large enterprises with custom
                   needs.
                 </p>
@@ -374,9 +375,12 @@ function AIBusinessPromotion() {
                   <p className="text-sm text-slate-500 mt-1">
                     per user/month, tailored quote
                   </p>
+                  {/* The room of the lines under the other prices, so that all buttons are level. */}
+                  <div aria-hidden className="invisible text-sm max-md:hidden">
+                    <RecurringNote />
+                    <YearlySaving monthly={plans["promotion-startup"].monthly} />
+                  </div>
                 </div>
-                <div className="h-4 max-md:hidden"></div>{" "}
-                {/* Spacer to match price line height */}
                 <div className="ph-plan-buttons flex gap-3 mb-8">
                   <button
                     onClick={openBookingModal}
