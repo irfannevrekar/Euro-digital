@@ -401,3 +401,41 @@ describe("opening a service plan's payment", () => {
     assert.equal(sent[0].params.success_url, "https://www.eurodigi.ai/?session_id={CHECKOUT_SESSION_ID}");
   });
 });
+
+// ── The price list the customer account page reads (api/payment/plans) ──
+import { listPlans } from "../api/payment/plans.ts";
+import { plans as sitePlans } from "../src/data/plans.ts";
+
+describe("the price list for the customer account page", () => {
+  const list = listPlans();
+  const plan = (id: string) => list.plans.find((entry) => entry.id === id)!;
+
+  it("lists every plan with a subscription, at the prices the popup charges by the month and by the year", () => {
+    const withSubscription = Object.entries(sitePlans).filter(([, entry]) => "monthly" in entry && entry.monthly);
+    assert.equal(list.plans.length, withSubscription.length);
+    assert.equal(list.currency, "usd");
+    for (const entry of list.plans) {
+      assert.equal(entry.monthly, quotePlan(entry.id, "monthly").nextPayment, entry.id);
+      assert.equal(entry.yearly, quotePlan(entry.id, "yearly").nextPayment, entry.id);
+      assert.deepEqual(list.items[entry.id], { name: `${entry.category}: ${entry.name}`, monthly: entry.monthly, yearly: entry.yearly });
+    }
+  });
+
+  it("groups the sizes of one thing into a family, and nothing else", () => {
+    assert.deepEqual(["talk-time-startup", "talk-time-business", "talk-time-professional"].map((id) => plan(id).family), ["talk", "talk", "talk"]);
+    assert.deepEqual([plan("widget-starter").family, plan("widget-starter").familyName], ["widget", "AI Voice Widget"]);
+    assert.deepEqual([plan("edcrm-basic").familyName, plan("automation-startup").familyName], ["ED-CRM", "AI Business Automation"]);
+    // The same price under four names is not a ladder, and a plan with a setup fee is not a size of another.
+    assert.equal(plan("chatbot-whatsapp").family, undefined);
+    assert.equal(plan("avatar-web-calling").family, undefined);
+    assert.equal(plan("avatar-advanced").family, "avatar");
+  });
+
+  it("names every subscription an industry page or an add-on can sell, by the id its Stripe product carries", () => {
+    assert.deepEqual(list.items["healthcare-solution-1"], { name: "Healthcare: Appointment calling agent with reminders", monthly: 9700, yearly: 106700 });
+    assert.ok(list.items["healthcare-solution-3-chatbots-3"] && list.items["real-estate-addon-4"] && list.items["website-basic-maintenance"]);
+    assert.equal(list.items["website-basic-maintenance"].monthly, 4900);
+    // No one-time fee is in it.
+    assert.equal(Object.keys(list.items).some((id) => id.endsWith("-setup")), false);
+  });
+});

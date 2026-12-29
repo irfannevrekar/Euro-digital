@@ -5,6 +5,7 @@ import contactHandler from "./api/contact";
 import paymentCheckoutHandler from "./api/payment/checkout";
 import paymentCouponHandler from "./api/payment/coupon";
 import paymentPlanHandler from "./api/payment/plan";
+import paymentPlansHandler from "./api/payment/plans";
 import paymentStatusHandler from "./api/payment/status";
 import voiceDiagHandler from "./api/voice/diag";
 import voiceLabHandler from "./api/voice/lab";
@@ -86,6 +87,7 @@ const paymentHandlers = {
   "/api/payment/checkout": paymentCheckoutHandler,
   "/api/payment/coupon": paymentCouponHandler,
   "/api/payment/plan": paymentPlanHandler,
+  "/api/payment/plans": paymentPlansHandler,
   "/api/payment/status": paymentStatusHandler,
 };
 
