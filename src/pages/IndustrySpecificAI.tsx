@@ -20,7 +20,7 @@ function IndustrySpecificAI() {
 
       {/* Industry Use Cases Section */}
       <section className="max-md:pb-12 max-md:pt-8 py-16 md:py-24 bg-white">
-        <div className="ph-gutter max-w-7xl mx-auto px-6 md:px-12">
+        <div data-agent-id="industry-list" className="ph-gutter max-w-7xl mx-auto px-6 md:px-12">
           {/* Heading */}
           <div className="ph-head text-center mb-16">
             <h1 className="ph-title text-4xl md:text-5xl font-bold text-slate-800 mb-4" style={phoneTitle("Everything Your Personal Secretary Should Do")}>

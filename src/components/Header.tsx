@@ -1,6 +1,7 @@
 import { Bot, Building2, ChevronDown, ContactRound, HeartHandshake, LogIn, Megaphone, MessageCircle, PanelsTopLeft, PhoneCall, Puzzle, Workflow, Menu, X, type LucideIcon } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import { CUSTOMER_LOGIN_URL } from "../constants/account";
 import { BOOKING_MODAL_EVENT, CONSULTATION_BOOKING_URL } from "../constants/booking";
 import { solutionGroups, type SolutionService } from "../data/solutions";
 import BookingModal from "./BookingModal";
@@ -348,14 +349,16 @@ function Header() {
         </nav>
 
         <div className="hidden items-center gap-3 lg:flex">
-          <Link
-            to="/login"
+          {/* The customer account page (sign in with the email used to pay), not ED-CRM. A plain link: the page is served by the Partners platform under this address (vercel.json). */}
+          <a
+            href={CUSTOMER_LOGIN_URL}
+            data-testid="customer-login"
             className="touch-target touch-feedback inline-flex items-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-bold text-slate-800 transition-all hover:-translate-y-0.5 hover:bg-slate-50"
             style={{ borderColor: "var(--primary-blue)" }}
           >
             <LogIn className="h-4 w-4" />
             Login
-          </Link>
+          </a>
           <button
             type="button"
             onClick={() => setIsBookingOpen(true)}
@@ -479,15 +482,16 @@ function Header() {
             <Link to="/contact" onClick={closeMobileMenu} className="touch-target flex items-center rounded-xl bg-white px-4 py-3 text-slate-800 shadow-sm ring-1 ring-slate-200/70">
               Contact
             </Link>
-            <Link
-              to="/login"
+            <a
+              href={CUSTOMER_LOGIN_URL}
+              data-testid="customer-login-mobile"
               onClick={closeMobileMenu}
               className="touch-target touch-feedback mt-3 inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 font-bold text-white shadow-lg"
               style={{ backgroundColor: "var(--primary-blue)" }}
             >
               <LogIn className="h-5 w-5" />
               Login
-            </Link>
+            </a>
           </nav>
         </div>
       </div>

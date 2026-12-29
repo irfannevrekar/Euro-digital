@@ -237,7 +237,7 @@ function AIAddonServices() {
 
       {/* Pricing comparison */}
       <section id="plans" className="ph-section pricing-section py-16 md:py-24 bg-white">
-        <div className="ph-gutter max-w-7xl mx-auto px-6 md:px-8">
+        <div data-agent-id="pricing" className="ph-gutter max-w-7xl mx-auto px-6 md:px-8">
           <div className="pricing-heading">
             <div>
               <p className="ph-eyebrow pricing-eyebrow">Flexible plans for every team</p>

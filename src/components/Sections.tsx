@@ -424,6 +424,7 @@ function Sections({ onBookDemo }: SectionsProps) {
       {/* Services grouped by customer outcome and business role */}
       <section
         id="services"
+        data-agent-id="home-services"
         className="bg-white pt-20 pb-0 max-md:pt-8 md:pt-16 md:pb-0 scroll-mt-32"
         style={{ color: "var(--primary-navy)" }}
       >

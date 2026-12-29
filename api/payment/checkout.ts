@@ -2,10 +2,11 @@ import { createHash } from "node:crypto";
 import { getIndustryBySlug } from "../../src/data/industries.js";
 import { getPlan, isPlanId } from "../../src/data/plans.js";
 import { formatCents, type BillingCycle, type Coupon, type Quote } from "../../src/utils/billing.js";
-import { customerLimits, findCustomerErrors, type Customer } from "../../src/utils/checkoutCustomer.js";
 import { findSize, formatChatbots, getPrices, industryPaymentPath, isApproved, quoteOrder, type Selection } from "../../src/utils/industryQuote.js";
 import { quotePlan } from "../../src/utils/planQuote.js";
-import { currency, endpoint, findCoupon, findPrices, isLiveKey, PaymentError, readBody, stripe, type RequestLike } from "./_stripe.js";
+import { settleCodes, SOURCE } from "./_codes.js";
+import { readCustomer } from "./_customer.js";
+import { currency, endpoint, findPrices, isLiveKey, PaymentError, readBody, stripe, type RequestLike } from "./_stripe.js";
 
 type Session = { id: string; url: string | null; amount_total: number; total_details: { amount_tax: number } | null };
 
@@ -20,17 +21,6 @@ function readPositions(value: unknown, count: number) {
   return Array.from({ length: count }, (_, index) => index + 1).filter((position) => value.includes(position));
 }
 
-function readCustomer(value: unknown) {
-  const source = (value ?? {}) as Record<string, unknown>;
-  const customer = Object.fromEntries(
-    Object.entries(customerLimits).map(([name, limit]) => [name, String(source[name] ?? "").trim().slice(0, limit)]),
-  ) as Customer;
-  const [problem] = Object.entries(findCustomerErrors(customer));
-
-  if (problem) throw new PaymentError(422, problem[1], problem[0]);
-  return customer;
-}
-
 type Order = {
   /** What was chosen. The same choices sent twice are one order. */
   choices: unknown;
@@ -39,6 +29,8 @@ type Order = {
   /** Where the customer comes back to, and the choices to show again after leaving Stripe unpaid. */
   page: string;
   chosen: string;
+  /** What was bought, in one line, for the Partners platform's sales list. */
+  label: string;
   quote: (coupon?: Coupon) => Quote;
   metadata: Record<string, string | undefined>;
 };
@@ -56,6 +48,11 @@ const describeOrder = ({ cycle, setup, yearlySaving, nextPayment }: Quote) =>
     .join(" ");
 
 const readCycle = (body: Record<string, unknown>): BillingCycle => (body.cycle === "yearly" ? "yearly" : "monthly");
+
+/** "Real Estate · Lead generation package + Omnichannel assistant + 2 add-ons", for the sales list. */
+function itemLabel(industry: string, solutions: string[], addons: number) {
+  return `${industry} · ${solutions.join(" + ")}${addons ? ` + ${addons} add-on${addons > 1 ? "s" : ""}` : ""}`.slice(0, 160);
+}
 
 const initialsOf = (words: string) => words.split(/[\s-]+/).map((word) => word[0]).join("").toUpperCase();
 
@@ -85,6 +82,7 @@ function readIndustryOrder(body: Record<string, unknown>): Order {
     initials: initialsOf(industry.slug),
     page: industryPaymentPath(industry.slug),
     chosen: `solution=${selection.solutions.join()}&addon=${selection.addons.join()}${selection.chatbots ? `&chatbots=${selection.chatbots}` : ""}&billing=${selection.cycle}`,
+    label: itemLabel(industry.title, selection.solutions.map((position) => industry.solutions[position - 1].title), selection.addons.length),
     quote: (coupon) => quoteOrder(industry, selection, coupon),
     metadata: {
       industry: industry.title,
@@ -110,18 +108,42 @@ function readPlanOrder(body: Record<string, unknown>): Order {
     initials: initialsOf(category),
     page,
     chosen: `plan=${id}&billing=${cycle}${withAddon ? "&addon=1" : ""}`,
-    quote: () => quotePlan(id, cycle, withAddon),
+    label: `${category} · ${name}${withAddon && addon ? ` + ${addon.name}` : ""}`.slice(0, 160),
+    quote: (coupon) => quotePlan(id, cycle, withAddon, coupon),
     metadata: { service: category, plan: name, addons: withAddon ? addon?.name : undefined },
   };
+}
+
+/**
+ * A look at an order, for checking a deployment: is Stripe ready to take it? Opens no payment and
+ * sets nothing up in Stripe. `prices` says how many of the order's subscriptions Stripe already has
+ * a price for (the others are set up the first time they are sold); `tax` is Stripe Tax, which has
+ * to be "active" or Stripe refuses every payment page from here.
+ */
+async function lookAtOrder(order: Order) {
+  const quote = order.quote();
+  const subscriptions = quote.lines.filter((line) => line.monthly);
+  const reason = (error: unknown) => `not readable (${String((error as Error).message).slice(0, 120)})`;
+
+  const [prices, tax] = await Promise.all([
+    findPrices(subscriptions, quote.cycle, { lookOnly: true }).then(
+      (found) => ({ needed: subscriptions.length, inStripe: [...found.values()].filter(Boolean).length }),
+      (error) => ({ needed: subscriptions.length, inStripe: reason(error) }),
+    ),
+    stripe<{ status?: string }>("GET", "tax/settings").then((settings) => settings.status ?? "unknown", reason),
+  ]);
+  return { order: order.label, dueToday: quote.dueToday, nextPayment: quote.nextPayment, live: isLiveKey(), prices, tax };
 }
 
 /** Works out the price again from the shared price lists, then opens Stripe's own payment page. */
 export default endpoint("POST", async (request) => {
   const body = readBody(request);
   const order = body.plan ? readPlanOrder(body) : readIndustryOrder(body);
+  if (body.check === true) return lookAtOrder(order);
   const customer = readCustomer(body.customer);
 
-  const coupon = customer.couponCode ? await findCoupon(customer.couponCode) : undefined;
+  // The discount, and who referred the customer: checked with the Partners platform, as on the forms.
+  const { coupon, metadata: partner } = await settleCodes(customer, undefined, currency);
   const quote = order.quote(coupon);
   const isYearly = quote.cycle === "yearly";
 
@@ -146,6 +168,12 @@ export default endpoint("POST", async (request) => {
     mobile: customer.phone,
     referral_code: customer.referralCode || undefined,
     coupon_code: customer.couponCode || undefined,
+    // How the Partners platform files the sale: under this website, with what was bought and,
+    // from `partner`, the reseller to credit. Reward points follow from the recorded sale.
+    email: customer.email,
+    source: SOURCE,
+    item_label: order.label,
+    ...partner,
   };
 
   const session = await stripe<Session>(

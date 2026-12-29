@@ -20,6 +20,7 @@ import AIBuilder from './pages/AIBuilder'
 import PrivacyPolicy from './pages/PrivacyPolicy'
 import TermsAndConditions from './pages/TermsAndConditions'
 import ScrollToTop from './components/ScrollToTop'
+import RememberLinkCodes from './components/RememberLinkCodes'
 import PaymentModal from './components/PaymentModal'
 import LoginRedirect from './pages/LoginRedirect'
 import About from './pages/About'
@@ -64,6 +65,7 @@ function App() {
   return (
     <>
       <ScrollToTop />
+      <RememberLinkCodes />
       <Routes>
         <Route element={<><Seo /><Outlet /></>}>
           <Route path="/" element={<Home />} />

@@ -10,7 +10,7 @@ function BeforeAfterSection({ industry, visuals }: { industry: IndustryItem; vis
 
   return (
     <section className="bg-slate-50 py-16 md:py-24">
-      <div className="mx-auto max-w-7xl px-6 md:px-12">
+      <div data-agent-id="before-after" className="mx-auto max-w-7xl px-6 md:px-12">
         <SectionHeading eyebrow="Before and after" title="What changes for your team" />
 
         <div className="relative mt-10 overflow-hidden rounded-3xl bg-white shadow-[0_30px_70px_-40px_rgb(11_21_56/0.55)] ring-1 ring-slate-200 md:mt-12">

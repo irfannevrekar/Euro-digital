@@ -1,7 +1,7 @@
 // Shared by the payment popup and by api/payment. The ".js" endings are needed there: the server
 // does not bundle its files.
 import { getPlan, type PlanId } from "../data/plans.js";
-import { quoteItems, type BillingCycle, type OrderItem } from "./billing.js";
+import { quoteItems, type BillingCycle, type Coupon, type OrderItem } from "./billing.js";
 
 function listItems(id: PlanId, withAddon: boolean) {
   const { category, name, setup, monthly, addon } = getPlan(id);
@@ -14,5 +14,5 @@ function listItems(id: PlanId, withAddon: boolean) {
 }
 
 /** The whole order, as the plan's payment link takes it and as api/payment sends it to Stripe. */
-export const quotePlan = (id: PlanId, cycle: BillingCycle, withAddon = false) =>
-  quoteItems(listItems(id, withAddon), { cycle });
+export const quotePlan = (id: PlanId, cycle: BillingCycle, withAddon = false, coupon?: Coupon) =>
+  quoteItems(listItems(id, withAddon), { cycle, coupon });

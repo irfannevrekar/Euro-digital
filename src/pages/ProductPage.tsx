@@ -1590,7 +1590,9 @@ function ProductPage({
       {pricingVariant === "ghl" && <GrowthSolutionSection />}
 
       <section id="pricing" className="ph-section scroll-mt-32 bg-[#f7fbfd] py-16 md:py-24">
-        <div className="ph-gutter max-w-7xl mx-auto px-6 md:px-12">
+        {/* The voice assistant scrolls to data-agent-id targets. On the ED-CRM layout the block starts
+            with a long comparison table, so the table and the plan cards are separate targets. */}
+        <div data-agent-id={pricingVariant === "ghl" ? undefined : "pricing"} className="ph-gutter max-w-7xl mx-auto px-6 md:px-12">
           {pricingVariant !== "ghl" && (
             <div className="ph-head mx-auto mb-12 max-w-3xl text-center md:mb-16">
               <p className="ph-eyebrow mb-3 text-xs font-extrabold uppercase tracking-[0.2em] text-[#129fc6]">
@@ -1611,10 +1613,11 @@ function ProductPage({
 
           {pricingVariant === "ghl" ? (
             <div className="space-y-12 max-md:space-y-10">
-              <div className="-mx-6 overflow-x-auto px-6 pb-2 max-md:mx-0 max-md:px-0 max-md:pb-0 md:mx-0 md:px-0">
+              <div data-agent-id="feature-comparison" className="-mx-6 overflow-x-auto px-6 pb-2 max-md:mx-0 max-md:px-0 max-md:pb-0 md:mx-0 md:px-0">
                 <GhlPricingTable />
               </div>
 
+              <div data-agent-id="pricing" className="space-y-12 max-md:space-y-10">
               <div className="ph-head mx-auto max-w-3xl text-center">
                 <h2 className="ph-title text-4xl font-black leading-tight text-slate-900 md:text-5xl" style={phoneTitle(pricingTitle)}>
                   {pricingTitle}
@@ -1698,6 +1701,7 @@ function ProductPage({
                   </div>
                 ))}
               </PhoneRow>
+              </div>
             </div>
           ) : pricingVariant === "stacked" ? (
             <div className="space-y-8">

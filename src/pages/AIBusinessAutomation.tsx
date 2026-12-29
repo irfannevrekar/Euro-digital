@@ -127,7 +127,7 @@ function AIBusinessAutomation() {
 
       {/* Pricing Cards Section */}
       <section id="pricing" className="ph-section ph-plans py-16 md:py-24 bg-white scroll-mt-32">
-        <div className="ph-gutter max-w-7xl mx-auto px-6 md:px-12">
+        <div data-agent-id="pricing" className="ph-gutter max-w-7xl mx-auto px-6 md:px-12">
           {/* Heading */}
           <div className="ph-head mb-16 md:text-center">
             <h2 className="ph-title text-4xl md:text-5xl font-bold text-slate-900 leading-tight" style={phoneTitle("Pay only for what you use")}>

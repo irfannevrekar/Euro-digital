@@ -1,9 +1,12 @@
-import { ArrowLeft, ArrowRight, Check, PhoneCall } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, PhoneCall, Tag } from "lucide-react";
 import { Link } from "react-router-dom";
 import Breadcrumbs from "../components/Breadcrumbs";
 import IndustryStory from "../components/industry/IndustryStory";
+import VoiceLiveCard from "../voice/VoiceLiveCard";
+import { demoFor } from "../voice/config/demos";
 import { openBookingModal } from "../constants/booking";
 import { getIndustryBySlug } from "../data/industries";
+import { industryPaymentPath } from "../utils/industryQuote";
 
 type IndustryDetailPageProps = {
   slug: string;
@@ -13,6 +16,7 @@ function IndustryDetailPage({ slug }: IndustryDetailPageProps) {
   const industry = getIndustryBySlug(slug);
 
   if (!industry) return null;
+  const demo = demoFor(industry.slug);
 
   return (
     <div className="bg-white text-slate-900">
@@ -44,7 +48,7 @@ function IndustryDetailPage({ slug }: IndustryDetailPageProps) {
           className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-cyan-500/15 blur-3xl"
           aria-hidden="true"
         />
-        <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-6 lg:grid-cols-[1.15fr_0.85fr] md:px-12">
+        <div data-agent-id="overview" className="relative mx-auto grid max-w-7xl items-center gap-12 px-6 lg:grid-cols-[1.15fr_0.85fr] md:px-12">
           <div>
             <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-cyan-400/30 bg-cyan-400/10 px-4 py-1.5 text-xs font-bold uppercase tracking-[0.18em] text-cyan-300">
               {industry.badge}
@@ -77,6 +81,15 @@ function IndustryDetailPage({ slug }: IndustryDetailPageProps) {
                 Book a demo
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </button>
+              {/* The industry's payment page, where the prices are. */}
+              <Link
+                to={industryPaymentPath(industry.slug)}
+                data-testid="industry-pricing-link"
+                className="touch-target inline-flex items-center gap-2 rounded-lg border border-cyan-300/60 px-5 py-3 font-semibold text-cyan-200 transition-colors hover:bg-cyan-400/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300"
+              >
+                <Tag className="h-4 w-4" aria-hidden="true" />
+                View pricing
+              </Link>
               <a
                 href="#solutions-in-detail"
                 className="touch-target inline-flex items-center gap-2 rounded-lg border border-white/25 px-5 py-3 font-semibold text-white transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300"
@@ -86,7 +99,10 @@ function IndustryDetailPage({ slug }: IndustryDetailPageProps) {
             </div>
           </div>
 
-          {/* Sample Call Card */}
+          {/* Industries with a live voice demo (voice/config/demos.ts) have it here; the others show a sample call. */}
+          {demo ? (
+            <VoiceLiveCard demo={demo} />
+          ) : (
           <div className="rounded-2xl border border-slate-200 bg-white p-6 text-slate-900 shadow-2xl">
             <div className="flex items-center justify-between gap-3 border-b border-slate-100 pb-4">
               <div className="flex items-center gap-3">
@@ -127,6 +143,7 @@ function IndustryDetailPage({ slug }: IndustryDetailPageProps) {
               {industry.sampleCall.outcome}
             </div>
           </div>
+          )}
         </div>
       </section>
 
