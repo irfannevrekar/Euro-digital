@@ -43,6 +43,7 @@ const server = createServer(async (request, response) => {
   calls.push({ method: request.method!, path, params, key: String(request.headers["idempotency-key"] ?? "") || undefined });
 
   if (path === "account") return send(200, { id: "acct_standin0001" });
+  if (path === "tax/settings") return send(200, { status: "active" });
   if (path === "promotion_codes") return send(200, { data: [] });
   if (path === "prices" && request.method === "GET") {
     const wanted = [...params.entries()].filter(([name]) => name.startsWith("lookup_keys")).map(([, value]) => value);
@@ -168,6 +169,19 @@ describe("the website's checkout, with the Partners platform connected", () => {
     assert.equal(session!.get("metadata[item_label]"), `${industry.title} · ${industry.solutions[0].title} + 1 add-on`);
     assert.equal(session!.get("metadata[attribution_id]"), "ATTR-3");
     assert.equal(session!.get("subscription_data[metadata][source]"), "eurodigi-website");
+  });
+
+  it("a look at an order opens nothing, sets nothing up and says what Stripe has", async () => {
+    prices.clear();
+    const look = await post({ check: true, plan: "talk-time-startup", cycle: "yearly", customer: undefined });
+    assert.deepEqual(look.json, { order: "AI Agent Talk Time · AI Startup Talk time", dueToday: 165000, nextPayment: 165000, live: false, prices: { needed: 1, inStripe: 0 }, tax: "active" });
+    assert.equal(calls.some((call) => call.method === "POST"), false);
+    assert.equal(calls.some((call) => call.path.startsWith("/api/v1/referrals/")), false);
+
+    // Once it has been sold, Stripe has its price.
+    await post({ plan: "talk-time-startup", cycle: "yearly", expectedTotal: 165000 });
+    const after = await post({ check: true, plan: "talk-time-startup", cycle: "yearly" });
+    assert.deepEqual(after.json.prices, { needed: 1, inStripe: 1 });
   });
 
   it("a plan paid once has no subscription to open here", async () => {

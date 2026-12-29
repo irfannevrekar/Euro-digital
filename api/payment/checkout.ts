@@ -114,10 +114,32 @@ function readPlanOrder(body: Record<string, unknown>): Order {
   };
 }
 
+/**
+ * A look at an order, for checking a deployment: is Stripe ready to take it? Opens no payment and
+ * sets nothing up in Stripe. `prices` says how many of the order's subscriptions Stripe already has
+ * a price for (the others are set up the first time they are sold); `tax` is Stripe Tax, which has
+ * to be "active" or Stripe refuses every payment page from here.
+ */
+async function lookAtOrder(order: Order) {
+  const quote = order.quote();
+  const subscriptions = quote.lines.filter((line) => line.monthly);
+  const reason = (error: unknown) => `not readable (${String((error as Error).message).slice(0, 120)})`;
+
+  const [prices, tax] = await Promise.all([
+    findPrices(subscriptions, quote.cycle, { lookOnly: true }).then(
+      (found) => ({ needed: subscriptions.length, inStripe: [...found.values()].filter(Boolean).length }),
+      (error) => ({ needed: subscriptions.length, inStripe: reason(error) }),
+    ),
+    stripe<{ status?: string }>("GET", "tax/settings").then((settings) => settings.status ?? "unknown", reason),
+  ]);
+  return { order: order.label, dueToday: quote.dueToday, nextPayment: quote.nextPayment, live: isLiveKey(), prices, tax };
+}
+
 /** Works out the price again from the shared price lists, then opens Stripe's own payment page. */
 export default endpoint("POST", async (request) => {
   const body = readBody(request);
   const order = body.plan ? readPlanOrder(body) : readIndustryOrder(body);
+  if (body.check === true) return lookAtOrder(order);
   const customer = readCustomer(body.customer);
 
   // The discount, and who referred the customer: checked with the Partners platform, as on the forms.

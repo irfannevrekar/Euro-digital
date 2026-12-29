@@ -204,7 +204,7 @@ type Price = { id: string; lookup_key: string };
  * set up the first time they are sold and used again after that. The amount is part of the key, so a
  * new price here gets a new price in Stripe while running subscriptions keep the old one.
  */
-export async function findPrices(subscriptions: OrderItem[], cycle: BillingCycle) {
+export async function findPrices(subscriptions: OrderItem[], cycle: BillingCycle, { lookOnly = false } = {}) {
   const keyOf = ({ id, amount }: OrderItem) => `eurodigital-${id}-${cycle}-${amount}-${currency}`;
   const productOf = ({ id }: OrderItem) => `eurodigital-${id}`;
 
@@ -216,7 +216,8 @@ export async function findPrices(subscriptions: OrderItem[], cycle: BillingCycle
   const prices = new Map(data.map((price) => [price.lookup_key, price.id]));
   const missing = subscriptions.filter((item) => !prices.has(keyOf(item)));
 
-  if (missing.length) {
+  // A look sets nothing up: what Stripe does not have yet stays out of the answer.
+  if (missing.length && !lookOnly) {
     const products = await stripe<{ data: { id: string }[] }>("GET", "products", { ids: missing.map(productOf), limit: 100 });
     const known = new Set(products.data.map((product) => product.id));
 
