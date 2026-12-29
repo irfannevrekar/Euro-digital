@@ -330,14 +330,14 @@ function AIAutomatedChatbot() {
                   <>
                   <div className="relative mt-6 grid grid-cols-[minmax(0,1fr)_2rem_minmax(0,1fr)] items-center gap-2 rounded-2xl border border-slate-200 bg-slate-50 p-3 max-[359px]:gap-1 max-[359px]:p-1.5 sm:gap-3 sm:p-4">
                     {!plan.id ? (
-                      <div className="col-span-3 rounded-xl border border-slate-200/80 bg-white px-4 py-4">
+                      <div className="col-span-3 rounded-xl border border-slate-200/80 bg-white px-4 py-4 md:py-3">
                         <div className="text-[10px] font-bold uppercase tracking-[0.12em] text-slate-500 sm:text-[11px]">
                           Custom pricing
                         </div>
                         <div className="mt-1 text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl">
                           Tailored quote
                         </div>
-                        <div className="mt-1 text-xs leading-5 text-slate-500">
+                        <div className="mt-1 text-xs leading-5 text-slate-500 md:leading-4">
                           Integration and ongoing fees set to your requirements
                         </div>
                       </div>
@@ -381,7 +381,14 @@ function AIAutomatedChatbot() {
                       ? `Setup is charged once. The recurring fee is billed ${cycle === "yearly" ? "annually" : "monthly"}.`
                       : "We’ll confirm the integration and ongoing costs with you."}
                   </p>
-                  {plan.id && <YearlySaving monthly={monthly} />}
+                  {plan.id ? (
+                    <YearlySaving monthly={monthly} />
+                  ) : (
+                    // The room of these lines on the card beside it, so that the buttons are level.
+                    <div aria-hidden className="invisible max-md:hidden">
+                      <YearlySaving monthly={getPlan("chatbot-ai-enhanced").monthly ?? 0} />
+                    </div>
+                  )}
                   <div className="mt-4 flex items-center justify-between gap-3 border-t border-slate-100 pt-4 text-sm">
                     <span className="text-slate-500">
                       {plan.id ? "First 12 months" : "Estimated pricing"}
@@ -414,7 +421,7 @@ function AIAutomatedChatbot() {
                           type="button"
                           onClick={openBookingModal}
                           aria-label={`Book a consultation for ${plan.name}`}
-                          className="inline-flex min-h-12 w-full items-center justify-center rounded-lg border border-slate-300 px-3 py-3 text-center text-sm font-bold text-slate-800 transition duration-200 hover:-translate-y-0.5 hover:border-sky-500 hover:bg-sky-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2"
+                          className="inline-flex min-h-12 w-full items-center justify-center rounded-lg border border-slate-300 px-3 py-3 text-center text-sm font-bold text-slate-800 transition duration-200 hover:-translate-y-0.5 hover:border-sky-500 hover:bg-sky-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2 md:text-sm! md:font-bold!"
                         >
                           Book a consultation
                         </button>
@@ -424,7 +431,7 @@ function AIAutomatedChatbot() {
                         type="button"
                         onClick={openBookingModal}
                         aria-label={`Contact Sales: ${plan.name}`}
-                        className="inline-flex min-h-12 w-full items-center justify-center rounded-lg bg-sky-600 px-3 py-3 text-center text-sm font-bold text-white shadow-sm transition duration-200 hover:-translate-y-0.5 hover:bg-sky-700 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2"
+                        className="inline-flex min-h-12 w-full items-center justify-center rounded-lg bg-sky-600 px-3 py-3 text-center text-sm font-bold text-white shadow-sm transition duration-200 hover:-translate-y-0.5 hover:bg-sky-700 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2 md:text-sm! md:font-bold!"
                       >
                         Contact Sales
                       </button>

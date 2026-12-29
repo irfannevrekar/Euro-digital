@@ -212,7 +212,7 @@ function AIAgentTalkTime() {
                     <YearlySaving monthly={plans["talk-time-startup"].monthly} />
                   </div>
 
-                  <div className="space-y-3">
+                  <div className="mb-7 space-y-3">
                     <div className="flex items-center gap-3">
                       <span className="text-blue-600 text-base font-semibold">
                         ✓
@@ -279,7 +279,7 @@ function AIAgentTalkTime() {
                     <YearlySaving monthly={plans["talk-time-business"].monthly} />
                   </div>
 
-                  <div className="space-y-3">
+                  <div className="mb-7 space-y-3">
                     <div className="flex items-center gap-3">
                       <span className="text-blue-600 text-base font-semibold">
                         ✓
@@ -354,7 +354,7 @@ function AIAgentTalkTime() {
                     <YearlySaving monthly={plans["talk-time-professional"].monthly} />
                   </div>
 
-                  <div className="space-y-3">
+                  <div className="mb-7 space-y-3">
                     <div className="flex items-center gap-3">
                       <span className="text-blue-600 text-base font-semibold">
                         ✓
@@ -450,7 +450,7 @@ function AIAgentTalkTime() {
                   <RecurringNote className="mt-1 text-sm text-slate-500" />
                   <YearlySaving monthly={plan.monthly} />
                 </div>
-                <ul className="space-y-3">
+                <ul className="mb-7 space-y-3">
                   {plan.features.map((feature) => (
                     <li
                       key={feature}

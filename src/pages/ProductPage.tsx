@@ -46,11 +46,29 @@ type ProductPageProps = {
   pricingSubtitle?: string;
 };
 
-type ProductPriceProps = { plan: ProductPlan; className: string; unitClassName: string };
+type PriceNotesProps = { unit?: string; monthly?: number; unitClassName: string };
 
-function ProductPrice({ plan, className, unitClassName }: ProductPriceProps) {
+function PriceNotes({ unit, monthly, unitClassName }: PriceNotesProps) {
+  return (
+    <>
+      {unit && <p className={unitClassName}>{unit}</p>}
+      {monthly && <RecurringNote className="mt-0.5 text-sm font-medium text-slate-500" />}
+      {monthly && <YearlySaving monthly={monthly} className="pb-3" />}
+    </>
+  );
+}
+
+type ProductPriceProps = {
+  plan: ProductPlan;
+  className: string;
+  unitClassName: string;
+  /** The monthly price on the cards beside it. A plan without a price keeps the room of their notes, so that all buttons are level. */
+  besideMonthly?: number;
+};
+
+function ProductPrice({ plan, className, unitClassName, besideMonthly }: ProductPriceProps) {
   const { setup, monthly } = plan.id ? getPlan(plan.id) : {};
-  const unit = plan.subprice ?? (monthly && "per month");
+  const unit = plan.subprice ?? (monthly ? "per month" : undefined);
 
   return (
     <>
@@ -59,9 +77,12 @@ function ProductPrice({ plan, className, unitClassName }: ProductPriceProps) {
       ) : (
         <span className={className}>{setup ? formatPrice(setup.amount) : "Custom"}</span>
       )}
-      {unit && <p className={unitClassName}>{unit}</p>}
-      {monthly && <RecurringNote className="mt-0.5 text-sm font-medium text-slate-500" />}
-      {monthly && <YearlySaving monthly={monthly} className="pb-3" />}
+      <PriceNotes unit={unit} monthly={monthly} unitClassName={unitClassName} />
+      {!unit && besideMonthly && (
+        <div aria-hidden className="invisible max-lg:hidden">
+          <PriceNotes unit="per month" monthly={besideMonthly} unitClassName={unitClassName} />
+        </div>
+      )}
     </>
   );
 }
@@ -1862,7 +1883,7 @@ function ProductPage({
                       {plan.description}
                     </p>
                     <div className="mt-6">
-                      <ProductPrice plan={plan} className="text-5xl font-bold leading-none text-slate-950" unitClassName="mt-2 text-sm font-medium text-slate-500" />
+                      <ProductPrice plan={plan} besideMonthly={plans.map(({ id }) => id && getPlan(id).monthly).find(Boolean) || undefined} className="text-5xl font-bold leading-none text-slate-950" unitClassName="mt-2 text-sm font-medium text-slate-500" />
                       {plan.maintenance && (
                         <div className="mt-6 rounded-xl border border-[#b9e9f5] bg-[#f1fbfe] px-4 py-3.5">
                           <div className="flex items-center justify-between gap-3">
@@ -1888,7 +1909,7 @@ function ProductPage({
                       )}
                     </div>
 
-                    <div className={`ph-plan-buttons grid gap-3 pt-1 max-md:pt-4 ${!plan.id ? "grid-cols-1" : "grid-cols-2"}`}>
+                    <div className={`ph-plan-buttons grid gap-3 pt-4 md:pt-6 ${!plan.id ? "grid-cols-1" : "grid-cols-2"}`}>
                       <a
                         href={bookingUrl}
                         target="_blank"
@@ -1901,7 +1922,7 @@ function ProductPage({
                         }}
                         {...(plan.id && paymentLink(plan.id))}
                       >
-                        <button className="w-full cursor-pointer rounded-lg bg-[#18b6e3] px-4 py-3 text-sm font-bold text-white transition-colors hover:bg-[#109dca]">
+                        <button className="w-full cursor-pointer rounded-lg bg-[#18b6e3] px-4 py-3 text-sm font-bold text-white transition-colors hover:bg-[#109dca] md:h-full md:border md:border-transparent md:text-sm! md:font-bold!">
                           {!plan.id ? "Contact Sales" : "Buy now"}
                         </button>
                       </a>
@@ -1913,7 +1934,7 @@ function ProductPage({
                             openBookingModal();
                           }}
                         >
-                          <button className="w-full cursor-pointer rounded-lg border border-slate-300 bg-white px-4 py-3 text-sm font-bold text-slate-900 transition-colors hover:bg-slate-50">
+                          <button className="w-full cursor-pointer rounded-lg border border-slate-300 bg-white px-4 py-3 text-sm font-bold text-slate-900 transition-colors hover:bg-slate-50 md:h-full md:text-sm! md:font-bold!">
                             Request a Demo
                           </button>
                         </a>

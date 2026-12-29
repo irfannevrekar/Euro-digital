@@ -225,7 +225,7 @@ function Header() {
           >
             <button
               type="button"
-              className="touch-target flex items-center gap-1 rounded-full px-3 py-2 text-sm font-semibold tracking-wide text-slate-700 transition-colors hover:bg-slate-50 hover:text-blue-700"
+              className="touch-target flex items-center gap-1 rounded-full px-3 py-2 text-sm! font-semibold! tracking-wide lg:whitespace-nowrap text-slate-700 transition-colors hover:bg-slate-50 hover:text-blue-700"
               aria-haspopup="true"
               aria-expanded={isServicesOpen}
               onClick={() => setIsServicesOpen((open) => !open)}
@@ -260,7 +260,7 @@ function Header() {
           >
             <button
               type="button"
-              className="touch-target flex items-center gap-1 rounded-full px-3 py-2 text-sm font-semibold tracking-wide text-slate-700 transition-colors hover:bg-slate-50 hover:text-blue-700"
+              className="touch-target flex items-center gap-1 rounded-full px-3 py-2 text-sm! font-semibold! tracking-wide lg:whitespace-nowrap text-slate-700 transition-colors hover:bg-slate-50 hover:text-blue-700"
               aria-haspopup="true"
               aria-expanded={isAiToolsOpen}
               onClick={() => setIsAiToolsOpen((open) => !open)}
@@ -296,7 +296,7 @@ function Header() {
           >
             <button
               type="button"
-              className="touch-target flex items-center gap-1 rounded-full px-3 py-2 text-sm font-semibold tracking-wide text-slate-700 transition-colors hover:bg-slate-50 hover:text-blue-700"
+              className="touch-target flex items-center gap-1 rounded-full px-3 py-2 text-sm! font-semibold! tracking-wide lg:whitespace-nowrap text-slate-700 transition-colors hover:bg-slate-50 hover:text-blue-700"
               aria-expanded={isSolutionsOpen}
               aria-haspopup="true"
               onPointerDown={(event) => {

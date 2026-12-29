@@ -236,6 +236,25 @@ a[href],
   transform: translateX(3px);
 }
 
+/* In the middle, like the billing switch below it. Phones keep it on the left. */
+@media (width >= 48rem) {
+  .pricing-heading {
+    flex-direction: column;
+    align-items: center;
+    gap: 1.25rem;
+    text-align: center;
+  }
+
+  .pricing-heading h2 {
+    max-width: none;
+    text-wrap: balance;
+  }
+
+  .pricing-subtitle {
+    margin-inline: auto;
+  }
+}
+
 .pricing-table-wrap {
   overflow-x: auto;
   border: 1px solid #e3e9f2;
