@@ -1,44 +1,18 @@
-// Shared by the payment popup and by api/payment/plan, so both reach the same total.
-// The ".js" ending is needed there: the server does not bundle its files.
-import type { StripeCharge } from "../data/stripeCharges.js";
-import type { Coupon } from "./industryQuote.js";
+// Shared by the payment popup and by api/payment. The ".js" endings are needed there: the server
+// does not bundle its files.
+import { getPlan, type PlanId } from "../data/plans.js";
+import { quoteItems, type BillingCycle, type Coupon, type OrderItem } from "./billing.js";
 
-const cents = (dollars: number) => Math.round(dollars * 100);
+function listItems(id: PlanId, withAddon: boolean) {
+  const { category, name, setup, monthly, addon } = getPlan(id);
+  const items: OrderItem[] = [];
 
-/** What a plan costs with a discount code, in US cents before VAT. */
-export function quotePlan(charge: StripeCharge, coupon?: Coupon) {
-  const lines = charge.today.map((row) => cents(row.amount));
-  const subtotal = lines.reduce((sum, amount) => sum + amount, 0);
-  const couponApplies = Boolean(coupon && subtotal >= (coupon.minimum ?? 0));
-  const use = couponApplies ? coupon : undefined;
-
-  // Stripe works a percentage out on each line and rounds it there.
-  const discount = !use
-    ? 0
-    : use.percentOff
-      ? lines.reduce((sum, amount) => sum + Math.round((amount * use.percentOff!) / 100), 0)
-      : Math.min(use.amountOff ?? 0, subtotal);
-
-  const monthly = charge.monthly === undefined ? undefined : cents(charge.monthly);
-  // A code can cover more than the first payment: the months after it, or every month.
-  const discountedMonths = use && monthly !== undefined ? (use.months ?? Infinity) - 1 : 0;
-  const offMonthly = !use || monthly === undefined
-    ? 0
-    : use.percentOff
-      ? Math.round((monthly * use.percentOff) / 100)
-      : Math.min(use.amountOff ?? 0, monthly);
-
-  return {
-    subtotal,
-    couponApplies,
-    discount,
-    /** Due today, before VAT. */
-    today: subtotal - discount,
-    /** The monthly price once any discount has ended; left out when the plan is paid once. */
-    monthly,
-    /** How many monthly payments after today still carry the discount (Infinity: all of them). */
-    discountedMonths,
-    /** The monthly price while the discount lasts. */
-    discountedMonthly: monthly === undefined ? undefined : monthly - offMonthly,
-  };
+  if (setup) items.push({ id: `${id}-setup`, name: `${category}: ${name} (${setup.label.toLowerCase()})`, amount: setup.amount * 100, monthly: false });
+  if (monthly) items.push({ id, name: `${category}: ${name}`, amount: monthly * 100, monthly: true });
+  if (addon && withAddon) items.push({ id: `${id}-maintenance`, name: `${category}: ${addon.name}`, amount: addon.monthly * 100, monthly: true });
+  return items;
 }
+
+/** The whole order, as the plan's payment link takes it and as api/payment sends it to Stripe. */
+export const quotePlan = (id: PlanId, cycle: BillingCycle, withAddon = false, coupon?: Coupon) =>
+  quoteItems(listItems(id, withAddon), { cycle, coupon });

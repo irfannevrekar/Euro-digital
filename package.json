@@ -9,7 +9,7 @@
     "lint": "eslint .",
     "preview": "vite preview build/client",
     "test:voice": "node --import tsx --test tests/site-map.test.ts tests/speech.test.ts tests/client.test.ts tests/gemini-client.test.ts tests/gemini-prompt.test.ts tests/whatsapp.test.ts",
-    "test:payment": "node --import tsx --test tests/payment-codes.test.ts",
+    "test:payment": "node --import tsx --test tests/payment-codes.test.ts tests/payment-checkout.test.ts",
     "test:voice:e2e": "playwright test",
     "test:voice:played": "VOICE_PLAYED=${VOICE_PLAYED:-1} playwright test voice-played",
     "voice:bench:lines": "node --import tsx voice-bench/fixed-lines.ts",

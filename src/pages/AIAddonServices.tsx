@@ -7,31 +7,57 @@ import { openBookingModal } from "../constants/booking";
 import { phoneTitle } from "../components/industry/phone/headingSize";
 import PhoneRow from "../components/phone/PhoneRow";
 import { paymentLink } from "../constants/payment";
+import BillingSelector from "../components/billing/BillingSelector";
+import { RecurringNote, SubscriptionPrice, YearlySaving } from "../components/billing/SubscriptionPrice";
+import { getPlan } from "../data/plans";
+import { formatPrice } from "../utils/billing";
 
-const avatarPlans = [
-  [
-    "Web-calling",
-    "$500",
-    "Setup + $29/mo",
-    "Starter",
-    "https://buy.stripe.com/bJe00daHPgOX8dO8c6cEw02",
-  ],
-  [
-    "Advanced",
-    "$799",
-    "Per month",
-    "Popular",
-    "https://buy.stripe.com/4gMeV7cPXdCL51C4ZUcEw03",
-  ],
-  [
-    "Professional",
-    "$1,199",
-    "Per month",
-    "Best value",
-    "https://buy.stripe.com/bJe5kx6rz56falW1NIcEw04",
-  ],
-  ["Enterprise", "Custom", "Tailored pricing", "Scale", ""],
+type AvatarPlan = {
+  /** Left out for a plan that is sold by quote. */
+  id?: "avatar-web-calling" | "avatar-advanced" | "avatar-professional";
+  name: string;
+  label: string;
+};
+
+const avatarPlans: AvatarPlan[] = [
+  { id: "avatar-web-calling", name: "Web-calling", label: "Starter" },
+  { id: "avatar-advanced", name: "Advanced", label: "Popular" },
+  { id: "avatar-professional", name: "Professional", label: "Best value" },
+  { name: "Enterprise", label: "Scale" },
 ];
+
+/** A plan's price in large, with what it covers next to it. A plan with a setup fee shows that fee first. */
+function AvatarPrice({ id }: { id: AvatarPlan["id"] }) {
+  if (!id) {
+    return (
+      <>
+        <strong>Custom</strong>
+        <small>Tailored pricing</small>
+      </>
+    );
+  }
+
+  const { setup, monthly = 0 } = getPlan(id);
+
+  return (
+    <>
+      <strong>{setup ? formatPrice(setup.amount) : <SubscriptionPrice monthly={monthly} />}</strong>
+      <small>{setup ? "One-time setup" : "Per month"}</small>
+      <span className="col-span-full basis-full">
+        {setup && (
+          <span className="block text-sm leading-6 text-slate-500">
+            <b className="text-(--primary-navy)">
+              + <SubscriptionPrice monthly={monthly} />
+            </b>{" "}
+            per month
+          </span>
+        )}
+        <RecurringNote className="text-xs leading-5 text-slate-500" />
+        <YearlySaving monthly={monthly} className="text-xs!" />
+      </span>
+    </>
+  );
+}
 
 /** What each plan has, in the order of the plans above. */
 const avatarFeatures: [string, ...boolean[]][] = [
@@ -62,24 +88,21 @@ const avatarFeatures: [string, ...boolean[]][] = [
 ];
 
 /** The comparison table below doesn't fit a phone, so there each plan is a card with its own list. */
-function AvatarPlanCards({ service }: { service: string }) {
+function AvatarPlanCards() {
   return (
     <div className="mt-6 md:hidden">
       <PhoneRow label="Real time avatar plans">
-        {avatarPlans.map(([name, price, detail, label, checkoutUrl], plan) => (
+        {avatarPlans.map(({ id, name, label }, plan) => (
           <article key={name} className={`ph-card ph-avatar bg-white ${plan === 1 ? "is-popular" : ""}`}>
             <p className="pricing-plan-label">{label}</p>
             <h3 className="text-xl font-bold leading-7 text-slate-900">
               {name} <span className="font-medium text-slate-500">Avatar</span>
             </h3>
-            <p className="mt-2 flex items-baseline gap-2">
-              <strong className="text-3xl font-bold tracking-tight text-slate-900">{price}</strong>
-              <span className="text-sm text-slate-500">{detail}</span>
+            <p className="mt-2 flex flex-wrap items-baseline gap-x-2 [&>small]:text-sm [&>small]:text-slate-500 [&>strong]:text-3xl [&>strong]:font-bold [&>strong]:tracking-tight [&>strong]:text-slate-900">
+              <AvatarPrice id={id} />
             </p>
             <div className="ph-plan-buttons mt-4 flex">
-              {checkoutUrl && (
-                <a className="pricing-buy" href={checkoutUrl} {...paymentLink(service, `${name} Avatar`)}>Buy now</a>
-              )}
+              {id && <a className="pricing-buy" {...paymentLink(id)}>Buy now</a>}
               <button type="button" className="pricing-demo" onClick={openBookingModal}>Get demo</button>
             </div>
             <ul className="mt-4 border-t border-slate-200 pt-3">
@@ -232,7 +255,9 @@ function AIAddonServices() {
             </a>
           </div>
 
-          <AvatarPlanCards service={serviceData.title} />
+          <BillingSelector plans={avatarPlans.map(({ id }) => id)} className="mb-8 max-md:mb-0 max-md:mt-7" />
+
+          <AvatarPlanCards />
 
           <div className="pricing-table-wrap max-md:hidden">
             <div
@@ -244,9 +269,9 @@ function AIAddonServices() {
                 <div className="pricing-feature-cell" role="columnheader">
                   Plan features
                 </div>
-                {avatarPlans.map(([name, price, detail, label, checkoutUrl], index) => (
+                {avatarPlans.map(({ id, name, label }, index) => (
                   <div
-                    className={`pricing-plan-cell ${index === 1 ? "is-popular" : ""}`}
+                    className={`pricing-plan-cell flex flex-col ${index === 1 ? "is-popular" : ""}`}
                     role="columnheader"
                     key={name}
                   >
@@ -254,11 +279,10 @@ function AIAddonServices() {
                     <h3>
                       {name} <span>Avatar</span>
                     </h3>
-                    <strong>{price}</strong>
-                    <small>{detail}</small>
-                    <div className="pricing-actions">
-                      {checkoutUrl && (
-                        <a className="pricing-buy" href={checkoutUrl} {...paymentLink(serviceData.title, `${name} Avatar`)}>
+                    <AvatarPrice id={id} />
+                    <div className="pricing-actions mt-auto! pt-4">
+                      {id && (
+                        <a className="pricing-buy" {...paymentLink(id)}>
                           Buy now
                         </a>
                       )}

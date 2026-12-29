@@ -1,13 +1,11 @@
 import { createHash } from "node:crypto";
-import { stripeCharges } from "../../src/data/stripeCharges.js";
+import { getPlan, isPlanId } from "../../src/data/plans.js";
 import { quotePlan } from "../../src/utils/planQuote.js";
 import { settleCodes, SOURCE, type CodeChecks } from "./_codes.js";
 import { readCustomer } from "./_customer.js";
 import { findLink } from "./_links.js";
-import { endpoint, PaymentError, readBody, stripe, type RequestLike } from "./_stripe.js";
+import { currency as CURRENCY, endpoint, PaymentError, readBody, stripe, type RequestLike } from "./_stripe.js";
 
-/** The service plans are priced in US dollars in Stripe. */
-const CURRENCY = "usd";
 
 type Session = {
   id: string;
@@ -27,7 +25,9 @@ const siteUrl = ({ headers }: RequestLike) => {
 };
 
 /**
- * Opens the payment for a service plan from the popup.
+ * Opens the payment for a plan that the popup sends to its Stripe payment link: a plan paid once
+ * (a website build), or a monthly plan while api/payment/checkout has no Stripe key to sell it with.
+ * Subscriptions otherwise go through api/payment/checkout.
  *
  * The payment is the one the plan's Stripe payment link takes (same prices, same products, same
  * tax setting), with three things a link cannot carry: the checked discount, who referred the
@@ -38,9 +38,12 @@ const siteUrl = ({ headers }: RequestLike) => {
  */
 export async function openPlanPayment(request: RequestLike, deps: PlanDeps = live) {
   const body = readBody(request);
-  const plan = String(body.plan ?? "");
-  const charge = Object.prototype.hasOwnProperty.call(stripeCharges, plan) ? stripeCharges[plan] : undefined;
-  if (!charge) throw new PaymentError(422, "Choose a plan first.");
+  if (!isPlanId(body.plan)) throw new PaymentError(422, "Choose a plan first.");
+  const id = body.plan;
+  const plan = getPlan(id).link;
+  if (!plan) throw new PaymentError(422, "This plan has no payment link.");
+  // What the link takes: the plan by the month, without the add-on.
+  const quoteWith = (coupon?: Parameters<typeof quotePlan>[3]) => quotePlan(id, "monthly", false, coupon);
 
   // A look only, nothing is opened: is this plan's link in the Stripe account, and does Stripe
   // charge what the popup shows? Says nothing that the link's own page does not show.
@@ -51,7 +54,7 @@ export async function openPlanPayment(request: RequestLike, deps: PlanDeps = liv
       found: true,
       monthly: items.some((item) => item.price?.recurring),
       currency: items[0].price?.currency,
-      priceMatches: stripeSubtotal === quotePlan(charge).subtotal,
+      priceMatches: stripeSubtotal === quoteWith().dueToday,
     };
   }
 
@@ -60,12 +63,12 @@ export async function openPlanPayment(request: RequestLike, deps: PlanDeps = liv
   const linked = deps.findLink(plan);
   linked.catch(() => undefined);
   const { coupon, metadata: partner } = await deps.settleCodes(customer, deps.checks, CURRENCY);
-  const quote = quotePlan(charge, coupon);
+  const quote = quoteWith(coupon);
 
   if (coupon && !quote.couponApplies) {
     throw new PaymentError(422, "This plan is below the minimum for this coupon code.", "couponCode");
   }
-  if (body.expectedToday !== quote.today) {
+  if (body.expectedToday !== quote.dueToday) {
     throw new PaymentError(409, "The price has changed since you opened this window. Please close it, open it again and check the total.");
   }
 
@@ -73,7 +76,7 @@ export async function openPlanPayment(request: RequestLike, deps: PlanDeps = liv
     const { link, items } = await linked;
     const monthly = items.some((item) => item.price?.recurring);
     const label = items.map((item) => item.description).filter(Boolean).join(" + ").slice(0, 160) || "Service plan";
-    const orderId = createHash("sha256").update(`${String(body.orderId)}|${plan}|${JSON.stringify(customer)}`).digest("hex");
+    const orderId = createHash("sha256").update(`${String(body.orderId)}|${id}|${JSON.stringify(customer)}`).digest("hex");
     const page = typeof body.page === "string" && /^\/[\w\-/]{0,200}$/.test(body.page) ? body.page : "/";
     const after = link.after_completion?.type === "redirect" ? link.after_completion.redirect?.url : undefined;
 
@@ -113,8 +116,8 @@ export async function openPlanPayment(request: RequestLike, deps: PlanDeps = liv
         subscription_data: monthly
           ? { metadata, trial_period_days: link.subscription_data?.trial_period_days ?? undefined }
           : undefined,
-        success_url: after ?? `${siteUrl(request)}${page}?paid={CHECKOUT_SESSION_ID}`,
-        cancel_url: `${siteUrl(request)}${page}`,
+        success_url: after ?? `${siteUrl(request)}${page}?session_id={CHECKOUT_SESSION_ID}`,
+        cancel_url: `${siteUrl(request)}${page}?cancelled=1&plan=${id}`,
       },
       // The same order sent twice gets the same payment page back, not a second one.
       `plan-${orderId}`,
@@ -124,9 +127,9 @@ export async function openPlanPayment(request: RequestLike, deps: PlanDeps = liv
     // coupon may round each line, so it can differ by a cent per line. Tax, if any, is added by
     // Stripe on its page, as on the link.
     const stripeToday = (session.amount_subtotal ?? NaN) - (session.total_details?.amount_discount ?? 0);
-    if (!session.url || session.currency !== CURRENCY || !(Math.abs(stripeToday - quote.today) <= (coupon ? items.length : 0))) {
+    if (!session.url || session.currency !== CURRENCY || !(Math.abs(stripeToday - quote.dueToday) <= (coupon ? items.length : 0))) {
       await deps.stripe("POST", `checkout/sessions/${session.id}/expire`).catch(() => undefined);
-      throw new Error(`Stripe's amount ${stripeToday} ${session.currency} differs from the popup's ${quote.today} ${CURRENCY}`);
+      throw new Error(`Stripe's amount ${stripeToday} ${session.currency} differs from the popup's ${quote.dueToday} ${CURRENCY}`);
     }
 
     return { url: session.url };

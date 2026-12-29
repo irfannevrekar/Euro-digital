@@ -93,7 +93,8 @@ test("ED-CRM: 'pricing' is the plan cards, not the long comparison table above t
   const plans = html.indexOf('data-agent-id="pricing"');
   assert.ok(table >= 0 && plans > table, "the table is its own target and comes before the plans");
   assert.ok(html.indexOf("included with ED-CRM") < plans, "the table's heading is outside the pricing target");
-  const pricing = html.slice(plans, plans + 12_000);
+  // The plan cards carry the monthly and the yearly price since 29 Dec 2026, so they are longer.
+  const pricing = html.slice(plans, plans + 24_000);
   for (const text of ["ED-CRM Pricing", "ED-CRM (Basic)", "$49", "ED-CRM (AI Pro)", "$99"]) assert.ok(pricing.includes(text), `the pricing target shows ${text}`);
   assert.equal(html.split('data-agent-id="pricing"').length - 1, 1, "one pricing target on the page");
 });

@@ -230,44 +230,53 @@ describe("a coupon code looked up in Stripe", () => {
   });
 });
 
-// ── The service plans of the payment popup (Stripe payment links, in US dollars) ──
+// ── The plans of the payment popup (monthly or yearly, in US dollars) ──
 import { openPlanPayment, type PlanDeps } from "../api/payment/plan.ts";
-import { stripeCharges } from "../src/data/stripeCharges.ts";
 import { quotePlan } from "../src/utils/planQuote.ts";
 
-const STARTUP = "https://buy.stripe.com/5kQ4gtaHPcyH8dOcsmcEw00"; // USD 399 every month
-const CHATBOT = "https://buy.stripe.com/3cIfZb8zH8ir79KakecEw0h"; // USD 600 setup + 97, paid once
+const STARTUP = "https://buy.stripe.com/5kQ4gtaHPcyH8dOcsmcEw00"; // automation-startup: USD 399 every month
+const WEBSITE = "https://buy.stripe.com/00w8wJ17f9mveCcdwqcEw05"; // website-basic: USD 300, paid once
 
-describe("a service plan's price with a code", () => {
-  it("no code: what the list says, in cents", () => {
-    assert.deepEqual(quotePlan(stripeCharges[STARTUP]), { subtotal: 39900, couponApplies: false, discount: 0, today: 39900, monthly: 39900, discountedMonths: 0, discountedMonthly: 39900 });
-    const chatbot = quotePlan(stripeCharges[CHATBOT]);
-    assert.equal(chatbot.today, 69700);
-    assert.equal(chatbot.monthly, undefined);
+describe("a plan's price with a code", () => {
+  it("no code: what the list says, in cents, by the month and by the year", () => {
+    const monthly = quotePlan("automation-startup", "monthly");
+    assert.deepEqual([monthly.dueToday, monthly.nextPayment, monthly.discount, monthly.couponApplies], [39900, 39900, 0, false]);
+    const yearly = quotePlan("automation-startup", "yearly");
+    assert.deepEqual([yearly.dueToday, yearly.yearlySaving, yearly.interval], [39900 * 11, 39900, "year"]);
+    const chatbot = quotePlan("chatbot-whatsapp", "monthly");
+    assert.deepEqual([chatbot.setup, chatbot.dueToday, chatbot.nextPayment], [60000, 69700, 9700]);
+    const website = quotePlan("website-basic", "monthly");
+    assert.deepEqual([website.dueToday, website.lines.some((line) => line.monthly)], [30000, false]);
   });
 
   it("a platform code takes its share off the first payment only", () => {
-    const quote = quotePlan(stripeCharges[STARTUP], { code: "EXPO", percentOff: 10, months: 1 });
-    assert.equal(quote.discount, 3990);
-    assert.equal(quote.today, 35910);
-    assert.equal(quote.discountedMonths, 0);
+    const quote = quotePlan("automation-startup", "monthly", false, { code: "EXPO", percentOff: 10, months: 1 });
+    assert.deepEqual([quote.discount, quote.dueToday, quote.discountedPayments, quote.nextPayment], [3990, 35910, 0, 39900]);
+    // Paid by the year, the first payment is the year: the code takes its share off all of it, once.
+    const yearly = quotePlan("automation-startup", "yearly", false, { code: "EXPO", percentOff: 10, months: 1 });
+    assert.deepEqual([yearly.discount, yearly.dueToday, yearly.discountedPayments, yearly.nextPayment], [43890, 438900 - 43890, 0, 438900]);
   });
 
-  it("a percentage is rounded on each line, as Stripe does", () => {
-    // 15% of 600.00 = 90.00 and 15% of 97.00 = 14.55
-    assert.equal(quotePlan(stripeCharges[CHATBOT], { code: "X", percentOff: 15, months: 1 }).discount, 9000 + 1455);
+  it("a percentage covers the setup fee and the first month", () => {
+    // 15% of 600.00 + 97.00
+    assert.equal(quotePlan("chatbot-whatsapp", "monthly", false, { code: "X", percentOff: 15, months: 1 }).discount, 10455);
   });
 
   it("a hand-made code can run for months, or for good", () => {
-    const three = quotePlan(stripeCharges[STARTUP], { code: "WEB20", percentOff: 20, months: 3 });
-    assert.deepEqual([three.today, three.discountedMonths, three.discountedMonthly, three.monthly], [31920, 2, 31920, 39900]);
-    assert.equal(quotePlan(stripeCharges[STARTUP], { code: "WEB20", percentOff: 20 }).discountedMonths, Infinity);
+    const three = quotePlan("automation-startup", "monthly", false, { code: "WEB20", percentOff: 20, months: 3 });
+    assert.deepEqual([three.dueToday, three.discountedPayments, three.nextPayment, three.laterPayment], [31920, 2, 31920, 39900]);
+    assert.equal(quotePlan("automation-startup", "monthly", false, { code: "WEB20", percentOff: 20 }).discountedPayments, Infinity);
   });
 
   it("a fixed amount never takes more than the price, and a minimum is respected", () => {
-    assert.equal(quotePlan(stripeCharges[STARTUP], { code: "BIG", amountOff: 99999, months: 1 }).today, 0);
-    const below = quotePlan(stripeCharges[STARTUP], { code: "MIN", percentOff: 50, months: 1, minimum: 50000 });
-    assert.deepEqual([below.couponApplies, below.discount, below.today], [false, 0, 39900]);
+    assert.equal(quotePlan("automation-startup", "monthly", false, { code: "BIG", amountOff: 99999, months: 1 }).dueToday, 0);
+    const below = quotePlan("automation-startup", "monthly", false, { code: "MIN", percentOff: 50, months: 1, minimum: 50000 });
+    assert.deepEqual([below.couponApplies, below.discount, below.dueToday], [false, 0, 39900]);
+  });
+
+  it("the optional add-on of a plan paid once is a subscription of its own", () => {
+    const quote = quotePlan("website-basic", "monthly", true);
+    assert.deepEqual([quote.setup, quote.month, quote.dueToday], [30000, 4900, 34900]);
   });
 });
 
@@ -291,7 +300,7 @@ describe("opening a service plan's payment", () => {
     return { deps, sent };
   }
   const ask = (body: Record<string, unknown>, deps: PlanDeps) =>
-    openPlanPayment({ method: "POST", headers: { host: "www.eurodigi.ai" }, body: { orderId: "o1", plan: STARTUP, customer, expectedToday: 39900, page: "/services/ai-business-automation", ...body } }, deps);
+    openPlanPayment({ method: "POST", headers: { host: "www.eurodigi.ai" }, body: { orderId: "o1", plan: "automation-startup", customer, expectedToday: 39900, page: "/services/ai-business-automation", ...body } }, deps);
 
   it("opens the link's own payment, with the platform's details on it", async () => {
     const { deps, sent } = setUp();
@@ -310,15 +319,15 @@ describe("opening a service plan's payment", () => {
     assert.equal(params.metadata.attribution_id, "ATTR-1");
     assert.equal(params.metadata.referral_code, "RES-10001");
     assert.deepEqual(params.subscription_data.metadata, params.metadata);
-    assert.equal(params.success_url, "https://www.eurodigi.ai/services/ai-business-automation?paid={CHECKOUT_SESSION_ID}");
-    assert.equal(params.cancel_url, "https://www.eurodigi.ai/services/ai-business-automation");
+    assert.equal(params.success_url, "https://www.eurodigi.ai/services/ai-business-automation?session_id={CHECKOUT_SESSION_ID}");
+    assert.equal(params.cancel_url, "https://www.eurodigi.ai/services/ai-business-automation?cancelled=1&plan=automation-startup");
     assert.match(key, /^plan-[0-9a-f]{64}$/);
   });
 
   it("a plan paid once is a single payment, with no subscription details", async () => {
-    const once = { description: "AI Automated Chatbot", quantity: 1, price: { id: "price_chatbot", currency: "usd", unit_amount: 69700, recurring: null } };
-    const { deps, sent } = setUp({ findLink: async () => ({ link: { ...link, url: CHATBOT, customer_creation: "always" as const }, items: [once] }) }, { amount_subtotal: 69700 });
-    await ask({ plan: CHATBOT, expectedToday: 69700 }, deps);
+    const once = { description: "Basic Build", quantity: 1, price: { id: "price_website", currency: "usd", unit_amount: 30000, recurring: null } };
+    const { deps, sent } = setUp({ findLink: async () => ({ link: { ...link, url: WEBSITE, customer_creation: "always" as const }, items: [once] }) }, { amount_subtotal: 30000 });
+    await ask({ plan: "website-basic", expectedToday: 30000 }, deps);
     assert.equal(sent[0].params.mode, "payment");
     assert.equal(sent[0].params.subscription_data, undefined);
     assert.equal(sent[0].params.customer_creation, "always");
@@ -346,6 +355,8 @@ describe("opening a service plan's payment", () => {
   it("only the plans in the popup's list can be opened, and the details are checked", async () => {
     const { deps, sent } = setUp();
     await assert.rejects(ask({ plan: "https://buy.stripe.com/somethingElse" }, deps), (error: unknown) => error instanceof PaymentError && error.status === 422);
+    // A plan without a payment link is sold by api/payment/checkout only.
+    await assert.rejects(ask({ plan: "chatbot-whatsapp" }, deps), (error: unknown) => error instanceof PaymentError && error.status === 422);
     await assert.rejects(ask({ plan: "toString" }, deps), (error: unknown) => error instanceof PaymentError && error.status === 422);
     await assert.rejects(ask({ customer: { ...customer, email: "nope" } }, deps), (error: unknown) => error instanceof PaymentError && error.field === "email");
     assert.equal(sent.length, 0);
@@ -387,6 +398,6 @@ describe("opening a service plan's payment", () => {
   it("the page to return to cannot be pointed anywhere else", async () => {
     const { deps, sent } = setUp();
     await ask({ page: "//evil.example/x" }, deps);
-    assert.equal(sent[0].params.success_url, "https://www.eurodigi.ai/?paid={CHECKOUT_SESSION_ID}");
+    assert.equal(sent[0].params.success_url, "https://www.eurodigi.ai/?session_id={CHECKOUT_SESSION_ID}");
   });
 });

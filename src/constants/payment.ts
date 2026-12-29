@@ -1,25 +1,32 @@
 import type { MouseEvent } from "react";
+import { getPlan, type PlanId } from "../data/plans";
 
 export const PAYMENT_MODAL_EVENT = "eurodigital:open-payment-modal";
 
-export type PaymentItem = {
-  /** The service or product the plan belongs to, shown above the plan's name. */
-  category: string;
-  name: string;
-  /** The Stripe payment link that takes the payment. */
-  checkoutUrl: string;
+export type PaymentRequest = {
+  plan: PlanId;
+  withAddon?: boolean;
+  /** Something to tell the customer first. */
+  message?: string;
 };
 
-/** Spread on a link to Stripe, so that it opens the payment popup first:
-    <a href={checkoutUrl} {...paymentLink("AI Agent Talk Time", plan.name)}> */
-export function paymentLink(category: string, name: string) {
+export function openPaymentModal(request: PaymentRequest) {
+  window.dispatchEvent(new CustomEvent(PAYMENT_MODAL_EVENT, { detail: request }));
+}
+
+/** Spread on a "Buy now" link, so that it opens the payment popup:
+    <a {...paymentLink("talk-time-startup")}> */
+export function paymentLink(plan: PlanId) {
   const open = (event: MouseEvent<HTMLAnchorElement>) => {
     event.preventDefault();
-    const detail: PaymentItem = { category, name, checkoutUrl: event.currentTarget.href };
-    window.dispatchEvent(new CustomEvent(PAYMENT_MODAL_EVENT, { detail }));
+    openPaymentModal({ plan });
   };
 
+  const { link, page } = getPlan(plan);
+
   return {
+    // Followed only without the popup, for example in a new tab. The page then opens the popup itself.
+    href: link ?? `${page}?plan=${plan}`,
     onClick: open,
     // The middle mouse button would open Stripe in a new tab and skip the popup.
     onAuxClick: (event: MouseEvent<HTMLAnchorElement>) => {

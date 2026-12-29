@@ -13,8 +13,7 @@
  *   - Stripe takes one promotion code per payment: with a coupon, the referral gives no discount
  *     of its own (the partner is still credited).
  */
-import { industryPricing } from "../../src/data/industryPricing.js";
-import type { Coupon } from "../../src/utils/industryQuote.js";
+import { CURRENCY, type Coupon } from "../../src/utils/billing.js";
 import { attributeReferral, partnersConfigured, validateCoupon, validateReferral, type PartnerDiscount } from "./_partners.js";
 import { findStripeCode, PaymentError, type AppliedCoupon } from "./_stripe.js";
 
@@ -35,8 +34,8 @@ const live: CodeChecks = { partnersConfigured, findStripeCode, validateReferral,
 
 type Codes = { email: string; referralCode: string; couponCode: string };
 
-/** What the industry payment pages charge in. The service plans of the popup charge in "usd". */
-const PAGES_CURRENCY = industryPricing.currency.toLowerCase();
+/** What the payment pages and the popup charge in. */
+const PAGES_CURRENCY = CURRENCY.toLowerCase();
 
 /** A platform discount as the price calculation takes it. Platform coupons cover one payment. */
 function fromPlatform(discount: PartnerDiscount | null, currency: string, code: string, label?: string): Coupon | undefined {
