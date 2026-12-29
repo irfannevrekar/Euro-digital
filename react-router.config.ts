@@ -1,3 +1,5 @@
+import { rename, rmdir } from "node:fs/promises";
+import { join } from "node:path";
 import type { Config } from "@react-router/dev/config";
 import { industryPaths } from "./src/data/industries";
 import { regionalPaths } from "./src/data/regions";
@@ -31,5 +33,13 @@ export default {
     ...industryPaths,
     // Payment pages under /payment/<slug>.
     ...industryPaymentPaths,
+    // The "Page not found" page; buildEnd puts it where the host looks for it.
+    "/404",
   ],
+  async buildEnd({ reactRouterConfig }) {
+    // Vercel shows a 404.html at the top of the site, with status 404, for every address that does not exist.
+    const site = join(reactRouterConfig.buildDirectory, "client");
+    await rename(join(site, "404", "index.html"), join(site, "404.html"));
+    await rmdir(join(site, "404"));
+  },
 } satisfies Config;
