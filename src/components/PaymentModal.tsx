@@ -4,6 +4,7 @@ import {
   useRef,
   useState,
   useSyncExternalStore,
+  type FocusEvent,
   type FormEvent,
   type InputHTMLAttributes,
   type MouseEvent,
@@ -14,8 +15,9 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { X } from "lucide-react";
 import { openPaymentModal, PAYMENT_MODAL_EVENT, type PaymentRequest } from "../constants/payment";
 import { getPlan, isPlanId, type Plan } from "../data/plans";
-import { describeRenewal, formatPrice, priceSubscription, type BillingCycle, type Quote } from "../utils/billing";
+import { CURRENCY, describeRenewal, formatPrice, priceSubscription, type BillingCycle, type Coupon, type Quote } from "../utils/billing";
 import type { Customer } from "../utils/checkoutCustomer";
+import { readLinkCodes } from "../utils/linkCodes";
 import { newOrderId, PaymentRequestError, postPayment } from "../utils/paymentApi";
 import { quotePlan } from "../utils/planQuote";
 import BillingToggle from "./billing/BillingToggle";
@@ -29,7 +31,10 @@ import PaymentResult from "./checkout/PaymentResult";
 type FieldName = "email" | "name" | "company" | "mobile" | "referral" | "coupon";
 type Notes = Partial<Record<FieldName, string>>;
 
-const CODE_NOTE = "Codes can't be applied online yet.";
+/** Shown under a code from the first letter typed until the answer is in. */
+const CHECKING = "Checking…";
+/** How long after the last letter a code is looked up. */
+const TYPING_PAUSE = 500;
 
 /** What api/payment calls each field. */
 const customerFields: Partial<Record<keyof Customer, FieldName>> = {
@@ -38,7 +43,28 @@ const customerFields: Partial<Record<keyof Customer, FieldName>> = {
   company: "company",
   phone: "mobile",
   referralCode: "referral",
+  couponCode: "coupon",
 };
+
+const isEmail = (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+
+/** The form as api/payment takes it. */
+const readCustomer = (form: HTMLFormElement) => {
+  const value = readForm(form);
+  return Object.fromEntries(Object.entries(customerFields).map(([name, field]) => [name, value(field)])) as Customer;
+};
+
+const codesKey = ({ email, referralCode, couponCode }: Customer) => `${email}|${referralCode}|${couponCode}`.toUpperCase();
+const checkingNotes = ({ referralCode, couponCode }: Customer): Notes => ({
+  referral: referralCode ? CHECKING : undefined,
+  coupon: couponCode ? CHECKING : undefined,
+});
+
+/** What the server says about the typed referral code and coupon code. */
+type CodesAnswer = { coupon?: Coupon; referral?: { valid: boolean; message: string; moveToCoupon?: boolean } };
+
+/** What came of it: go on or not, the discount, and the field to point at. */
+type CodesResult = { ok: boolean; coupon?: Coupon; field?: FieldName };
 
 function readForm(form: HTMLFormElement) {
   const data = new FormData(form);
@@ -50,7 +76,7 @@ function findErrors(form: HTMLFormElement): Notes {
   const digits = value("mobile").replace(/\D/g, "").length;
   const errors: Notes = {};
 
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value("email"))) {
+  if (!isEmail(value("email"))) {
     errors.email = "Enter a valid email address.";
   }
   if (value("name").length < 2) {
@@ -68,11 +94,13 @@ type FieldProps = InputHTMLAttributes<HTMLInputElement> & {
   label: string;
   error?: string;
   note?: string;
+  /** Good news under the field: who referred the customer, the coupon that was applied. */
+  good?: string;
 };
 
-function Field({ name, label, error, note, ...input }: FieldProps) {
+function Field({ name, label, error, note, good, ...input }: FieldProps) {
   const id = `payment-${name}`;
-  const message = error ?? note;
+  const message = error ?? good ?? note;
 
   return (
     <div className="grid min-w-0 content-start gap-1.5">
@@ -91,7 +119,7 @@ function Field({ name, label, error, note, ...input }: FieldProps) {
       <p
         id={`${id}-note`}
         aria-live="polite"
-        className={`text-[0.8125rem] leading-[1.45] empty:hidden ${error ? "text-red-700" : "text-slate-500"}`}
+        className={`text-[0.8125rem] leading-[1.45] empty:hidden ${error ? "text-red-700" : good ? "font-medium text-green-700" : "text-slate-500"}`}
       >
         {message}
       </p>
@@ -105,9 +133,10 @@ type SummaryProps = {
   withAddon: boolean;
   onAddonChange: (withAddon: boolean) => void;
   quote: Quote;
+  coupon?: Coupon;
 };
 
-function Summary({ plan, cycle, withAddon, onAddonChange, quote }: SummaryProps) {
+function Summary({ plan, cycle, withAddon, onAddonChange, quote, coupon }: SummaryProps) {
   const { addon, monthly, setup, separateFee } = plan;
   const hasSubscription = Boolean(monthly) || withAddon;
 
@@ -135,7 +164,7 @@ function Summary({ plan, cycle, withAddon, onAddonChange, quote }: SummaryProps)
         </div>
       )}
       <div className="mt-1">
-        <OrderTotals quote={quote} setupLabel={setup?.label} hasNextPayment={hasSubscription} />
+        <OrderTotals quote={quote} coupon={coupon} setupLabel={setup?.label} hasNextPayment={hasSubscription} />
       </div>
       <div className="mt-1 grid gap-1 text-[0.8125rem] leading-normal text-slate-500">
         <p>{hasSubscription ? describeRenewal(quote, setup?.label) : "One-time payment. This card is not charged again."}</p>
@@ -238,11 +267,19 @@ function PaymentModal() {
   const opening = useRef(false);
   const failTimer = useRef(0);
   const orderId = useRef("");
+  const formRef = useRef<HTMLFormElement>(null);
+  /** The email and codes the server was last asked about. */
+  const asked = useRef("");
+  const typingTimer = useRef(0);
+  /** The last answer about the codes, and what it was an answer to. */
+  const answered = useRef<{ key: string; result: CodesResult } | null>(null);
   const [request, setRequest] = useState<PaymentRequest | null>(null);
   const [withAddon, setWithAddon] = useState(false);
   const [busy, setBusy] = useState(false);
   const [errors, setErrors] = useState<Notes>({});
-  const [codeNotes, setCodeNotes] = useState<Notes>({});
+  const [goodNotes, setGoodNotes] = useState<Notes>({});
+  const [checking, setChecking] = useState<Notes>({});
+  const [coupon, setCoupon] = useState<Coupon>();
   const [problem, setProblem] = useState("");
 
   const reset = useCallback(() => {
@@ -268,8 +305,78 @@ function PaymentModal() {
       window.removeEventListener(PAYMENT_MODAL_EVENT, open);
       window.removeEventListener("pageshow", reset);
       window.clearTimeout(failTimer.current);
+      window.clearTimeout(typingTimer.current);
     };
   }, [reset]);
+
+  /** Asks the server who the referral code belongs to and what the codes take off. */
+  const checkCodes = async (form: HTMLFormElement): Promise<CodesResult> => {
+    window.clearTimeout(typingTimer.current);
+    const values = readCustomer(form);
+    if (!values.referralCode && !values.couponCode) {
+      setChecking({});
+      return { ok: true };
+    }
+    const key = codesKey(values);
+    asked.current = key;
+    setChecking(checkingNotes(values));
+
+    try {
+      const found = await postPayment<CodesAnswer>("coupon", {
+        email: isEmail(values.email) ? values.email : "",
+        referralCode: values.referralCode,
+        couponCode: values.couponCode,
+        currency: CURRENCY.toLowerCase(),
+      });
+      // The form may have been edited while the answer was on its way.
+      if (codesKey(readCustomer(form)) !== key) return { ok: false };
+
+      // A coupon typed in the referral field belongs in the coupon field.
+      if (found.referral?.moveToCoupon) {
+        (form.elements.namedItem("coupon") as HTMLInputElement).value = values.referralCode;
+        (form.elements.namedItem("referral") as HTMLInputElement).value = "";
+        return checkCodes(form);
+      }
+
+      const wrongReferral = found.referral && !found.referral.valid
+        ? `${found.referral.message} Correct it, or clear the field to continue.`
+        : undefined;
+      setCoupon(found.coupon);
+      setGoodNotes({
+        referral: found.referral?.valid ? found.referral.message : undefined,
+        coupon: values.couponCode && found.coupon ? `Coupon ${found.coupon.code} applied.` : undefined,
+      });
+      setErrors((current) => ({ ...current, coupon: undefined, referral: wrongReferral }));
+      setChecking({});
+      const result: CodesResult = { ok: !wrongReferral, coupon: found.coupon, field: "referral" };
+      answered.current = { key, result };
+      return result;
+    } catch (error) {
+      const field = customerFields[(error as PaymentRequestError).field as keyof Customer] === "referral" ? "referral" : "coupon";
+      if (codesKey(readCustomer(form)) === key) {
+        setChecking({});
+        setCoupon(undefined);
+        setGoodNotes({});
+        setErrors((current) => ({ ...current, [field]: (error as Error).message }));
+      }
+      return { ok: false, field };
+    }
+  };
+
+  // Each time the popup opens, the codes in it are checked again. The first time, a partner's
+  // link has filled them in: /services/ai-agent-talk-time?ref=RES-10001.
+  useEffect(() => {
+    asked.current = "";
+    answered.current = null;
+    orderId.current = "";
+    window.clearTimeout(typingTimer.current);
+    setCoupon(undefined);
+    setGoodNotes({});
+    setChecking({});
+    if (request && formRef.current) void checkCodes(formRef.current);
+    // Only when another plan is opened.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [request]);
 
   // The page address names a plan: either a "Buy now" link was opened in a new tab, or the customer is
   // back from Stripe without paying and sees the same choices again.
@@ -296,14 +403,35 @@ function PaymentModal() {
   // A payment link knows only its plan by the month, without the add-on. Everything else is opened by
   // api/payment, which also takes over the monthly plans once it has a Stripe key.
   const link = !hasSubscription || (cycle === "monthly" && !withAddon && !__STRIPE_READY__) ? plan.link : undefined;
-  const quote = quotePlan(request.plan, cycle, withAddon);
+  const quote = quotePlan(request.plan, cycle, withAddon, coupon);
+  const linked = readLinkCodes(search);
 
   const clearError = (event: FormEvent<HTMLFormElement>) => {
-    const { name, value } = event.target as HTMLInputElement;
+    const { name } = event.target as HTMLInputElement;
     setErrors((current) => ({ ...current, [name]: undefined }));
-    if (name === "referral" || name === "coupon") {
-      setCodeNotes((current) => ({ ...current, [name]: value.trim() ? CODE_NOTE : undefined }));
-    }
+    if (name !== "referral" && name !== "coupon") return;
+
+    // Either code changes what the other is worth, so both are checked again: a moment after
+    // the last letter, without waiting for the customer to leave the field.
+    const form = event.currentTarget;
+    asked.current = "";
+    answered.current = null;
+    setCoupon(undefined);
+    setGoodNotes({});
+    setErrors((current) => ({ ...current, referral: undefined, coupon: undefined }));
+    setChecking(checkingNotes(readCustomer(form)));
+    window.clearTimeout(typingTimer.current);
+    typingTimer.current = window.setTimeout(() => {
+      if (!opening.current) void checkCodes(form);
+    }, TYPING_PAUSE);
+  };
+
+  /** Leaving a code checks it at once. So does a changed email: some coupons are made for one customer. */
+  const leaveField = (event: FocusEvent<HTMLFormElement>) => {
+    const { name } = event.target as unknown as HTMLInputElement;
+    const form = event.currentTarget;
+    if (opening.current || !["referral", "coupon", "email"].includes(name)) return;
+    if (asked.current !== codesKey(readCustomer(form))) void checkCodes(form);
   };
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
@@ -332,23 +460,41 @@ function PaymentModal() {
     opening.current = true;
     setBusy(true);
 
-    let url = link;
-    if (!url) {
-      const value = readForm(form);
-      orderId.current ||= newOrderId();
-      try {
-        const answer = await postPayment<{ url: string }>("checkout", {
-          orderId: orderId.current,
-          plan: request.plan,
-          cycle,
-          withAddon,
-          customer: Object.fromEntries(Object.entries(customerFields).map(([name, field]) => [name, value(field)])),
-          expectedTotal: quote.dueToday,
-        });
-        url = answer.url;
-      } catch (error) {
-        const { message, field } = error as PaymentRequestError;
-        const wrong = customerFields[field as keyof Customer];
+    // Codes already answered for are not asked about again: api/payment settles them itself and
+    // refuses the order if the total it finds differs from the one shown here.
+    window.clearTimeout(typingTimer.current);
+    const customer = readCustomer(form);
+    const codes = answered.current?.key === codesKey(customer) ? answered.current.result : await checkCodes(form);
+    if (!codes.ok) {
+      opening.current = false;
+      setBusy(false);
+      (form.elements.namedItem(codes.field ?? "coupon") as HTMLInputElement).focus();
+      return;
+    }
+    const total = quotePlan(request.plan, cycle, withAddon, codes.coupon);
+    if (codes.coupon && !total.couponApplies) {
+      reset();
+      showErrors({ coupon: "This plan is below the minimum for this coupon code." });
+      return;
+    }
+
+    // The same number goes with every try from this popup, so an order is only ever opened once.
+    orderId.current ||= newOrderId();
+    let url: string;
+    try {
+      // A plan that goes to its payment link is opened by api/payment/plan: the link's own payment,
+      // with the discount and with who referred the customer. Everything else by api/payment/checkout.
+      const answer = link
+        ? await postPayment<{ url: string }>("plan", { orderId: orderId.current, plan: request.plan, customer, expectedToday: total.dueToday, page: pathname })
+        : await postPayment<{ url: string }>("checkout", { orderId: orderId.current, plan: request.plan, cycle, withAddon, customer, expectedTotal: total.dueToday });
+      url = answer.url;
+    } catch (error) {
+      const { message, field, status } = error as PaymentRequestError;
+      const wrong = customerFields[field as keyof Customer];
+      if (link && !wrong && total.discount === 0 && (status === undefined || status === 502)) {
+        // The payment service is away and no discount is owed: the plan's Stripe link takes the same payment.
+        url = link;
+      } else {
         reset();
         if (wrong) showErrors({ [wrong]: message });
         else setProblem(message);
@@ -362,7 +508,7 @@ function PaymentModal() {
 
   return (
     <PaymentDialog titleId="payment-title" openFor={request}>
-      <form noValidate onSubmit={submit} onInput={clearError} className="flex min-h-0 w-full flex-col">
+      <form ref={formRef} noValidate onSubmit={submit} onInput={clearError} onBlur={leaveField} className="flex min-h-0 w-full flex-col">
         <header className="flex shrink-0 items-start justify-between gap-4 border-b border-slate-200 px-5 pb-3.5 pt-4 sm:px-6 sm:pb-4 sm:pt-5">
           <div className="min-w-0">
             <p className="mb-0.5 text-xs font-bold uppercase tracking-[0.14em] text-blue-700">
@@ -397,8 +543,8 @@ function PaymentModal() {
             <Field name="company" label="Company" type="text" autoComplete="organization" maxLength={120} />
             <Field name="mobile" label="Mobile number" type="tel" inputMode="tel" autoComplete="tel" maxLength={40} placeholder="+971 50 123 4567" required error={errors.mobile} />
             <div className="grid gap-3.5 border-t border-slate-200 pt-3.5 min-[420px]:grid-cols-2">
-              <Field name="referral" label="Referral code" type="text" autoComplete="off" autoCapitalize="characters" spellCheck={false} maxLength={40} note={codeNotes.referral} />
-              <Field name="coupon" label="Coupon code" type="text" autoComplete="off" autoCapitalize="characters" spellCheck={false} maxLength={40} note={codeNotes.coupon} />
+              <Field name="referral" label="Referral code" type="text" autoComplete="off" autoCapitalize="characters" spellCheck={false} maxLength={40} defaultValue={linked.referralCode} error={errors.referral} good={goodNotes.referral} note={checking.referral} />
+              <Field name="coupon" label="Coupon code" type="text" autoComplete="off" autoCapitalize="characters" spellCheck={false} maxLength={40} defaultValue={linked.couponCode} error={errors.coupon} good={goodNotes.coupon} note={checking.coupon} />
             </div>
           </div>
 
@@ -410,6 +556,7 @@ function PaymentModal() {
                 withAddon={withAddon}
                 onAddonChange={setWithAddon}
                 quote={quote}
+                coupon={coupon}
               />
             </div>
             <p role="alert" className="rounded-[0.625rem] bg-red-50 px-3.5 py-3 text-sm leading-normal text-red-800 empty:hidden">

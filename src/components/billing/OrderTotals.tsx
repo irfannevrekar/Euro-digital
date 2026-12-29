@@ -26,7 +26,7 @@ const row = (label: string, value: string, { className = "", labelTone = "text-s
 function OrderTotals({ quote, coupon, setupLabel = "One-time setup", bundlePercent, hasNextPayment = true }: OrderTotalsProps) {
   const { interval, discountedPayments } = quote;
   const isYearly = quote.cycle === "yearly";
-  const couponLabel = `Coupon ${coupon?.code}${coupon?.percentOff ? ` (−${coupon.percentOff}%)` : ""}`;
+  const couponLabel = `${coupon?.label ?? `Coupon ${coupon?.code}`}${coupon?.percentOff ? ` (−${coupon.percentOff}%)` : ""}`;
   const later = (label: string, cents: number) => row(label, `${formatCents(cents)} per ${interval}`, { className: "text-[0.8125rem]" });
 
   return (

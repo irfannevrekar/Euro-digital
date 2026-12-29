@@ -18,7 +18,7 @@ function ClosingSection({ industry, visuals }: { industry: IndustryItem; visuals
       </div>
       <Motif emblem={visuals.emblem} className="inset-0 text-white opacity-[0.06] [mask-image:linear-gradient(to_right,black,transparent_60%)]" />
 
-      <div className="relative mx-auto max-w-7xl px-6 pb-16 pt-6 md:px-12 md:py-28 lg:py-32">
+      <div data-agent-id="book-demo" className="relative mx-auto max-w-7xl px-6 pb-16 pt-6 md:px-12 md:py-28 lg:py-32">
         <div className="max-w-2xl md:w-3/5 lg:w-auto">
           <h2 className="text-balance text-3xl font-bold leading-tight tracking-tight md:text-5xl md:leading-[1.1]"><Unbroken text={industry.ctaHeading} /></h2>
           <p className="mt-5 max-w-xl text-lg leading-8 text-slate-200 md:text-xl">{industry.ctaDescription}</p>

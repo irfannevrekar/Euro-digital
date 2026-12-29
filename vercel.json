@@ -5,10 +5,58 @@
   "installCommand": "npm install",
   "framework": "vite",
   "cleanUrls": true,
-  "rewrites": [
+  "regions": ["bom1"],
+  "functions": {
+    "api/voice/speak.ts": {
+      "supportsCancellation": true
+    }
+  },
+  "redirects": [
+    {
+      "source": "/payment",
+      "destination": "/services/industry-specific",
+      "permanent": false
+    },
+    {
+      "source": "/payment/",
+      "destination": "/services/industry-specific",
+      "permanent": false
+    },
     {
       "source": "/login",
-      "destination": "/__spa-fallback"
+      "destination": "/account/login",
+      "permanent": false
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/account",
+      "destination": "https://partner.edbizsol.com/account"
+    },
+    {
+      "source": "/account/:path*",
+      "destination": "https://partner.edbizsol.com/account/:path*"
+    },
+    {
+      "source": "/_next/:path*",
+      "destination": "https://partner.edbizsol.com/_next/:path*"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "missing": [
+        {
+          "type": "host",
+          "value": "(www\\.)?eurodigi\\.ai"
+        }
+      ],
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
     }
   ]
 }

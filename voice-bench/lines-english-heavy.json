@@ -1,0 +1,8 @@
+{
+ "heavy_roman": "Actually hamari sales team ka follow-up process poori tarah automated hai, aur marketing campaigns ke leads directly CRM dashboard mein update hote hain. Basically aapko manually kuch nahi karna padta.",
+ "heavy_mixed": "Actually हमारी sales team का follow-up process पूरी तरह automated है, और marketing campaigns के leads directly CRM dashboard में update होते हैं। Basically आपको manually कुछ नहीं करना पड़ता।",
+ "heavy_hindi_first": "देखिए, हमारी sales team का follow-up process पूरी तरह automated है, और marketing campaigns के leads सीधे CRM dashboard में update होते हैं। मतलब आपको ख़ुद कुछ नहीं करना पड़ता।",
+ "english_plain": "Yes, it works with Salesforce. We connect to your CRM through integrations, APIs or webhooks, so your team does not have to change anything.",
+ "english_hindi_start": "जी हाँ, it works with Salesforce. We connect to your CRM through integrations, APIs or webhooks, so your team does not have to change anything.",
+ "english_indian_wording": "Yes yes, it works with Salesforce only. Basically we connect to your CRM through integrations, APIs or webhooks, so your team need not change anything, no?"
+}

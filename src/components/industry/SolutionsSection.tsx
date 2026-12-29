@@ -57,7 +57,7 @@ function Solution({ solution, call, visual, visuals, index }: SolutionProps) {
   const label = `text-xs font-bold uppercase tracking-[0.16em] ${dark ? "text-cyan-300" : "text-slate-500"}`;
 
   return (
-    <article className={dark ? "bg-(--ind-navy) text-white" : index === 2 ? "bg-white" : ""}>
+    <article data-agent-id={`solution-${index + 1}`} className={dark ? "bg-(--ind-navy) text-white" : index === 2 ? "bg-white" : ""}>
       <div className={`mx-auto max-w-7xl px-6 md:px-12 ${index === 0 ? "pb-16 pt-12 md:pb-24" : "py-16 md:py-24"}`}>
         <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
           <div className={artFirst ? "lg:order-2" : ""}>
@@ -122,7 +122,7 @@ function Solution({ solution, call, visual, visuals, index }: SolutionProps) {
 function SolutionsSection({ industry, visuals }: { industry: IndustryItem; visuals: IndustryVisuals }) {
   return (
     <section id="solutions-in-detail" className="scroll-mt-24 bg-slate-50">
-      <div className="mx-auto max-w-7xl px-6 pt-16 md:px-12 md:pt-24">
+      <div data-agent-id="solutions" className="mx-auto max-w-7xl px-6 pt-16 md:px-12 md:pt-24">
         <SectionHeading eyebrow="What we build for you" title="Three solutions, set up, trained and managed by our team" wide />
       </div>
       {industry.solutions.map((solution, index) => (

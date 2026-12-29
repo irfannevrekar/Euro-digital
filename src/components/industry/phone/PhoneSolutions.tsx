@@ -134,7 +134,7 @@ function PhoneSolutions({ industry, visuals }: { industry: IndustryItem; visuals
   };
 
   return (
-    <section id="solutions-in-detail" className="-scroll-mt-20 flow-root overflow-clip bg-slate-50 px-5 pt-12">
+    <section id="solutions-in-detail" data-agent-id="solutions" className="-scroll-mt-20 flow-root overflow-clip bg-slate-50 px-5 pt-12">
       <PhoneHeading eyebrow="What we build for you" title="Three solutions, set up, trained and managed by our team" />
 
       <div ref={start} className="mt-4" aria-hidden="true" />
@@ -187,7 +187,7 @@ function PhoneSolutions({ industry, visuals }: { industry: IndustryItem; visuals
           {/* Three rows shared by all solutions: the tallest title and picture set the size, so every card is the same. */}
           <div data-row className="grid w-max auto-cols-[calc(100cqw-3.5rem)] grid-flow-col grid-rows-[auto_auto_auto] gap-x-2 pl-5 pr-9">
             {solutions.map((solution, index) => (
-              <div key={solution.number} role="tabpanel" id={`${id}-panel-${index}`} aria-labelledby={`${id}-tab-${index}`} inert={index !== resting} className="row-span-3 grid grid-rows-subgrid pt-4">
+              <div key={solution.number} role="tabpanel" data-agent-id={`solution-${index + 1}`} id={`${id}-panel-${index}`} aria-labelledby={`${id}-tab-${index}`} inert={index !== resting} className="row-span-3 grid grid-rows-subgrid pt-4">
                 <PanelContent industry={industry} visuals={visuals} index={index} />
               </div>
             ))}
