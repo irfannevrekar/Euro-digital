@@ -7,6 +7,7 @@ import {
   DirectionalLight,
   Group,
   HemisphereLight,
+  MathUtils,
   Mesh,
   MeshBasicMaterial,
   MeshPhysicalMaterial,
@@ -28,6 +29,7 @@ import {
 import type { AgentState } from "../realtime/client";
 import { drawBadge, drawFace, type FaceUniforms } from "./face";
 import { handGeometries } from "./hand";
+import { keepClear } from "./clear";
 import { armShape, Limb, seamGeometry, sewSkin, skinUniforms, type SkinUniforms } from "./limb";
 import { closedMouth, type MouthShape } from "./mouth";
 import { inStudio, satin } from "./studio";
@@ -92,6 +94,14 @@ class Swing {
     }
     return this.value;
   }
+  /** Something is in the way: it is moved by this much, and slides along instead of pressing on. */
+  slide(by: Vector3): void {
+    this.value.add(by);
+    const long = by.length();
+    const against = long > 0 ? this.velocity.dot(by) / long : 0;
+    // A light touch slows it a little, a firm one stops it.
+    if (against < 0) this.velocity.addScaledVector(by, (-against / long) * Math.min(1, long / 0.05));
+  }
 }
 
 /** Slow, uneven movement that never repeats visibly. */
@@ -145,7 +155,7 @@ const poses: Record<AgentState, Pose> = {
   idle: { ...rest, left: [-1.44, -0.38, 0.62], leftTurn: [0, 1.8, 1.27], leftDrop: 0.4, right: [1.36, -0.2, 0.56], rightTurn: [-0.25, -0.9, -1.15] },
   connecting: { ...rest, left: [-0.5, -0.5, 0.98], right: [0.5, -0.5, 0.98], leftTurn: [0.2, 0.9, -0.5], rightTurn: [0.2, -0.9, 0.5], headNod: -0.05, smile: 0.5, eyes: 1.05 },
   reconnecting: { ...rest, headTilt: 0.1, look: [0.5, 0.6], smile: 0.2, eyes: 0.95 },
-  listening: { ...rest, right: [1.29, 0.78, 0.5], rightTurn: [0.1, -0.7, 0.3], lean: 0.1, headTilt: -0.13, headNod: 0.05, smile: 0.7, eyes: 1.08 },
+  listening: { ...rest, right: [1.55, 0.67, 0.36], rightTurn: [0.05, -0.9, 0.14], lean: 0.1, headTilt: -0.13, headNod: 0.05, smile: 0.7, eyes: 1.08 },
   thinking: { ...rest, right: [0.46, 0.27, 1.04], rightTurn: [-0.15, -0.3, 0.55], left: [-0.62, -0.62, 0.9], leftTurn: [0.4, 1, -0.9], headTilt: 0.12, headTurn: -0.12, headNod: -0.08, look: [-0.75, 0.95], smile: 0.25, eyes: 0.92 },
   working: { ...rest, right: [1.42, 0.28, 0.6], rightTurn: [-0.2, -0.6, -0.55], headTurn: 0.2, look: [0.6, -0.1], smile: 0.9, eyes: 1 },
   speaking: { ...rest, left: [-1.08, -0.38, 0.84], right: [1.08, -0.38, 0.84], leftTurn: [-0.5, 0.5, 0.7], rightTurn: [-0.5, -0.5, -0.7], lean: 0.05, smile: 0.62 },
@@ -454,9 +464,15 @@ export class Character {
         arm.turn.target.z -= arm.side * talking * 0.3 * lead;
       }
       if (greeting && !left) {
-        arm.at.target.set(1.5, 0.66 + Math.sin(time * 9) * 0.03, 0.42);
-        arm.turn.target.set(0.05, -0.1, -0.1 + Math.sin(time * 9) * 0.42);
+        arm.at.target.set(1.5, 0.5 + Math.sin(time * 9) * 0.03, 0.45);
+        arm.turn.target.set(0.05, -0.1, -0.3 + Math.sin(time * 9) * 0.42);
       }
+      // From one side of the head to the front of it, or back: in an arc below the face, not straight across.
+      const { value, target } = arm.at;
+      const across = MathUtils.smoothstep(Math.abs(target.x - value.x), 0.2, 0.9) * MathUtils.smoothstep(Math.max(target.y, value.y), 0.05, 0.4);
+      target.y -= across * 0.45;
+      target.z += across * 0.4;
+      target.x += arm.side * across * 0.4;
       this.reach(arm, dt);
     }
 
@@ -481,9 +497,17 @@ export class Character {
     const hand = scratch.b.copy(arm.at.step(dt));
     const turn = arm.turn.step(dt);
     const line = scratch.c.copy(hand).sub(from);
-    const far = Math.min(line.length(), (upperArm + lowerArm) * 0.995);
+    let far = Math.min(line.length(), (upperArm + lowerArm) * 0.995);
     line.normalize();
     hand.copy(from).addScaledVector(line, far);
+    // Never through the head, wherever the head turns meanwhile: the hand slides around it.
+    const before = scratch.d.copy(hand);
+    if (keepClear(hand, arm.hand.quaternion, arm.side, this.headGroup, head, from, (upperArm + lowerArm) * 0.995)) {
+      arm.at.slide(before.sub(hand).negate());
+      line.copy(hand).sub(from);
+      far = line.length();
+      line.divideScalar(far);
+    }
     // The elbow hangs down, out and a little back.
     const cos = (upperArm * upperArm + far * far - lowerArm * lowerArm) / (2 * upperArm * far);
     const along = upperArm * Math.min(1, Math.max(-1, cos));
