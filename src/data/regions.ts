@@ -188,7 +188,7 @@ export const regions: Region[] = [
     hreflang: "en-AU",
     country: "AU",
     image: "/presence/australia.jpg",
-    imageAlt: "Sydney Harbour Bridge across the harbour",
+    imageAlt: "Sydney Opera House on the harbour in bright daylight",
     home: {
       heading: "AI Automation Services in Australia",
       paragraphs: [
@@ -213,7 +213,7 @@ export const regions: Region[] = [
     hreflang: "en-NZ",
     country: "NZ",
     image: "/presence/new-zealand.jpg",
-    imageAlt: "Auckland skyline with the Sky Tower, seen from the water",
+    imageAlt: "Red Wellington cable car above the city and the harbour",
     home: {
       heading: "AI Automation Services in New Zealand",
       paragraphs: [
