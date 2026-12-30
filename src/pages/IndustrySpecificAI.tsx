@@ -6,6 +6,7 @@ import { phoneTitle } from "../components/industry/phone/headingSize";
 import SmallPicture from "../components/phone/SmallPicture";
 import { getFAQsByServiceId } from "../data/faqData";
 import ServiceHeroVideo from "../components/ServiceHeroVideo";
+import { CONSULTATION_BOOKING_URL } from "../constants/booking";
 import { industries, industryPath } from "../data/industries";
 
 function IndustrySpecificAI() {
@@ -14,7 +15,7 @@ function IndustrySpecificAI() {
       <ServiceHeroVideo
         videoUrl="https://player.mediadelivery.net/play/661416/78158008-7515-443f-a183-a54a8d3b3a3f"
         overlayTitle="Ready to Explore Industry Specific AI?"
-        ctaLink="https://link.quickadpro.com/widget/bookings/web-booking-euro"
+        ctaLink={CONSULTATION_BOOKING_URL}
         thumbnail="/servicesImages/industry-specific-ai-thumbnail.webp"
       />
 

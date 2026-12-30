@@ -3,7 +3,7 @@ import type { ComponentProps, MouseEvent, ReactNode } from "react";
 import FAQ from "../components/FAQ";
 import { getFAQsByServiceId } from "../data/faqData";
 import ServiceHeroVideo from "../components/ServiceHeroVideo";
-import { openBookingModal } from "../constants/booking";
+import { CONSULTATION_BOOKING_URL, openBookingModal } from "../constants/booking";
 import { phoneTitle } from "../components/industry/phone/headingSize";
 import { usePhoneLayout } from "../components/industry/phone/usePhoneLayout";
 import { useFold } from "../components/phone/foldContext";
@@ -162,7 +162,7 @@ function AIAutomatedChatbot() {
       <ServiceHeroVideo
         videoUrl={videoUrl}
         overlayTitle="Ready to Automate Your Business?"
-        ctaLink="https://crm.eurodigital.ae/widget/bookings/web-booking-euro"
+        ctaLink={CONSULTATION_BOOKING_URL}
       />
       {/* Service Content */}
       <section

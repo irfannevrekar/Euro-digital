@@ -1,6 +1,4 @@
-export const BOOKING_URL =
-  "https://crm.eurodigital.ae/widget/bookings/web-booking-euro";
-
+/** The one booking calendar of the website: every booking button and the contact page use it. */
 export const CONSULTATION_BOOKING_URL =
   "https://api.edcrm.ai/widget/bookings/euro-digital-marketing";
 
