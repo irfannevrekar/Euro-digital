@@ -188,7 +188,7 @@ export const regions: Region[] = [
     hreflang: "en-AU",
     country: "AU",
     image: "/presence/australia.jpg",
-    imageAlt: "Sydney Opera House on the harbour in bright daylight",
+    imageAlt: "Sydney Harbour Bridge and the city on a sunny day",
     home: {
       heading: "AI Automation Services in Australia",
       paragraphs: [
