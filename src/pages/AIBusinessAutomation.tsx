@@ -6,7 +6,7 @@ import { CONSULTATION_BOOKING_URL, openBookingModal } from "../constants/booking
 import { phoneTitle } from "../components/industry/phone/headingSize";
 import PhoneRow from "../components/phone/PhoneRow";
 import PlanOffer from "../components/PlanOffer";
-import { paymentLink } from "../constants/payment";
+import { usePaymentLink } from "../context/usePaymentLink";
 import BillingSelector from "../components/billing/BillingSelector";
 import { RecurringNote, SubscriptionPrice, YearlySaving } from "../components/billing/SubscriptionPrice";
 import { plans } from "../data/plans";
@@ -14,6 +14,7 @@ import { plans } from "../data/plans";
 const offer = "Save up to 35% when you add AI Digital Marketing & Business Promotion.";
 
 function AIBusinessAutomation() {
+  const paymentLink = usePaymentLink();
   const serviceData = {
     id: "ai-business-automation",
     title: "AI Business Automation",

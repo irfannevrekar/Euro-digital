@@ -1,5 +1,5 @@
 import { LoaderCircle, Lock, ShieldCheck } from "lucide-react";
-import { Link } from "react-router-dom";
+import Link from "../region/Link";
 import { industryPricing } from "../../data/industryPricing";
 import type { IndustryItem } from "../../data/industries";
 import { describeRenewal, formatCents, formatPrice, intervalOf, priceSubscription, type BillingCycle, type Coupon, type Quote } from "../../utils/billing";

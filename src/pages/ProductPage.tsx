@@ -8,7 +8,7 @@ import { phoneTitle } from "../components/industry/phone/headingSize";
 import PhoneFold from "../components/phone/PhoneFold";
 import PhoneRow from "../components/phone/PhoneRow";
 import { CONSULTATION_BOOKING_URL as bookingUrl, openBookingModal } from "../constants/booking";
-import { paymentLink } from "../constants/payment";
+import { usePaymentLink } from "../context/usePaymentLink";
 import BillingSelector from "../components/billing/BillingSelector";
 import { RecurringNote, RegularPrice, SubscriptionPrice, YearlySaving } from "../components/billing/SubscriptionPrice";
 import { getPlan, type Plan, type PlanId } from "../data/plans";
@@ -1505,6 +1505,7 @@ function ProductPage({
   pricingTitle = "Pricing",
   pricingSubtitle,
 }: ProductPageProps) {
+  const paymentLink = usePaymentLink();
   const faqs = useMemo(() => (showFAQs ? getFAQsByServiceId(id) : undefined), [showFAQs, id]);
 
   return (

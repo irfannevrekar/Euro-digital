@@ -124,6 +124,17 @@ describe("the website's checkout, with the Partners platform connected", () => {
     assert.deepEqual([asked[0].json!.code, asked[0].json!.customerEmail], ["RES-10001", "buyer@example.com"]);
   });
 
+  it("a customer from a regional website comes back to that website", async () => {
+    const plan = await post({ plan: "chatbot-whatsapp", cycle: "monthly", expectedTotal: 69700, region: "india" });
+    assert.equal(plan.session!.get("success_url"), "https://www.eurodigi.ai/india/services/ai-automated-chatbot?session_id={CHECKOUT_SESSION_ID}");
+    assert.match(plan.session!.get("cancel_url")!, /^https:\/\/www\.eurodigi\.ai\/india\/services\/ai-automated-chatbot\?cancelled=1&plan=chatbot-whatsapp/);
+
+    // Only the regions of the website count, whatever is sent.
+    calls.length = 0;
+    const unknown = await post({ plan: "chatbot-whatsapp", cycle: "monthly", expectedTotal: 69700, region: "//elsewhere.example" });
+    assert.equal(unknown.session!.get("success_url"), "https://www.eurodigi.ai/services/ai-automated-chatbot?session_id={CHECKOUT_SESSION_ID}");
+  });
+
   it("a popup plan by the year with a platform coupon: the discount is on the year, once", async () => {
     attribution = {
       attributed: true,

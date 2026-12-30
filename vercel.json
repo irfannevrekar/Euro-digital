@@ -13,6 +13,173 @@
   },
   "redirects": [
     {
+      "source": "/ai-automation-company-:region(abu-dhabi|dubai|india)",
+      "destination": "/:region",
+      "statusCode": 301
+    },
+    {
+      "source": "/ai-automation-company-:region(abu-dhabi|dubai|india)/",
+      "destination": "/:region",
+      "statusCode": 301
+    },
+    {
+      "source": "/services/:page(ai-business-automation|ai-business-promotion|ai-agent-talk-time|ai-automated-chatbot|ai-addon-services|industry-specific)/:region(abu-dhabi|dubai|india)",
+      "destination": "/:region/services/:page",
+      "statusCode": 301
+    },
+    {
+      "source": "/services/:page(ai-business-automation|ai-business-promotion|ai-agent-talk-time|ai-automated-chatbot|ai-addon-services|industry-specific)/:region(abu-dhabi|dubai|india)/",
+      "destination": "/:region/services/:page",
+      "statusCode": 301
+    },
+    {
+      "source": "/products/:page(website-builder|edcrm|emotionai)/:region(abu-dhabi|dubai|india)",
+      "destination": "/:region/products/:page",
+      "statusCode": 301
+    },
+    {
+      "source": "/products/:page(website-builder|edcrm|emotionai)/:region(abu-dhabi|dubai|india)/",
+      "destination": "/:region/products/:page",
+      "statusCode": 301
+    },
+    {
+      "source": "/solutions/:page(digital-marketing-and-promotions|ai-customer-engagement|ai-business-automation)/:region(abu-dhabi|dubai|india)",
+      "destination": "/:region/solutions/:page",
+      "statusCode": 301
+    },
+    {
+      "source": "/solutions/:page(digital-marketing-and-promotions|ai-customer-engagement|ai-business-automation)/:region(abu-dhabi|dubai|india)/",
+      "destination": "/:region/solutions/:page",
+      "statusCode": 301
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "cookie",
+          "key": "ed_region",
+          "value": "(?<region>abu-dhabi|dubai|india|uk|australia|new-zealand|canada)"
+        }
+      ],
+      "destination": "/:region",
+      "permanent": false
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "header",
+          "key": "x-vercel-ip-country",
+          "value": "IN"
+        }
+      ],
+      "missing": [
+        {
+          "type": "cookie",
+          "key": "ed_region"
+        },
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*([Bb]ot|[Cc]rawl|[Ss]pider|[Ss]lurp|facebookexternalhit|WhatsApp|Lighthouse|Google-InspectionTool|GoogleOther|Mediapartners).*"
+        }
+      ],
+      "destination": "/india",
+      "permanent": false
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "header",
+          "key": "x-vercel-ip-country",
+          "value": "GB"
+        }
+      ],
+      "missing": [
+        {
+          "type": "cookie",
+          "key": "ed_region"
+        },
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*([Bb]ot|[Cc]rawl|[Ss]pider|[Ss]lurp|facebookexternalhit|WhatsApp|Lighthouse|Google-InspectionTool|GoogleOther|Mediapartners).*"
+        }
+      ],
+      "destination": "/uk",
+      "permanent": false
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "header",
+          "key": "x-vercel-ip-country",
+          "value": "AU"
+        }
+      ],
+      "missing": [
+        {
+          "type": "cookie",
+          "key": "ed_region"
+        },
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*([Bb]ot|[Cc]rawl|[Ss]pider|[Ss]lurp|facebookexternalhit|WhatsApp|Lighthouse|Google-InspectionTool|GoogleOther|Mediapartners).*"
+        }
+      ],
+      "destination": "/australia",
+      "permanent": false
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "header",
+          "key": "x-vercel-ip-country",
+          "value": "NZ"
+        }
+      ],
+      "missing": [
+        {
+          "type": "cookie",
+          "key": "ed_region"
+        },
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*([Bb]ot|[Cc]rawl|[Ss]pider|[Ss]lurp|facebookexternalhit|WhatsApp|Lighthouse|Google-InspectionTool|GoogleOther|Mediapartners).*"
+        }
+      ],
+      "destination": "/new-zealand",
+      "permanent": false
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "header",
+          "key": "x-vercel-ip-country",
+          "value": "CA"
+        }
+      ],
+      "missing": [
+        {
+          "type": "cookie",
+          "key": "ed_region"
+        },
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*([Bb]ot|[Cc]rawl|[Ss]pider|[Ss]lurp|facebookexternalhit|WhatsApp|Lighthouse|Google-InspectionTool|GoogleOther|Mediapartners).*"
+        }
+      ],
+      "destination": "/canada",
+      "permanent": false
+    },
+    {
       "source": "/payment",
       "destination": "/services/industry-specific",
       "permanent": false
@@ -25,6 +192,16 @@
     {
       "source": "/login",
       "destination": "/account/login",
+      "permanent": false
+    },
+    {
+      "source": "/:region(abu-dhabi|dubai|india|uk|australia|new-zealand|canada)/payment",
+      "destination": "/:region/services/industry-specific",
+      "permanent": false
+    },
+    {
+      "source": "/:region(abu-dhabi|dubai|india|uk|australia|new-zealand|canada)/payment/",
+      "destination": "/:region/services/industry-specific",
       "permanent": false
     }
   ],

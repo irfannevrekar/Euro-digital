@@ -1,6 +1,6 @@
 import { ArrowLeft } from "lucide-react";
 import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { useLocation } from "react-router-dom";
 import Breadcrumbs from "../components/Breadcrumbs";
 import AddonOptions from "../components/checkout/AddonOptions";
 import AfterPayment from "../components/checkout/AfterPayment";
@@ -13,6 +13,8 @@ import PaymentResult from "../components/checkout/PaymentResult";
 import PhoneTotal from "../components/checkout/PhoneTotal";
 import SolutionOptions from "../components/checkout/SolutionOptions";
 import { phoneTitle } from "../components/industry/phone/headingSize";
+import Link from "../components/region/Link";
+import { useCurrentRegion } from "../context/RegionContext";
 import { industryPricing } from "../data/industryPricing";
 import type { IndustryItem } from "../data/industries";
 import { describeSaving, formatCents, type BillingCycle, type Coupon } from "../utils/billing";
@@ -45,6 +47,7 @@ function IndustryCheckoutPage({ industry }: { industry: IndustryItem }) {
   // The ready-made page has no "?…" part, so it is read only once the page is live.
   const isLive = useSyncExternalStore(noUpdates, () => true, () => false);
   const { search } = useLocation();
+  const region = useCurrentRegion();
   const params = new URLSearchParams(isLive ? search : "");
   const sessionId = params.get("session_id");
 
@@ -258,6 +261,7 @@ function IndustryCheckoutPage({ industry }: { industry: IndustryItem }) {
         ...selection,
         customer: values,
         expectedTotal: quoteOrder(industry, selection, discount).dueToday,
+        region: region.slug,
       });
       window.location.assign(url);
     } catch (error) {
@@ -339,8 +343,8 @@ function IndustryCheckoutPage({ industry }: { industry: IndustryItem }) {
                     <CustomerFields customer={customer} errors={errors} notes={notes} onChange={changeField} onBlur={leaveField} />
                     <p className="mt-4 text-[0.8125rem] leading-[1.55] text-slate-500">
                       Card details are entered on Stripe&apos;s secure page. By continuing you agree to our{" "}
-                      <a href="/terms" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">Terms</a> and{" "}
-                      <a href="/privacy" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">Privacy Policy</a>.
+                      <Link to="/terms" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">Terms</Link> and{" "}
+                      <Link to="/privacy" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">Privacy Policy</Link>.
                     </p>
                   </StepCard>
                 </div>

@@ -5,6 +5,9 @@ import { usePhoneSlides } from "../components/phone/usePhoneSlides";
 import TestimonialsSection from "../components/TestimonialsSection";
 import { regions } from "../data/regions";
 
+const pictured = regions.filter((region) => region.image);
+const others = regions.filter((region) => !region.image);
+
 function OurPresence() {
   const { track, region: row } = usePhoneSlides({ label: "Our Presence" });
 
@@ -16,19 +19,22 @@ function OurPresence() {
         <div className={locationContainerClass}>
           <div ref={track} className="ph-track" {...row}>
           <ul className={`ph-row ${locationGridClass}`}>
-            {regions.map((region) => (
+            {pictured.map((region) => (
               <li key={region.slug}>
-                <LocationCard
-                  to={region.path}
-                  title={region.name}
-                  image={region.image}
-                  imageAlt={region.imageAlt}
-                  titleAs="h2"
-                />
+                <LocationCard region={region} />
               </li>
             ))}
           </ul>
           </div>
+          {others.length > 0 && (
+            <ul className={`ph-list mt-8 max-md:mt-6 ${locationGridClass}`}>
+              {others.map((region) => (
+                <li key={region.slug}>
+                  <LocationCard region={region} />
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
       </section>
 

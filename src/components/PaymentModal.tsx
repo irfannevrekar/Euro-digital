@@ -11,7 +11,8 @@ import {
   type PointerEvent,
   type ReactNode,
 } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
+import { useRegionPage } from "../context/RegionContext";
 import { X } from "lucide-react";
 import { openPaymentModal, PAYMENT_MODAL_EVENT, type PaymentRequest } from "../constants/payment";
 import { getPlan, isPlanId, type Plan } from "../data/plans";
@@ -27,6 +28,7 @@ import { SubscriptionPrice } from "./billing/SubscriptionPrice";
 import YearlyNotice from "./billing/YearlyNotice";
 import { CheckBox, resultLinkClass } from "./checkout/CheckoutParts";
 import PaymentResult from "./checkout/PaymentResult";
+import Link from "./region/Link";
 
 type FieldName = "email" | "name" | "company" | "mobile" | "referral" | "coupon";
 type Notes = Partial<Record<FieldName, string>>;
@@ -257,9 +259,10 @@ function PlanPaymentResult({ sessionId }: { sessionId: string }) {
 
 const noUpdates = () => () => {};
 
-/** The payment popup. Any "Buy now" link opens it through paymentLink() in constants/payment.ts. */
+/** The payment popup. Any "Buy now" link opens it through usePaymentLink(). */
 function PaymentModal() {
   const { pathname, search } = useLocation();
+  const { region, path } = useRegionPage();
   const navigate = useNavigate();
   // The ready-made page has no "?…" part, so it is read only once the page is live.
   const isLive = useSyncExternalStore(noUpdates, () => true, () => false);
@@ -394,7 +397,7 @@ function PaymentModal() {
   }, [search, pathname, navigate]);
 
   // The payment pages under /payment show the result themselves.
-  const sessionId = isLive && !pathname.startsWith("/payment/") ? new URLSearchParams(search).get("session_id") : null;
+  const sessionId = isLive && !path.startsWith("/payment/") ? new URLSearchParams(search).get("session_id") : null;
   if (sessionId) return <PlanPaymentResult sessionId={sessionId} />;
   if (!request) return null;
 
@@ -486,7 +489,7 @@ function PaymentModal() {
       // with the discount and with who referred the customer. Everything else by api/payment/checkout.
       const answer = link
         ? await postPayment<{ url: string }>("plan", { orderId: orderId.current, plan: request.plan, customer, expectedToday: total.dueToday, page: pathname })
-        : await postPayment<{ url: string }>("checkout", { orderId: orderId.current, plan: request.plan, cycle, withAddon, customer, expectedTotal: total.dueToday });
+        : await postPayment<{ url: string }>("checkout", { orderId: orderId.current, plan: request.plan, cycle, withAddon, customer, expectedTotal: total.dueToday, region: region.slug });
       url = answer.url;
     } catch (error) {
       const { message, field, status } = error as PaymentRequestError;
@@ -571,13 +574,13 @@ function PaymentModal() {
             </button>
             <p className="text-xs leading-normal text-slate-500">
               Card details are entered on Stripe’s secure page. By continuing you agree to our{" "}
-              <a href="/terms" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">
+              <Link to="/terms" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">
                 Terms
-              </a>{" "}
+              </Link>{" "}
               and{" "}
-              <a href="/privacy" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">
+              <Link to="/privacy" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">
                 Privacy Policy
-              </a>
+              </Link>
               .
             </p>
           </section>

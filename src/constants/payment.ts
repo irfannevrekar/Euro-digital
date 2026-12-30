@@ -14,9 +14,8 @@ export function openPaymentModal(request: PaymentRequest) {
   window.dispatchEvent(new CustomEvent(PAYMENT_MODAL_EVENT, { detail: request }));
 }
 
-/** Spread on a "Buy now" link, so that it opens the payment popup:
-    <a {...paymentLink("talk-time-startup")}> */
-export function paymentLink(plan: PlanId) {
+/** What usePaymentLink() puts on a "Buy now" link. `inRegion` turns a page address into the one in the visitor's region. */
+export function paymentLink(plan: PlanId, inRegion: (path: string) => string) {
   const open = (event: MouseEvent<HTMLAnchorElement>) => {
     event.preventDefault();
     openPaymentModal({ plan });
@@ -26,7 +25,7 @@ export function paymentLink(plan: PlanId) {
 
   return {
     // Followed only without the popup, for example in a new tab. The page then opens the popup itself.
-    href: link ?? `${page}?plan=${plan}`,
+    href: link ?? `${inRegion(page)}?plan=${plan}`,
     onClick: open,
     // The middle mouse button would open Stripe in a new tab and skip the popup.
     onAuxClick: (event: MouseEvent<HTMLAnchorElement>) => {

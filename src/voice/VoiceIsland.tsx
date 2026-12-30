@@ -3,7 +3,7 @@ import { ChevronDown, Compass, Mic, MicOff, PhoneOff, RotateCcw, X } from "lucid
 import { useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router";
 import { demoFor } from "./config/demos";
-import { pageForPath } from "./config/site-map";
+import { pageForPath, pageKind } from "./config/site-map";
 import { JiniFace } from "./JiniFace";
 import { endText, micHint, stateLabel } from "./labels";
 import { useAudioLevel } from "./use-audio-level";
@@ -41,7 +41,7 @@ export default function VoiceIsland() {
   // The island's glow follows the voice.
   useAudioLevel(islandRef, voice.levels, "voice", voice.phase);
 
-  const onDemoPage = demoFor(pageForPath(location.pathname)?.id) !== null;
+  const onDemoPage = demoFor(pageKind(pageForPath(location.pathname))) !== null;
   // The face is fetched ahead, so the island never opens with an empty place.
   useEffect(() => {
     if (onDemoPage) new Image().src = "/eurojini/face.webp";

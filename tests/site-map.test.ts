@@ -10,7 +10,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import { buildInstructions, buildSession, buildTools } from "../src/voice/config/session.ts";
-import { allSectionIds, pageForPath, pageInRegion, pageMarker, siteMap } from "../src/voice/config/site-map.ts";
+import { allSectionIds, listedPages, pageForPath, pageInRegion, pageKind, pageMarker, places, siteMap } from "../src/voice/config/site-map.ts";
 import { demos } from "../src/voice/config/demos.ts";
 import { getIndustryBySlug } from "../src/data/industries.ts";
 import { ALREADY_RULE, REPLY_RULE } from "../src/voice/navigation.ts";
@@ -30,34 +30,42 @@ test("the site has been built", () => {
 });
 
 test("the assistant can open exactly the pages of the site's sitemap.xml, no more and no fewer", () => {
-  // public/sitemap.xml is the list the site owner supplied on 15 Dec 2026 (72 pages).
-  const xml = readFileSync(join(process.cwd(), "public", "sitemap.xml"), "utf8");
-  const listed = [...xml.matchAll(/<loc>\s*([^<\s]+)\s*<\/loc>/g)].map((match) => new URL(match[1]!).pathname.replace(/\/$/, "") || "/");
+  const xml = readFileSync(join(BUILD, "sitemap.xml"), "utf8");
+  const listed = [...xml.matchAll(/<loc>\s*([^<\s]+)\s*<\/loc>/g)]
+    .map((match) => new URL(match[1]!).pathname.replace(/\/$/, "") || "/")
+    // "About us" is for search engines; the assistant tells about the company itself.
+    .filter((path) => !path.endsWith("/about"));
   assert.equal(new Set(listed).size, listed.length, "a page is listed twice in sitemap.xml");
   const known = siteMap.map((page) => page.path);
   assert.deepEqual(listed.filter((path) => !known.includes(path)), [], "in sitemap.xml, but the assistant cannot open it");
   assert.deepEqual(known.filter((path) => !listed.includes(path)), [], "the assistant can open it, but it is not in sitemap.xml");
-  assert.equal(known.length, 72);
+  assert.equal(known.length, 8 * 33);
 });
 
-test("regional pages: one per place for each page that has them, with the same sections, and the visitor stays in their place", () => {
-  const dubai = pageForPath("/services/ai-agent-talk-time/dubai");
+test("regional pages: every page once per place, with the same sections, and the visitor stays in their place", () => {
+  const dubai = pageForPath("/dubai/services/ai-agent-talk-time");
   const plain = pageForPath("/services/ai-agent-talk-time");
   assert.ok(dubai && plain);
   assert.equal(dubai.id, "ai-agent-talk-time-dubai");
   assert.equal(dubai.base, "ai-agent-talk-time");
   assert.equal(dubai.region, "dubai");
   assert.deepEqual(dubai.sections, plain.sections, "the same page with the same sections");
-  assert.equal(siteMap.filter((page) => page.base).length, 36);
-  assert.deepEqual(siteMap.filter((page) => page.region && !page.base).map((page) => page.id), ["region-abu-dhabi", "region-dubai", "region-india"]);
+  assert.equal(siteMap.filter((page) => page.base).length, 7 * 32);
+  const homes = ["abu-dhabi", "dubai", "india", "uk", "australia", "new-zealand", "canada"].map((place) => `region-${place}`);
+  assert.deepEqual(siteMap.filter((page) => page.region && !page.base).map((page) => page.id), homes);
+  assert.equal(pageKind(pageForPath("/uk/services/industry-specific/healthcare")), "healthcare", "the same industry in every region");
 
-  // Asked for a plain page while on a Dubai page: the Dubai version of it opens.
-  assert.equal(pageInRegion(pageForPath("/products/edcrm")!, dubai).path, "/products/edcrm/dubai");
-  assert.equal(pageInRegion(pageForPath("/products/edcrm")!, pageForPath("/ai-automation-company-india")).path, "/products/edcrm/india");
-  // No regional version (contact), no region (home), or a region asked for by name: unchanged.
-  assert.equal(pageInRegion(pageForPath("/contact")!, dubai).path, "/contact");
+  // Asked for a page while on the Dubai website: the Dubai version of it opens, whichever page it is.
+  assert.equal(pageInRegion(pageForPath("/products/edcrm")!, dubai).path, "/dubai/products/edcrm");
+  assert.equal(pageInRegion(pageForPath("/products/edcrm")!, pageForPath("/india")).path, "/india/products/edcrm");
+  assert.equal(pageInRegion(pageForPath("/contact")!, dubai).path, "/dubai/contact");
+  assert.equal(pageInRegion(pageForPath("/")!, dubai).path, "/dubai");
+  // No region, or a region asked for by name.
   assert.equal(pageInRegion(pageForPath("/products/edcrm")!, pageForPath("/")).path, "/products/edcrm");
-  assert.equal(pageInRegion(pageForPath("/products/edcrm/india")!, dubai).path, "/products/edcrm/india");
+  assert.equal(pageInRegion(pageForPath("/india/products/edcrm")!, dubai).path, "/india/products/edcrm");
+  assert.equal(pageInRegion(pageForPath("/products/edcrm")!, dubai, "canada").path, "/canada/products/edcrm");
+  assert.equal(pageInRegion(pageForPath("/products/edcrm")!, dubai, "uae").path, "/products/edcrm");
+  assert.equal(pageInRegion(pageForPath("/dubai")!, dubai, "uae").path, "/");
 });
 
 test("page ids and paths are unique, and section ids are unique within a page", () => {
@@ -113,17 +121,18 @@ for (const page of siteMap) {
 test("the assistant's tools offer exactly the pages and sections of the site map", () => {
   const tools = buildTools();
   assert.deepEqual(tools.map((tool) => tool.name), ["navigate_to", "scroll_to_section", "highlight_element", "open_booking"]);
-  const navigate = tools[0]!.parameters as { properties: { page: { enum: string[] }; section: { enum: string[] } } };
-  assert.deepEqual(navigate.properties.page.enum, siteMap.map((page) => page.id));
+  const navigate = tools[0]!.parameters as { properties: { page: { enum: string[] }; section: { enum: string[] }; place: { enum: string[] } } };
+  assert.deepEqual(navigate.properties.page.enum, listedPages.map((page) => page.id));
+  assert.deepEqual(navigate.properties.place.enum, places);
   assert.deepEqual(navigate.properties.section.enum, allSectionIds());
 });
 
 test("the instructions carry the site map, the current page and no secrets", () => {
   const prompt = buildInstructions({ voiceId: "raju", pagePath: "/services/industry-specific/real-estate" });
-  for (const page of siteMap.filter((entry) => !entry.base)) assert.ok(prompt.includes(`- ${page.id}: `), `prompt is missing page ${page.id}`);
-  // The 36 regional versions are given as one rule, not 36 lines.
-  assert.ok(prompt.includes("ai-agent-talk-time-dubai") && /abu-dhabi, dubai, india/.test(prompt), "the regional versions are explained");
-  for (const page of siteMap.filter((entry) => entry.base)) assert.ok(!prompt.includes(`- ${page.id}: `), `${page.id} should not have its own line`);
+  for (const page of listedPages) assert.ok(prompt.includes(`- ${page.id}: `), `prompt is missing page ${page.id}`);
+  // The regional websites are given as one rule, not one line for each of their pages.
+  assert.ok(prompt.includes("ai-agent-talk-time-dubai") && prompt.includes(places.join(", ")), "the regional versions are explained");
+  for (const page of siteMap.filter((entry) => entry.region)) assert.ok(!prompt.includes(`- ${page.id}: `), `${page.id} should not have its own line`);
   assert.ok(prompt.includes('The visitor is on the page "AI for Real Estate" (id real-estate).'));
   assert.ok(prompt.includes("You are EuroJini") && prompt.includes("You are a man"), "a man's voice keeps the name and speaks as a man");
   const riya = buildInstructions({ voiceId: "ara" });
@@ -568,8 +577,7 @@ test("the owner's rule on native Indian conversation is in both sets of instruct
 
 test("every industry page links to its payment page, at the top and in the footer", () => {
   // Since 22 Dec 2026 the payment pages are the site's own (/payment/<slug>, IndustryCheckoutPage).
-  const config = readFileSync("react-router.config.ts", "utf8");
-  assert.ok(config.includes("...industryPaymentPaths"), "the payment pages are built with the site");
+  for (const slug of DEMO_PAGES.map((path) => path.split("/").at(-1))) assert.ok(htmlFor(`/payment/${slug}`) && htmlFor(`/india/payment/${slug}`), "the payment pages are built with the site");
   const page = readFileSync(join("src", "pages", "IndustryDetailPage.tsx"), "utf8");
   assert.equal((page.match(/to=\{industryPaymentPath\(industry\.slug\)\}/g) ?? []).length, 1, "the View pricing link in the hero");
   const footer = readFileSync(join("src", "components", "FooterCallToAction.tsx"), "utf8");

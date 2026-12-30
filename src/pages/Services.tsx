@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import Link from "../components/region/Link";
 import { phoneTitle } from "../components/industry/phone/headingSize";
 import PhoneRow from "../components/phone/PhoneRow";
 import { solutionGroups } from "../data/solutions";

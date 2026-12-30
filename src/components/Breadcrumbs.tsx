@@ -1,7 +1,7 @@
 import { ChevronRight } from "lucide-react";
-import { Link } from "react-router-dom";
-
-const SITE_URL = "https://www.eurodigi.ai";
+import Link from "./region/Link";
+import { useCurrentRegion } from "../context/RegionContext";
+import { regionUrl } from "../data/regions";
 
 export type BreadcrumbItem = {
   label: string;
@@ -16,6 +16,7 @@ type BreadcrumbsProps = {
 };
 
 function Breadcrumbs({ items, tone = "dark", compact = false, className = "" }: BreadcrumbsProps) {
+  const region = useCurrentRegion();
   const linkClass =
     tone === "light"
       ? "text-white/80 hover:text-white focus-visible:ring-white"
@@ -30,7 +31,7 @@ function Breadcrumbs({ items, tone = "dark", compact = false, className = "" }: 
       "@type": "ListItem",
       position: index + 1,
       name: item.label,
-      ...(item.to ? { item: `${SITE_URL}${item.to === "/" ? "/" : item.to}` } : {}),
+      ...(item.to ? { item: regionUrl(region, item.to) } : {}),
     })),
   };
 

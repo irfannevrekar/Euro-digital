@@ -2,6 +2,7 @@ import { motion } from "framer-motion";
 import { ShieldCheck } from "lucide-react";
 import Header from "../components/Header";
 import Footer from "../components/Footer";
+import Link from "../components/region/Link";
 
 function PrivacyPolicy() {
   return (
@@ -235,13 +236,13 @@ function PrivacyPolicy() {
                   <p className="leading-relaxed mb-4" style={{ color: 'var(--text-secondary)' }}>
                     If you have any questions about this Privacy Policy, please reach out via our contact page.
                   </p>
-                  <a 
-                    href="/contact"
+                  <Link 
+                    to="/contact"
                     className="inline-block px-6 py-3 rounded-full text-white font-medium transition-all hover:shadow-lg hover:scale-105"
                     style={{ backgroundColor: 'var(--primary-cyan)' }}
                   >
                     Contact Us
-                  </a>
+                  </Link>
                 </motion.div>
                 </div>
               </div>

@@ -1,9 +1,7 @@
 import { ArrowRight, CheckCircle2 } from "lucide-react";
-import { Link } from "react-router-dom";
+import Link from "../components/region/Link";
 import { phoneTitle } from "../components/industry/phone/headingSize";
 import PhoneRow from "../components/phone/PhoneRow";
-import { useCurrentRegion } from "../context/RegionContext";
-import { regionalizePath } from "../data/regions";
 import { getSolutionGroup } from "../data/solutions";
 
 type SolutionCategoryPageProps = {
@@ -12,7 +10,6 @@ type SolutionCategoryPageProps = {
 
 function SolutionCategoryPage({ slug }: SolutionCategoryPageProps) {
   const solution = getSolutionGroup(slug);
-  const region = useCurrentRegion();
 
   if (!solution) return null;
 
@@ -115,7 +112,7 @@ function SolutionCategoryPage({ slug }: SolutionCategoryPageProps) {
                 <Link
                   key={service.title}
                   // On /solutions/<slug>/<region>, link to the same region's service or product page.
-                  to={region ? regionalizePath(service.path, region.slug) : service.path}
+                  to={service.path}
                   className={className}
                 >
                   {content}

@@ -1,4 +1,5 @@
-import { Link } from "react-router-dom";
+import Link from "./region/Link";
+import { useCurrentRegion } from "../context/RegionContext";
 import {
   ArrowUpRight,
   Bot,
@@ -316,6 +317,7 @@ interface SectionsProps {
 }
 
 function Sections({ onBookDemo }: SectionsProps) {
+  const { home } = useCurrentRegion();
   const [activeCategory, setActiveCategory] = useState<Card["category"] | "all">("all");
   const [currentlyPlayingIndex, setCurrentlyPlayingIndex] = useState<
     number | null
@@ -431,19 +433,19 @@ function Sections({ onBookDemo }: SectionsProps) {
         <div className="ph-gutter ph-head max-w-7xl mx-auto px-6 md:px-12 space-y-6 text-center mb-14 md:mb-20">
           <HoverProximityText
             as="h1"
-            text="Best AI Automation Company in the UAE for Enterprises"
+            text={home.heading}
             className="ph-title text-3xl font-semibold text-balance md:text-[3.25rem] lg:text-[3.5rem]"
           />
           <HoverProximityText
             as="p"
-            text="Euro Digital Technologies is one of the leading AI Automation Companies based in Abu Dhabi, UAE, offering end-to-end AI Business Automation solutions for various industries, including real estate, healthcare, consultancy firms, SaaS companies, insurance companies, BFSI, solar companies, digital marketing, ecommerce businesses, education, law firms and many more."
+            text={home.paragraphs[0]}
             className="ph-text text-lg md:text-[23px] max-w-5xl mx-auto leading-relaxed"
             baseColor="var(--text-secondary)"
             hoverColor="var(--primary-green-darker)"
           />
           <HoverProximityText
             as="p"
-            text="Euro Digital is your one-stop AI Business Solutions Company in the UAE, helping you manage your business with result-oriented services like AI automated chatbots and AI agent talk time, 100% customized to your business needs."
+            text={home.paragraphs[1]}
             className="ph-text text-lg md:text-[23px] max-w-5xl mx-auto leading-relaxed"
             baseColor="var(--text-secondary)"
             hoverColor="var(--primary-green-darker)"

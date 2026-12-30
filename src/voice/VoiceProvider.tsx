@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from "react";
 import { useLocation, useNavigate } from "react-router";
 import { VOICE_STORAGE_KEY, defaultVoiceId, personaFor, voiceOption, voices } from "./config/agent";
-import { pageForPath, pageMarker } from "./config/site-map";
+import { pageForPath, pageKind, pageMarker } from "./config/site-map";
 import { pageNote, runTool, type ToolOutcome, type WhatsappAnswer } from "./navigation";
 import { MicCapture, type MicError } from "./realtime/audio-in";
 import { closedMouth } from "./character/mouth";
@@ -304,7 +304,7 @@ export function VoiceProvider({ children }: { children: ReactNode }) {
             turn_tokens: event.metrics.turn_tokens ?? null,
             variant: promptVariant() ?? "full",
             cut: speechCut(),
-            demo: pageForPath(pathRef.current)?.id ?? null,
+            demo: pageKind(pageForPath(pathRef.current)),
             speech_replies: speech?.replies ?? 0,
             speech_first_ms: median(speech?.firstSoundMs ?? []),
             speech_failures: speech?.failures ?? 0,
