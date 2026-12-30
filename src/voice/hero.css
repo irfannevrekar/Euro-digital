@@ -1,0 +1,767 @@
+/* The top section of the 14 industry pages: the text, EuroJini (an animated character) and the
+   conversation with it. The character itself is drawn by character/character.ts. */
+
+.jini-hero {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(60rem 34rem at 78% 42%, rgb(24 110 190 / 42%), transparent 70%),
+    radial-gradient(40rem 26rem at 96% 104%, rgb(134 196 64 / 13%), transparent 72%),
+    linear-gradient(180deg, #0a1331, #0b1538 55%, #091029);
+  color: #fff;
+}
+
+.jini-layout {
+  position: relative;
+  display: grid;
+  gap: 1.75rem;
+  max-width: 80rem;
+  margin-inline: auto;
+  padding: 2.25rem 1.5rem 2.5rem;
+}
+
+.jini-words {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+}
+
+/* ── The character on its stage ── */
+
+.jini-demo {
+  /* The canvas shows 6.03 units from top to bottom; places on the stage are given in those units. */
+  --figure: 18.5rem;
+  /* The conversation is as tall during a call as before it, so nothing below moves. */
+  --chat: 23.5rem;
+  --unit: calc(var(--figure) / 6.03);
+  --level: 0;
+  --tilt-x: 0deg;
+  --tilt-y: 0deg;
+  position: relative;
+  display: grid;
+  min-width: 0;
+}
+
+.jini-labels {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  line-height: 1rem;
+  text-transform: uppercase;
+  color: var(--v-dim);
+}
+
+.jini-stage {
+  position: relative;
+  height: var(--figure);
+}
+
+.jini-light {
+  position: absolute;
+  left: 50%;
+  top: 34%;
+  width: calc(var(--unit) * 7.72);
+  height: calc(var(--unit) * 7.72);
+  translate: -50% -50%;
+  border-radius: 9999px;
+  background: radial-gradient(closest-side, rgb(56 201 255 / 34%), rgb(41 120 255 / 14%) 52%, transparent);
+  opacity: calc(0.62 + var(--level) * 0.5);
+  scale: calc(1 + var(--level) * 0.1);
+  pointer-events: none;
+}
+
+.jini-figure {
+  position: absolute;
+  inset: 0;
+}
+
+.jini-figure > img,
+.jini-figure > canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.jini-figure > img {
+  object-fit: contain;
+}
+
+.jini-figure > canvas {
+  opacity: 0;
+}
+
+.jini-figure[data-ready="true"] > img {
+  visibility: hidden;
+}
+
+.jini-figure[data-ready="true"] > canvas {
+  opacity: 1;
+}
+
+/* The industry's piece, over the open hand. */
+.jini-hologram {
+  position: absolute;
+  --shift: 1.68;
+  --grow: 0.62;
+  --bright: 1.6;
+  left: calc(50% - var(--unit) * var(--shift));
+  top: calc(var(--unit) * 3.34);
+  display: flex;
+  width: 0;
+  height: 0;
+  align-items: flex-end;
+  justify-content: center;
+  scale: calc(var(--figure) / 29.2rem * var(--grow));
+  filter: brightness(var(--bright)) drop-shadow(0 0 14px rgb(56 189 248 / 55%));
+  pointer-events: none;
+}
+
+/* Wide pieces stand a little further out and smaller, so they stay clear of the head. */
+.jini-hologram[data-scene="tower"] { --grow: 0.72; --bright: 1.7; }
+.jini-hologram[data-scene="book"] { --shift: 1.84; --grow: 0.5; --bright: 1; }
+.jini-hologram[data-scene="court"] { --shift: 1.8; --grow: 0.54; --bright: 1.1; }
+.jini-hologram[data-scene="route"] { --shift: 1.76; --grow: 0.52; }
+.jini-hologram[data-scene="stack"] { --shift: 1.76; --grow: 0.56; }
+.jini-hologram[data-scene="solar"] { --shift: 1.8; --grow: 0.54; }
+.jini-hologram[data-scene="vault"] { --shift: 1.6; --grow: 0.5; --bright: 1.3; }
+.jini-hologram[data-scene="rise"] { --shift: 1.8; --grow: 0.56; }
+.jini-hologram[data-scene="cloche"] { --shift: 1.76; }
+.jini-hologram .voice-cloche { --up: 0.1; }
+.jini-hologram[data-scene="parcel"],
+.jini-hologram[data-scene="shield"] { --bright: 1.4; }
+
+.jini-status {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  translate: -50% 0;
+  white-space: nowrap;
+  border-radius: 9999px;
+  background: rgb(8 16 44 / 78%);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 12%);
+  padding: 0.375rem 0.875rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.25rem;
+  color: #e2ecff;
+}
+
+/* ── The conversation ── */
+
+.jini-chat {
+  display: flex;
+  min-width: 0;
+  min-height: var(--chat);
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+/* What EuroJini says. */
+.jini-say {
+  border-radius: 1.25rem 1.25rem 1.25rem 0.375rem;
+  background: rgb(255 255 255 / 9%);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 11%);
+  color: var(--v-text);
+}
+
+/* The first thing it says: dark on white, so it is easy to read. */
+.jini-hello {
+  position: relative;
+  border-radius: 1.25rem;
+  background: #fff;
+  box-shadow: none;
+  padding: 0.75rem 1rem 0.875rem;
+}
+
+/* A little closer together before a call, which leaves the room for larger letters. */
+.jini-demo[data-phase="idle"] .jini-chat {
+  gap: 0.6875rem;
+}
+
+/* The point of the bubble: up to the character on phones, to its mouth from the side on wider screens. */
+.jini-hello::before {
+  content: "";
+  position: absolute;
+  left: calc(50% - 0.625rem);
+  top: -0.625rem;
+  width: 1.25rem;
+  height: 0.6875rem;
+  background: inherit;
+  clip-path: path("M0 11 C6 11 7 0 10 0 C13 0 14 11 20 11 Z");
+}
+
+/* What the visitor says. */
+.jini-ask {
+  border-radius: 1.125rem 1.125rem 0.375rem 1.125rem;
+  background: linear-gradient(120deg, #1287c4, #1fa7dd);
+  color: #fff;
+}
+
+.jini-messages {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.jini-message {
+  display: flex;
+  min-height: 2.875rem;
+  cursor: pointer;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.375rem 0.5rem 0.375rem 0.875rem;
+  text-align: left;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.1rem;
+}
+
+.jini-message:hover {
+  filter: brightness(1.12);
+}
+
+.jini-message:focus-visible {
+  outline: 2px solid #67e8f9;
+  outline-offset: 2px;
+}
+
+.jini-send {
+  display: inline-flex;
+  width: 1.375rem;
+  height: 1.375rem;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  background: rgb(255 255 255 / 92%);
+  color: #0b6fa6;
+}
+
+.jini-demo:not([data-phase="idle"]) .jini-chat {
+  height: var(--chat);
+}
+
+/* The keyboard is brought here when a call starts; the place itself needs no mark. */
+.jini-chat:focus {
+  outline: none;
+}
+
+.jini-transcript {
+  padding-top: 1.25rem;
+}
+
+/* ── Phones ──
+   A layout of its own. First screen: the way back, the headline, EuroJini, its short message
+   and the two ways to start. Below: the messages, "Book a demo", the voice and the text of the page.
+   The character grows with the height of the screen, so the buttons stay on the first one. */
+@media (max-width: 47.99rem) {
+  /* Straight under the site's header, which floats over the first 4.0625rem of the page. */
+  .jini-bar {
+    margin-top: -1.5rem;
+    border: 0;
+    background: #0a1331;
+    padding-top: 0.125rem;
+  }
+
+  .jini-bar > div {
+    padding: 0 1.25rem;
+  }
+
+  .jini-bar a {
+    width: fit-content;
+    min-height: 2.75rem;
+    color: #a5ecfb;
+  }
+
+  .jini-layout {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    padding: 0.125rem 1.25rem 2.25rem;
+  }
+
+  .jini-words {
+    display: contents;
+  }
+
+  .jini-badge {
+    margin-bottom: 0.5rem;
+    padding: 0.25rem 0.75rem;
+  }
+
+  .jini-about {
+    order: 2;
+    margin-top: 1.75rem;
+    line-height: 1.625rem;
+    color: #d5deee;
+  }
+
+  .jini-links {
+    order: 3;
+    gap: 0.625rem;
+    margin-top: 1.25rem;
+  }
+
+  /* Pairs of equal width; one below the other when the visitor's own text size leaves no room for two. */
+  .jini-links > *,
+  .jini-start,
+  .jini-book,
+  .jini-type,
+  .jini-voice,
+  .jini-again {
+    flex: 1 1 calc(50% - 0.3125rem);
+  }
+
+  .jini-links > :is(a, button) {
+    min-width: max-content;
+    justify-content: center;
+    padding-inline: 0.5rem;
+    white-space: nowrap;
+  }
+
+  .jini-demo {
+    --screen: 100vh;
+    --figure: clamp(9.5rem, var(--screen) - 24rem, 19rem);
+    /* From the character to the last button of a call: one screen, under the site's header. */
+    --call: clamp(28rem, var(--screen) - 5.5rem, 42rem);
+    order: 1;
+    scroll-margin-bottom: 0.75rem;
+  }
+
+  .jini-labels {
+    position: absolute;
+    inset: 0.5rem 0 auto;
+    z-index: 1;
+    align-items: flex-start;
+    letter-spacing: 0.08em;
+    font-size: 0.75rem;
+    color: #b9c6e2;
+  }
+
+  .jini-chat {
+    min-height: 0;
+  }
+
+  .jini-demo[data-phase="idle"] .jini-chat {
+    flex-flow: row wrap;
+    gap: 0.75rem 0.625rem;
+  }
+
+  .jini-demo:not([data-phase="idle"]) .jini-chat {
+    height: calc(var(--call) - var(--figure));
+    gap: 0.625rem;
+    padding-top: 0.5rem;
+  }
+
+  .jini-actions,
+  .jini-options {
+    display: contents;
+  }
+
+  .jini-hello,
+  .jini-messages,
+  .jini-note,
+  .jini-limit,
+  .jini-after > p {
+    flex: 0 0 100%;
+  }
+
+  .jini-hello {
+    padding: 0.625rem 1rem 0.6875rem;
+  }
+
+  /* All four of one size, whatever is written on them. */
+  .jini-messages {
+    grid-auto-rows: 1fr;
+    order: 1;
+  }
+
+  .jini-book { order: 2; }
+  .jini-voice { order: 3; }
+  .jini-note { order: 4; }
+  .jini-limit { order: 5; }
+
+  .jini-start,
+  .jini-book {
+    display: inline-flex;
+    min-height: 3.25rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 9999px;
+    padding-inline: 0.5rem;
+    white-space: nowrap;
+  }
+
+  .jini-book {
+    cursor: pointer;
+    font-size: 1rem;
+    font-weight: 600;
+    transition: translate 140ms var(--v-ease-out), box-shadow 140ms var(--v-ease-out);
+  }
+
+  .jini-book:active {
+    translate: 0 4px;
+  }
+
+  /* Deeper than on wider screens: small white letters outdoors, on a phone. */
+  .jini-ask {
+    background: linear-gradient(120deg, #0a5f93, #0c74ae);
+  }
+
+  .jini-message {
+    min-height: 3.25rem;
+    gap: 0.375rem;
+    padding: 0.375rem 0.5rem 0.375rem 0.8125rem;
+    font-size: 0.90625rem;
+    line-height: 1.1875rem;
+    letter-spacing: -0.01em;
+  }
+
+  .jini-type,
+  .jini-voice {
+    position: relative;
+    display: flex;
+    min-height: 3.25rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9999px;
+    background: rgb(9 20 56 / 55%);
+    box-shadow: inset 0 0 0 1.5px var(--line);
+    color: #fff;
+  }
+
+  .jini-voice > span {
+    position: absolute;
+    left: 1.125rem;
+    top: 0.4375rem;
+    font-size: 0.75rem;
+    line-height: 1rem;
+    color: #d6e2fa;
+    pointer-events: none;
+  }
+
+  /* Letters of 1rem: with smaller ones an iPhone zooms in when the menu is touched. */
+  .jini-voice > select {
+    width: 100%;
+    height: 3.25rem;
+    padding: 1.1875rem 2.25rem 0.25rem 0.875rem;
+    appearance: none;
+    background: transparent;
+    box-shadow: none;
+    font-size: 1rem;
+    color: inherit;
+    text-overflow: ellipsis;
+  }
+
+  .jini-voice > svg {
+    position: absolute;
+    right: 1rem;
+    color: #d6e2fa;
+    pointer-events: none;
+  }
+
+  .jini-voice > select:focus-visible {
+    outline: 3px solid #67e8f9;
+    outline-offset: 2px;
+  }
+
+  .jini-note {
+    text-wrap: pretty;
+    font-size: 0.9375rem;
+    line-height: 1.4375rem;
+    color: #d5deee;
+  }
+
+  .jini-limit {
+    margin-top: -0.375rem;
+    font-size: 0.8125rem;
+    line-height: 1.125rem;
+    color: #b9c6e2;
+  }
+
+  /* A call */
+  .jini-hint {
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+  }
+
+  .jini-transcript > p {
+    font-size: 0.9375rem;
+    line-height: 1.375rem;
+  }
+
+  .jini-demo input {
+    min-height: 2.75rem;
+  }
+
+  .jini-demo input::placeholder {
+    color: #b9c6e2;
+  }
+
+  .jini-chat > ul > li {
+    font-size: 0.75rem;
+  }
+
+  .jini-demo form button {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+
+  .jini-control {
+    min-height: 2.75rem;
+    padding-inline: 1.25rem;
+  }
+
+  .jini-end {
+    background: #d92d20;
+  }
+
+  .jini-after {
+    gap: 0.75rem 0.625rem;
+    padding-bottom: 0.25rem;
+  }
+
+  .jini-again {
+    min-height: 3.25rem;
+    justify-content: center;
+    padding-inline: 0.5rem;
+    white-space: nowrap;
+  }
+
+  @supports (height: 1svh) {
+    /* The screen with the bars of the browser showing, so nothing moves when they slide away. */
+    .jini-demo {
+      --screen: 100svh;
+    }
+  }
+}
+
+@media (min-width: 48rem) {
+  .jini-layout {
+    padding: 2.75rem 3rem;
+  }
+
+  .jini-demo {
+    --figure: 28rem;
+    --chat: 29rem;
+    grid-template-columns: 21.5rem minmax(0, 23rem);
+    grid-template-rows: auto 1fr;
+    column-gap: 0.5rem;
+    justify-content: center;
+  }
+
+  .jini-stage {
+    grid-area: 1 / 1 / 3 / 2;
+  }
+
+  .jini-labels {
+    grid-area: 1 / 2;
+    padding-top: 0.5rem;
+  }
+
+  .jini-chat {
+    grid-area: 2 / 2;
+    gap: 0.6875rem;
+    padding-top: 0.875rem;
+  }
+
+  .jini-demo[data-phase="idle"] .jini-chat {
+    gap: 0.5625rem;
+    padding-top: 0.5625rem;
+  }
+
+  .jini-messages {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: end;
+  }
+
+  .jini-message {
+    min-height: 2.25rem;
+  }
+
+  .jini-hello::before {
+    left: -0.625rem;
+    top: auto;
+    bottom: 1.5rem;
+    width: 0.6875rem;
+    height: 1.25rem;
+    clip-path: path("M11 0 C11 6 0 7 0 10 C0 13 11 14 11 20 Z");
+  }
+}
+
+/* Laptops: the text beside the character. */
+@media (min-width: 75rem) {
+  .jini-layout {
+    grid-template-columns: minmax(0, 1fr) 37rem;
+    align-items: center;
+    gap: 1.5rem;
+    /* The site's own Euro Jini button sits over the right corner of the window here. */
+    padding: 1.75rem 6rem 1.75rem 3rem;
+  }
+
+  .jini-demo {
+    --figure: 27rem;
+    --chat: 29.5rem;
+    grid-template-columns: 19rem minmax(0, 1fr);
+  }
+}
+
+@media (min-width: 80rem) {
+  .jini-layout {
+    grid-template-columns: minmax(0, 1fr) 39.75rem;
+    gap: 1.25rem;
+  }
+
+  .jini-demo {
+    --figure: 30rem;
+    grid-template-columns: 21.5rem minmax(0, 1fr);
+  }
+}
+
+@media (min-width: 90rem) {
+  .jini-layout {
+    grid-template-columns: minmax(0, 1fr) 41rem;
+    gap: 1.5rem;
+    padding-right: 3rem;
+  }
+}
+
+/* The narrowest phones: the buttons still side by side. */
+@media (max-width: 21.9rem) {
+  .jini-start.jini-start,
+  .jini-book.jini-book {
+    gap: 0.3125rem;
+    padding-inline: 0.25rem;
+    font-size: 0.9375rem !important;
+  }
+}
+
+/* The buttons on phones, upright or on their side, in the colours of the site's own buttons: the blue
+   of "Learn More" and the green of "Book Demo" on the home page, white for the messages like the
+   buttons on its dark sections (the owner's wish, 29 Dec 2026; the background itself stays). */
+@media (max-width: 47.99rem), (max-width: 74.99rem) and (max-height: 30rem) {
+  .jini-demo {
+    --main: var(--primary-blue);
+    --book: var(--primary-green-dark);
+    --line: var(--primary-blue);
+  }
+
+  .jini-start,
+  .jini-start:hover,
+  .jini-book {
+    --tone: var(--main);
+    background: var(--tone);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 22%),
+      0 5px 0 -1px color-mix(in srgb, var(--tone) 60%, var(--primary-navy)),
+      0 16px 28px -12px color-mix(in srgb, var(--tone) 50%, transparent);
+    font-weight: 700 !important;
+    color: #fff;
+  }
+
+  .jini-book {
+    --tone: var(--book);
+  }
+
+  .jini-start:active,
+  .jini-book:active {
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 16%),
+      0 1px 0 -1px color-mix(in srgb, var(--tone) 60%, var(--primary-navy)),
+      0 8px 18px -12px color-mix(in srgb, var(--tone) 50%, transparent);
+  }
+
+  .jini-message {
+    background: #fff;
+    color: var(--primary-navy);
+  }
+
+  .jini-send {
+    background: var(--main);
+    color: #fff;
+  }
+
+  .jini-start:focus-visible,
+  .jini-book:focus-visible,
+  .jini-type:focus-visible,
+  .jini-message:focus-visible {
+    outline: 3px solid #67e8f9;
+    outline-offset: 3px;
+  }
+}
+
+/* A phone on its side: the character on the left, as tall as the screen allows, and what it says beside it. */
+@media (min-width: 35rem) and (max-width: 74.99rem) and (max-height: 30rem) {
+  .jini-demo {
+    --screen: 100vh;
+    --figure: clamp(13rem, var(--screen) - 4.5rem, 19rem);
+    --chat: 0px;
+    grid-template-columns: 15rem minmax(0, 22rem);
+    column-gap: 1.25rem;
+    justify-content: start;
+    scroll-margin-bottom: 0.5rem;
+  }
+
+  .jini-stage {
+    grid-area: 1 / 1 / 3 / 2;
+  }
+
+  .jini-chat {
+    grid-column: 2;
+  }
+
+  .jini-demo:not([data-phase="idle"]) .jini-chat {
+    height: calc(var(--screen) - 3.5rem);
+  }
+
+  .jini-hello::before {
+    left: -0.625rem;
+    top: auto;
+    bottom: 1.25rem;
+    width: 0.6875rem;
+    height: 1.25rem;
+    clip-path: path("M11 0 C11 6 0 7 0 10 C0 13 11 14 11 20 Z");
+  }
+
+  @supports (height: 1svh) {
+    .jini-demo {
+      --screen: 100svh;
+    }
+  }
+}
+
+@media (min-width: 35rem) and (max-width: 47.99rem) and (max-height: 30rem) {
+  .jini-demo {
+    grid-template-columns: 15rem minmax(0, 1fr);
+    margin-top: 0.5rem;
+  }
+
+  .jini-labels {
+    right: auto;
+    width: 15rem;
+  }
+
+  .jini-chat {
+    grid-row: 1 / 3;
+  }
+
+  .jini-demo:not([data-phase="idle"]) .jini-chat {
+    height: calc(var(--screen) - 1rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jini-light {
+    scale: 1;
+  }
+}

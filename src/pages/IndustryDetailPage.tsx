@@ -1,8 +1,9 @@
 import { ArrowLeft, ArrowRight, Check, PhoneCall, Tag } from "lucide-react";
 import { Link } from "react-router-dom";
 import Breadcrumbs from "../components/Breadcrumbs";
+import { phoneTitle } from "../components/industry/phone/headingSize";
 import IndustryStory from "../components/industry/IndustryStory";
-import VoiceLiveCard from "../voice/VoiceLiveCard";
+import VoiceHero from "../voice/VoiceHero";
 import { demoFor } from "../voice/config/demos";
 import { openBookingModal } from "../constants/booking";
 import { getIndustryBySlug } from "../data/industries";
@@ -20,8 +21,8 @@ function IndustryDetailPage({ slug }: IndustryDetailPageProps) {
 
   return (
     <div className="bg-white text-slate-900">
-      {/* Breadcrumb Bar */}
-      <div className="border-b border-slate-200 bg-slate-50">
+      {/* Breadcrumb Bar; on phones only the way back, on the colour of the top section (voice/hero.css) */}
+      <div className="jini-bar border-b border-slate-200 bg-slate-50">
         <div className="mx-auto flex max-w-7xl flex-col gap-2 px-6 py-3 sm:flex-row sm:items-center sm:justify-between md:px-12">
           <Breadcrumbs
             items={[
@@ -31,6 +32,7 @@ function IndustryDetailPage({ slug }: IndustryDetailPageProps) {
               { label: industry.title },
             ]}
             compact
+            className="max-md:hidden"
           />
           <Link
             to="/services/industry-specific"
@@ -43,28 +45,24 @@ function IndustryDetailPage({ slug }: IndustryDetailPageProps) {
       </div>
 
       {/* Hero Section */}
-      <section className="relative overflow-hidden bg-[#0b1538] py-16 text-white md:py-24">
-        <div
-          className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-cyan-500/15 blur-3xl"
-          aria-hidden="true"
-        />
-        <div data-agent-id="overview" className="relative mx-auto grid max-w-7xl items-center gap-12 px-6 lg:grid-cols-[1.15fr_0.85fr] md:px-12">
-          <div>
-            <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-cyan-400/30 bg-cyan-400/10 px-4 py-1.5 text-xs font-bold uppercase tracking-[0.18em] text-cyan-300">
+      <section className="jini-hero">
+        <div data-agent-id="overview" className="jini-layout">
+          <div className="jini-words">
+            <p className="jini-badge mb-4 inline-flex w-fit items-center gap-2 rounded-full border border-cyan-400/30 bg-cyan-400/10 px-4 py-1.5 text-xs font-bold uppercase tracking-[0.18em] text-cyan-300">
               {industry.badge}
             </p>
-            <h1 className="text-3xl font-bold leading-tight tracking-tight text-white md:text-5xl">
+            <h1 style={phoneTitle(industry.heroTitle)} className="ph-title text-balance text-3xl font-bold leading-[1.18] tracking-tight text-white md:text-[2.75rem] min-[75rem]:max-[90rem]:text-[2.5rem]">
               {industry.heroTitle}
             </h1>
-            <p className="mt-5 max-w-2xl text-lg leading-8 text-slate-300 md:text-xl">
+            <p className="jini-about mt-4 max-w-2xl text-pretty min-[75rem]:pr-7 text-base leading-7 text-slate-300 md:text-lg md:leading-8 min-[75rem]:max-[90rem]:text-base min-[75rem]:max-[90rem]:leading-7">
               {industry.heroDescription}
             </p>
 
-            <ul className="mt-7 flex flex-wrap gap-3">
+            <ul className="mt-6 min-[75rem]:max-[90rem]:mt-5 flex flex-wrap gap-2.5 max-md:order-last min-[75rem]:max-[90rem]:gap-2">
               {industry.heroHighlights.map((highlight) => (
                 <li
                   key={highlight}
-                  className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-sm font-medium text-slate-100"
+                  className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-sm font-medium text-slate-100 min-[75rem]:max-[90rem]:gap-1.5 min-[75rem]:max-[90rem]:px-3 min-[75rem]:max-[90rem]:text-[13px]"
                 >
                   <Check className="h-4 w-4 text-cyan-400" aria-hidden="true" />
                   {highlight}
@@ -72,11 +70,12 @@ function IndustryDetailPage({ slug }: IndustryDetailPageProps) {
               ))}
             </ul>
 
-            <div className="mt-9 flex flex-wrap items-center gap-4">
+            {/* On phones "Book a demo" stands under the messages to EuroJini (VoiceHero). */}
+            <div className="jini-links mt-7 flex flex-wrap items-center gap-3 min-[75rem]:gap-2.5 min-[75rem]:max-[90rem]:gap-2 min-[75rem]:max-[90rem]:mt-6">
               <button
                 type="button"
                 onClick={openBookingModal}
-                className="touch-target touch-feedback inline-flex items-center gap-2 rounded-lg bg-cyan-400 px-6 py-3 font-semibold text-slate-950 transition-colors hover:bg-cyan-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0b1538] cursor-pointer"
+                className={`${demo ? "max-md:hidden " : ""}touch-target touch-feedback inline-flex items-center gap-2 rounded-lg bg-cyan-400 px-5 min-[75rem]:px-4 min-[75rem]:max-[90rem]:px-3 py-3 font-semibold text-slate-950 transition-colors hover:bg-cyan-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0b1538] cursor-pointer`}
               >
                 Book a demo
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -85,23 +84,23 @@ function IndustryDetailPage({ slug }: IndustryDetailPageProps) {
               <Link
                 to={industryPaymentPath(industry.slug)}
                 data-testid="industry-pricing-link"
-                className="touch-target inline-flex items-center gap-2 rounded-lg border border-cyan-300/60 px-5 py-3 font-semibold text-cyan-200 transition-colors hover:bg-cyan-400/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300"
+                className="touch-target inline-flex items-center gap-2 rounded-lg border border-cyan-300/60 px-4 min-[75rem]:max-[90rem]:px-3 py-3 font-semibold text-cyan-200 transition-colors hover:bg-cyan-400/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300"
               >
                 <Tag className="h-4 w-4" aria-hidden="true" />
                 View pricing
               </Link>
               <a
                 href="#solutions-in-detail"
-                className="touch-target inline-flex items-center gap-2 rounded-lg border border-white/25 px-5 py-3 font-semibold text-white transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300"
+                className="touch-target inline-flex items-center gap-2 rounded-lg border border-white/25 px-4 min-[75rem]:max-[90rem]:px-3 py-3 font-semibold text-white transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300"
               >
                 Explore solutions
               </a>
             </div>
           </div>
 
-          {/* Industries with a live voice demo (voice/config/demos.ts) have it here; the others show a sample call. */}
+          {/* Industries with a live voice demo (voice/config/demos.ts) have EuroJini here; the others show a sample call. */}
           {demo ? (
-            <VoiceLiveCard demo={demo} />
+            <VoiceHero demo={demo} />
           ) : (
           <div className="rounded-2xl border border-slate-200 bg-white p-6 text-slate-900 shadow-2xl">
             <div className="flex items-center justify-between gap-3 border-b border-slate-100 pb-4">

@@ -4,8 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router";
 import { demoFor } from "./config/demos";
 import { pageForPath } from "./config/site-map";
+import { JiniFace } from "./JiniFace";
 import { endText, micHint, stateLabel } from "./labels";
-import { Orb } from "./Orb";
 import { useAudioLevel } from "./use-audio-level";
 import { useHeaderOffset } from "./use-header-offset";
 import { ActivityList, Composer, LevelBars, Transcript } from "./VoiceParts";
@@ -42,6 +42,10 @@ export default function VoiceIsland() {
   useAudioLevel(islandRef, voice.levels, "voice", voice.phase);
 
   const onDemoPage = demoFor(pageForPath(location.pathname)?.id) !== null;
+  // The face is fetched ahead, so the island never opens with an empty place.
+  useEffect(() => {
+    if (onDemoPage) new Image().src = "/eurojini/face.webp";
+  }, [onDemoPage]);
   const invite = !voice.active && onDemoPage && voice.cardVisible === false;
   const show = invite || (voice.active && voice.cardVisible !== true);
   const open = voice.active && openFor !== null && openFor === voice.startedAt;
@@ -99,7 +103,7 @@ export default function VoiceIsland() {
                     className="voice-press flex min-h-[52px] cursor-pointer items-center gap-3 py-2 pl-2 pr-2.5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-cyan-300"
                     style={{ borderRadius: 28 }}
                   >
-                    <Orb state="idle" levels={voice.levels} size={36} glow={false} />
+                    <JiniFace state="idle" levels={voice.levels} mouth={voice.mouth} />
                     <span className="min-w-0">
                       <span className="block text-[13px] font-semibold leading-4 text-white">Talk to {voice.personaName}</span>
                       <span className="block text-[11px] leading-4 text-[color:var(--v-dim)]">AI agent · talk in any language</span>
@@ -110,7 +114,7 @@ export default function VoiceIsland() {
                   </motion.button>
                 ) : (
                   <motion.div layout="position" className={`flex min-h-[52px] items-center gap-3 ${open ? "px-3.5 pb-1 pt-3" : "py-2 pl-2 pr-3"}`}>
-                    <Orb state={voice.phase} levels={voice.levels} size={36} glow={false} />
+                    <JiniFace state={voice.phase} levels={voice.levels} mouth={voice.mouth} />
                     <button
                       type="button"
                       data-testid="voice-dock-toggle"

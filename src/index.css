@@ -833,14 +833,57 @@ a[href],
     0 8px 18px -12px rgb(255 255 255 / 45%);
 }
 
-/* The scene: a far skyline, a nearer one, the horizon, and the tower on its plot. */
+/* The card is as tall as the text beside it, so the top section keeps its height. A call
+   takes the same room as the start panel: only the conversation scrolls. */
+.voice-stage {
+  --stage-height: 455px;
+  min-height: var(--stage-height);
+}
+
+.voice-stage:not([data-phase="idle"]) {
+  height: var(--stage-height);
+}
+
+@media (max-width: 23.25rem) {
+  .voice-stage {
+    --stage-height: 475px;
+  }
+}
+
+@media (min-width: 40rem) {
+  .voice-stage {
+    --stage-height: 360px;
+  }
+}
+
+@media (min-width: 64rem) {
+  .voice-stage {
+    --stage-height: 454px;
+  }
+}
+
+@media (min-width: 73.75rem) {
+  .voice-stage {
+    --stage-height: 402px;
+  }
+}
+
+/* The scene: a far skyline, a nearer one, the horizon, and the tower on its plot. It is drawn
+   196px high and shown at --scene-scale, starting level with the labels in the corners. */
 .voice-scene {
+  --scene-height: 196px;
+  --scene-scale: 0.56;
+  --scene-bleed: 32px;
   position: relative;
   display: flex;
+  flex-shrink: 0;
   align-items: flex-end;
   justify-content: center;
-  height: 196px;
-  margin: 4px -32px 0;
+  width: calc((100% + 2 * var(--scene-bleed)) / var(--scene-scale));
+  height: var(--scene-height);
+  margin: -20px calc(-1 * var(--scene-bleed)) calc(var(--scene-height) * (var(--scene-scale) - 1));
+  transform: scale(var(--scene-scale));
+  transform-origin: 0 0;
 }
 
 .voice-scene::after {
@@ -1129,10 +1172,18 @@ a[href],
   }
 }
 
+@media (max-width: 1023px) {
+  .voice-scene {
+    --scene-scale: 0.48;
+  }
+}
+
 @media (max-width: 639px) {
   .voice-scene {
-    margin-inline: -24px;
-    height: 184px;
+    --scene-height: 184px;
+    --scene-scale: 0.44;
+    --scene-bleed: 20px;
+    margin-top: 0;
   }
 }
 
@@ -5332,6 +5383,55 @@ a[href],
   transition: box-shadow 160ms linear;
 }
 
+/* EuroJini's face in the island: one strip with three pictures of his head. */
+.jini-face {
+  position: relative;
+  width: 44px;
+  aspect-ratio: 176 / 149;
+  flex-shrink: 0;
+  scale: calc(1 + var(--level) * 0.06);
+  transition: scale 120ms linear;
+}
+
+.jini-face span {
+  position: absolute;
+  inset: 0;
+  background: url("/eurojini/face.webp") 0 0 / 300% 100% no-repeat;
+}
+
+/* Only the screen of his face changes, so the edge of his head stays as it is. */
+.jini-face .jini-face-speaking,
+.jini-face .jini-face-blink {
+  opacity: 0;
+  clip-path: inset(36% 22% 18% 22%);
+}
+
+.jini-face .jini-face-speaking {
+  background-position-x: 50%;
+}
+
+.jini-face .jini-face-blink {
+  background-position-x: 100%;
+  clip-path: inset(36% 22% 33% 22%);
+  animation: jini-blink 5.2s step-end infinite;
+}
+
+.jini-face[data-state="ended"] {
+  filter: saturate(0.35) brightness(0.85);
+}
+
+.jini-face[data-state="connecting"],
+.jini-face[data-state="reconnecting"],
+.jini-face[data-state="thinking"],
+.jini-face[data-state="working"] {
+  animation: voice-breathe 1.6s ease-in-out infinite;
+}
+
+@keyframes jini-blink {
+  0%, 53%, 97%, 100% { opacity: 0; }
+  50%, 94% { opacity: 1; }
+}
+
 .voice-enter {
   animation: voice-enter 260ms var(--v-ease-out) both;
 }
@@ -5358,6 +5458,8 @@ a[href],
   .voice-orb-glow,
   .voice-orb-blob,
   .voice-orb-sphere,
+  .jini-face,
+  .jini-face .jini-face-blink,
   .voice-stage-bloom,
   .voice-stage-edge,
   .voice-enter,

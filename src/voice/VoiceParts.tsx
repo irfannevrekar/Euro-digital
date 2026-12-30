@@ -8,8 +8,14 @@ import type { Activity, Turn } from "./voice-context";
 
 const activityIcons = { compass: Compass, sparkles: Sparkles, calendar: CalendarDays, alert: AlertCircle, eye: Eye, send: Send } as const;
 
-/** What was said, as lines of text: the assistant in white, the visitor dimmer and to the right. */
-export function Transcript({ turns, personaName, className = "" }: { turns: Turn[]; personaName: string; className?: string }) {
+const lines = { user: "ml-auto max-w-[85%] text-right text-[13px] leading-5 text-[color:var(--v-dim)]", assistant: "max-w-[94%] text-[15px] leading-6 text-[color:var(--v-text)]" };
+const bubbles = { user: "jini-ask ml-auto w-fit max-w-[88%] px-3.5 py-2 text-sm leading-5", assistant: "jini-say w-fit max-w-[92%] px-3.5 py-2.5 text-sm leading-5" };
+
+/**
+ * What was said, as lines of text: the assistant in white, the visitor dimmer and to the right.
+ * With `chat` each turn is a message bubble; `sending` is a message that is on its way.
+ */
+export function Transcript({ turns, personaName, className = "", chat = false, sending = null }: { turns: Turn[]; personaName: string; className?: string; chat?: boolean; sending?: string | null }) {
   const list = useRef<HTMLDivElement>(null);
   const last = turns[turns.length - 1];
 
@@ -20,6 +26,15 @@ export function Transcript({ turns, personaName, className = "" }: { turns: Turn
     if (node) node.scrollTop = node.scrollHeight;
   }, [turns.length, last?.text]);
 
+  // Still in view when a message above the list, such as one about the microphone, takes room from it.
+  useEffect(() => {
+    const node = list.current;
+    if (!node || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(() => (node.scrollTop = node.scrollHeight));
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
   return (
     <div ref={list} className={`voice-captions space-y-3 pt-7 ${className}`} data-testid="voice-transcript" role="log" aria-live="polite" aria-label={`Conversation with ${personaName}`}>
       {turns.map((turn) => (
@@ -27,14 +42,18 @@ export function Transcript({ turns, personaName, className = "" }: { turns: Turn
           key={turn.id}
           data-turn={turn.id}
           data-testid={turn.role === "user" ? "voice-turn-user" : "voice-turn-agent"}
-          className={`voice-enter ${
-            turn.role === "user" ? "ml-auto max-w-[85%] text-right text-[13px] leading-5 text-[color:var(--v-dim)]" : "max-w-[94%] text-[15px] leading-6 text-[color:var(--v-text)]"
-          } ${turn.final ? "" : "opacity-80"}`}
+          className={`voice-enter ${(chat ? bubbles : lines)[turn.role]} ${turn.final ? "" : "opacity-80"}`}
         >
           <span className="sr-only">{turn.role === "user" ? "You: " : `${personaName}: `}</span>
           {turn.text}
         </p>
       ))}
+      {sending && (
+        <p className={`voice-enter ${(chat ? bubbles : lines).user}`} data-testid="voice-sending">
+          <span className="sr-only">You: </span>
+          {sending}
+        </p>
+      )}
     </div>
   );
 }

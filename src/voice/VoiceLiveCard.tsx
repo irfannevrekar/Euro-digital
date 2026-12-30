@@ -61,14 +61,14 @@ export default function VoiceLiveCard({ demo = defaultDemo }: { demo?: DemoProfi
   useTilt(wrapRef, live ? 2 : 5);
 
   return (
-    <div ref={wrapRef} className="voice-stage-wrap" data-voice-ui>
+    <div ref={wrapRef} className="voice-stage-wrap min-w-0" data-voice-ui>
       <div className="voice-stage-bloom" aria-hidden="true" />
 
-      <div ref={cardRef} data-agent-id="live-demo" data-testid="voice-card" data-demo={demo.slug} data-phase={voice.phase} className="voice-stage px-6 pb-6 pt-5 sm:px-8 sm:pb-7">
+      <div ref={cardRef} data-agent-id="live-demo" data-testid="voice-card" data-demo={demo.slug} data-phase={voice.phase} className="voice-stage flex flex-col px-5 pb-3 pt-3.5 sm:px-8">
         <div className="voice-stage-edge" aria-hidden="true" />
         <div className="voice-stage-glare" aria-hidden="true" />
 
-        <div className="relative flex items-center justify-between gap-3">
+        <div className="relative z-10 flex items-center justify-between gap-3">
           <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[color:var(--v-dim)]">{voice.personaName} · AI agent</p>
           <span className="inline-flex shrink-0 items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-[color:var(--v-dim)]">
             <span className="voice-live-dot" aria-hidden="true" />
@@ -151,22 +151,24 @@ export default function VoiceLiveCard({ demo = defaultDemo }: { demo?: DemoProfi
 
         {idle && (
           <div className="voice-panel relative text-center">
-            <h2 className="voice-title mt-5 text-[28px] font-semibold text-white sm:text-[32px]">Talk to {voice.personaName}</h2>
-            {/* The owner, 21 Dec 2026: visitors should see before they start that they can talk in their own language. */}
-            <p data-testid="voice-multilingual" className="mx-auto mt-3 inline-flex items-center gap-1.5 rounded-full bg-cyan-400/10 px-3 py-1 text-xs font-semibold text-cyan-200 ring-1 ring-inset ring-cyan-300/30">
-              <Languages className="h-3.5 w-3.5" aria-hidden="true" />
-              Multilingual · speaks your language
-            </p>
-            <p className="mx-auto mt-3 max-w-[22rem] text-[15px] leading-6 text-[color:var(--v-dim)]">
+            <div className="flex flex-col items-center gap-1.5 pt-1 sm:max-lg:flex-row sm:max-lg:justify-center sm:max-lg:gap-3">
+              <h2 className="voice-title text-2xl font-semibold text-white">Talk to {voice.personaName}</h2>
+              {/* The owner, 21 Dec 2026: visitors should see before they start that they can talk in their own language. */}
+              <p data-testid="voice-multilingual" className="inline-flex items-center gap-1.5 rounded-full bg-cyan-400/10 px-2.5 py-0.5 text-[11px] leading-4 font-semibold text-cyan-200 ring-1 ring-inset ring-cyan-300/30">
+                <Languages className="h-3 w-3" aria-hidden="true" />
+                Multilingual · speaks your language
+              </p>
+            </div>
+            <p className="mx-auto mt-1.5 max-w-[34rem] text-[13px] leading-[1.125rem] text-[color:var(--v-dim)]">
               Talk in any language you like: English, Hindi, Arabic and more. It answers in yours and shows you around this site while it talks.
             </p>
 
-            <div className="mt-6 flex flex-col items-center gap-3">
+            <div className="mt-2.5 flex items-center justify-center gap-2">
               <button
                 type="button"
                 data-testid="voice-start"
                 onClick={() => void voice.start()}
-                className="voice-cta inline-flex min-h-12 w-full cursor-pointer items-center justify-center gap-2.5 rounded-full bg-white px-7 text-base font-semibold text-black hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 focus-visible:ring-offset-2 focus-visible:ring-offset-black sm:w-auto sm:min-w-60"
+                className="voice-cta inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-full bg-white px-4 text-base max-sm:flex-1 font-semibold text-black hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 focus-visible:ring-offset-2 focus-visible:ring-offset-black sm:min-w-52"
               >
                 <Mic className="h-5 w-5" aria-hidden="true" />
                 Start talking
@@ -175,35 +177,35 @@ export default function VoiceLiveCard({ demo = defaultDemo }: { demo?: DemoProfi
                 type="button"
                 data-testid="voice-start-typing"
                 onClick={() => void voice.start({ textOnly: true })}
-                className="voice-press inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full px-3 text-sm font-medium text-[color:var(--v-dim)] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300"
+                className="voice-press inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-3 text-sm! font-medium! text-[color:var(--v-dim)] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300"
               >
                 <Keyboard className="h-4 w-4" aria-hidden="true" />
                 Type instead
               </button>
             </div>
 
-            <div className="mt-5 flex flex-wrap justify-center gap-2">
+            <div className="mt-3.5 grid grid-cols-2 gap-1.5 sm:flex sm:flex-wrap sm:justify-center">
               {demo.suggestions.map((suggestion) => (
                 <button
                   key={suggestion.label}
                   type="button"
                   data-testid="voice-suggestion"
                   onClick={() => void voice.start({ firstMessage: suggestion.text })}
-                  className="voice-press cursor-pointer rounded-full bg-[color:var(--v-fill)] px-3.5 py-2 text-[13px] font-medium text-[color:var(--v-dim)] ring-1 ring-inset ring-white/10 hover:bg-white/15 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300"
+                  className="voice-press cursor-pointer rounded-full bg-[color:var(--v-fill)] px-3 py-1.5 text-xs! leading-4! font-medium! max-sm:min-h-10 max-sm:py-1 text-[color:var(--v-dim)] ring-1 ring-inset ring-white/10 hover:bg-white/15 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300"
                 >
                   {suggestion.label}
                 </button>
               ))}
             </div>
 
-            <div className="mt-5 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 border-t border-[color:var(--v-line)] pt-4 text-xs text-[color:var(--v-faint)]">
-              <label className="inline-flex items-center gap-2">
+            <div className="mt-2.5 flex items-center justify-center gap-x-2.5 gap-y-1 border-t border-[color:var(--v-line)] pt-2 text-[11px] text-[color:var(--v-faint)] max-sm:flex-wrap">
+              <label className="inline-flex min-w-0 items-center gap-1.5">
                 <span>Voice</span>
                 <select
                   data-testid="voice-select"
                   value={voice.voiceId}
                   onChange={(event) => voice.setVoice(event.target.value)}
-                  className="cursor-pointer rounded-full bg-[color:var(--v-fill)] px-3 py-1.5 text-xs font-medium text-white ring-1 ring-inset ring-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300"
+                  className="min-w-0 cursor-pointer rounded-full bg-[color:var(--v-fill)] px-2 py-1 text-[11px] font-medium text-white ring-1 ring-inset ring-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300"
                 >
                   {voice.voiceChoices.map((option) => (
                     <option key={option.id} value={option.id} className="text-black">
@@ -212,40 +214,40 @@ export default function VoiceLiveCard({ demo = defaultDemo }: { demo?: DemoProfi
                   ))}
                 </select>
               </label>
-              <span>Demo calls last up to 5 minutes</span>
+              <span className="shrink-0">Demo calls last up to 5 minutes</span>
             </div>
           </div>
         )}
 
         {!idle && (
-          <div className="voice-panel relative">
+          <div className="voice-panel relative flex min-h-0 flex-1 flex-col">
             <div className="flex flex-col items-center">
-              <p className="mt-4 inline-flex items-center gap-2.5 text-sm font-medium text-[color:var(--v-dim)]" data-testid="voice-status" data-phase={voice.phase}>
+              <p className="inline-flex items-center gap-2.5 pt-1 text-sm font-medium text-[color:var(--v-dim)]" data-testid="voice-status" data-phase={voice.phase}>
                 {stateLabel(voice.phase)}
                 {live && <LevelBars levels={voice.levels} source="voice" state={voice.phase} />}
               </p>
             </div>
 
             {hint && (
-              <p className="voice-enter mt-3 text-center text-[13px] leading-5 text-amber-200" data-testid="voice-mic-hint" data-mic={voice.micStatus}>
+              <p className="voice-enter mt-1 text-center text-xs leading-4 text-amber-200" data-testid="voice-mic-hint" data-mic={voice.micStatus}>
                 {hint}
               </p>
             )}
-            {voice.micError && <p className="mt-3 text-center text-[13px] leading-5 text-amber-200">{micErrorText(voice.micError)}</p>}
+            {voice.micError && <p className="mt-1 text-center text-xs leading-4 text-amber-200">{micErrorText(voice.micError)}</p>}
             {voice.error && (
-              <p className="mt-3 text-center text-[13px] leading-5 text-rose-300" role="alert" data-testid="voice-error">
+              <p className="mt-1 text-center text-xs leading-4 text-rose-300" role="alert" data-testid="voice-error">
                 {voice.error}
               </p>
             )}
 
-            <Transcript turns={voice.turns} personaName={voice.personaName} className="mt-1 h-48 sm:h-52" />
+            <Transcript turns={voice.turns} personaName={voice.personaName} className="min-h-0 flex-1" />
 
-            <div className="mt-3 min-h-6">
+            <div className="mt-1.5 min-h-6">
               <ActivityList activity={voice.activity} />
             </div>
 
             {live && (
-              <div className="mt-3 space-y-3">
+              <div className="mt-1.5 space-y-2">
                 <Composer onSend={voice.sendText} disabled={voice.phase === "connecting"} placeholder={voice.textOnly ? "Type your question" : "Or type a message"} />
                 <div className="flex items-center justify-between gap-3">
                   {!voice.textOnly ? (
@@ -277,8 +279,8 @@ export default function VoiceLiveCard({ demo = defaultDemo }: { demo?: DemoProfi
             )}
 
             {ended && (
-              <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-[color:var(--v-line)] pt-4">
-                <p className="text-sm text-[color:var(--v-dim)]" data-testid="voice-ended">
+              <div className="mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t border-[color:var(--v-line)] pt-2.5">
+                <p className="text-[13px] leading-5 text-[color:var(--v-dim)]" data-testid="voice-ended">
                   {endText(voice.endReason)}
                 </p>
                 <button

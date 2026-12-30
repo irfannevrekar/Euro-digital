@@ -47,8 +47,9 @@ an hour per server instance, and calls end after 5 minutes. Limits are in `confi
 | `config/session.ts` | What the agent knows and does: Hinglish building blocks, tool rules, conversation flow, rules, tools, the rotating opening lines and the other fixed lines, built on the server from the site map. **Do not add ready-made sentences here: the model recites them** (a unit test checks). |
 | `navigation.ts` | What the tools do on the page: open, scroll, highlight, read back what is on screen. |
 | `VoiceProvider.tsx` | The call itself. Mounted once in `app/root.tsx`, so it survives page changes. |
-| `VoiceLiveCard.tsx`, `VoiceIsland.tsx` | The two widgets: the stage on a page with a live demo and the island at the top. While it is small the island shows two lines of what is being said, following the voice, with the last thing done on the page beside the status. |
-| `Orb.tsx`, `VoiceParts.tsx` | The orb, captions, level bars, message box. |
+| `VoiceHero.tsx`, `hero.css`, `character/` | The live demo on the industry pages since 29 Dec 2026: EuroJini as a 3D character (three.js, loaded after the page) with the conversation beside it. The mouth follows `mouth()` of the speaker, which measures the sound itself (`realtime/audio-out.ts`), not the state of the call. `public/eurojini/eurojini.webp` is a still of the resting character, shown until the 3D is ready and where there is none. Phones have a layout of their own (the `Phones` blocks at the end of `hero.css`): the headline, the character, "Start talking" and "Type instead" are on the first screen, the character grows with the height of the screen (`--figure`), and a call fits on one screen from the character to "End" (`--call`). |
+| `VoiceLiveCard.tsx`, `VoiceIsland.tsx` | The earlier card for the same place (not used at the moment, kept in case the character is undone) and the island at the top. While it is small the island shows two lines of what is being said, following the voice, with the last thing done on the page beside the status. |
+| `JiniFace.tsx`, `VoiceParts.tsx` | The face in the island, captions, level bars, message box. |
 | `realtime/` | Connection, microphone and speaker code. |
 | `../../api/voice/token.ts` | The token endpoint. |
 
@@ -269,4 +270,6 @@ in the signed pass of the call, and the webhook receives it as `industry`.
 
 `Tower.tsx` is the 3D tower in the live demo card; its styles are in `src/index.css` under
 "The live demo card as a night scene". `use-tilt.ts` leans the card towards the pointer.
-The island still uses `Orb.tsx`.
+The island uses `JiniFace.tsx` since 30 Dec 2026: the face of the character, from one strip of three
+pictures (`public/eurojini/face.webp`: at rest, speaking, eyes shut). Redraw the strip when the head of
+the character changes. `Orb.tsx` is no longer shown anywhere.

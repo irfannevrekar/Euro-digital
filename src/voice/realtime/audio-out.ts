@@ -1,3 +1,4 @@
+import { closedMouth, mouthFrom, type MouthShape } from "../character/mouth";
 import type { AudioSink } from "./client";
 import { hedgedFetch, hedgesSent, suspectRoute } from "./hedged-fetch";
 import { type AudioBackend, type PlaybackGaps, PlaybackQueue, type StopResult } from "./playback";
@@ -147,6 +148,11 @@ export class SpeakerOutput implements AudioSink {
   private readonly analyser: AnalyserNode;
   private readonly queue: PlaybackQueue;
   private readonly levels: Uint8Array<ArrayBuffer>;
+  private readonly mouthMeter: AnalyserNode;
+  private readonly mouthWave: Uint8Array<ArrayBuffer>;
+  private readonly mouthTones: Uint8Array<ArrayBuffer>;
+  /** The latest mouth shapes, each with the time it was measured. */
+  private mouths: { at: number; shape: MouthShape }[] = [];
   private speech: TextSpeech | null = null;
   private grant: SpeechGrant | null = null;
 
@@ -158,7 +164,14 @@ export class SpeakerOutput implements AudioSink {
     const gain = this.context.createGain();
     this.gain = gain;
     gain.connect(this.analyser);
-    this.analyser.connect(this.context.destination);
+    // A second meter for the character's mouth: it looks at 21 ms of sound and keeps no memory of the sound before.
+    this.mouthMeter = this.context.createAnalyser();
+    this.mouthMeter.fftSize = 512;
+    this.mouthMeter.smoothingTimeConstant = 0;
+    this.mouthWave = new Uint8Array(new ArrayBuffer(this.mouthMeter.fftSize));
+    this.mouthTones = new Uint8Array(new ArrayBuffer(this.mouthMeter.frequencyBinCount));
+    this.analyser.connect(this.mouthMeter);
+    this.mouthMeter.connect(this.context.destination);
     this.queue = new PlaybackQueue(new WebAudioBackend(this.context, gain), { sampleRate });
     this.hedgesAtStart = hedgesSent();
     // For the tests that compare the captions with the sound: a page that defines
@@ -310,6 +323,27 @@ export class SpeakerOutput implements AudioSink {
       sum += centered * centered;
     }
     return Math.min(1, Math.sqrt(sum / this.levels.length) * 3.5);
+  }
+
+  /**
+   * The shape of a mouth saying what leaves the speakers at this moment. The sound is measured
+   * before it reaches them: a few hundredths of a second early on built-in speakers, much more
+   * on wireless headphones. The browser says how much, and the shape is held back by that.
+   */
+  mouth(): MouthShape {
+    const now = this.context.currentTime;
+    let shape = closedMouth;
+    if (this.queue.isPlaying()) {
+      this.mouthMeter.getByteTimeDomainData(this.mouthWave);
+      let sum = 0;
+      for (const value of this.mouthWave) sum += ((value - 128) / 128) ** 2;
+      this.mouthMeter.getByteFrequencyData(this.mouthTones);
+      shape = mouthFrom(Math.sqrt(sum / this.mouthWave.length), this.mouthTones, this.context.sampleRate / this.mouthMeter.fftSize);
+    }
+    this.mouths.push({ at: now, shape });
+    const heard = now - Math.min(0.5, this.context.outputLatency || 0);
+    while (this.mouths.length > 1 && this.mouths[1]!.at <= heard) this.mouths.shift();
+    return this.mouths[0]!.at <= heard ? this.mouths[0]!.shape : closedMouth;
   }
 
   close(): void {
