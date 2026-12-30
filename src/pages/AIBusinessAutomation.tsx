@@ -2,7 +2,7 @@ import { motion } from "framer-motion";
 import FAQ from "../components/FAQ";
 import { getFAQsByServiceId } from "../data/faqData";
 import ServiceHeroVideo from "../components/ServiceHeroVideo";
-import { openBookingModal } from "../constants/booking";
+import { CONSULTATION_BOOKING_URL, openBookingModal } from "../constants/booking";
 import { phoneTitle } from "../components/industry/phone/headingSize";
 import PhoneRow from "../components/phone/PhoneRow";
 import PlanOffer from "../components/PlanOffer";
@@ -39,7 +39,7 @@ function AIBusinessAutomation() {
       <ServiceHeroVideo
         videoUrl={serviceData.video}
         overlayTitle="Ready to Automate Your Business?"
-        ctaLink="https://crm.eurodigital.ae/widget/bookings/web-booking-euro"
+        ctaLink={CONSULTATION_BOOKING_URL}
       />
 
       <section
@@ -178,7 +178,7 @@ function AIBusinessAutomation() {
                     </button>
                   </a>
                   <a
-                    href="https://crm.eurodigital.ae/widget/bookings/web-booking-euro"
+                    href={CONSULTATION_BOOKING_URL}
                     onClick={(event) => {
                       event.preventDefault();
                       openBookingModal();
@@ -254,7 +254,7 @@ function AIBusinessAutomation() {
                     </button>
                   </a>
                   <a
-                    href="https://crm.eurodigital.ae/widget/bookings/web-booking-euro"
+                    href={CONSULTATION_BOOKING_URL}
                     onClick={(event) => {
                       event.preventDefault();
                       openBookingModal();
@@ -330,7 +330,7 @@ function AIBusinessAutomation() {
                     Contact Sales
                   </button>
                   <a
-                    href="https://crm.eurodigital.ae/widget/bookings/web-booking-euro"
+                    href={CONSULTATION_BOOKING_URL}
                     onClick={(event) => {
                       event.preventDefault();
                       openBookingModal();

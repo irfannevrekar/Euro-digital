@@ -7,7 +7,7 @@ import { getFAQsByServiceId } from "../data/faqData";
 import { phoneTitle } from "../components/industry/phone/headingSize";
 import PhoneFold from "../components/phone/PhoneFold";
 import PhoneRow from "../components/phone/PhoneRow";
-import { BOOKING_URL as bookingUrl, openBookingModal } from "../constants/booking";
+import { CONSULTATION_BOOKING_URL as bookingUrl, openBookingModal } from "../constants/booking";
 import { paymentLink } from "../constants/payment";
 import BillingSelector from "../components/billing/BillingSelector";
 import { RecurringNote, RegularPrice, SubscriptionPrice, YearlySaving } from "../components/billing/SubscriptionPrice";

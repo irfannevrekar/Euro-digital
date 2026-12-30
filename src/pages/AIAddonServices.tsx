@@ -3,7 +3,7 @@ import FAQ from "../components/FAQ";
 import { getFAQsByServiceId } from "../data/faqData";
 import ServiceHeroVideo from "../components/ServiceHeroVideo";
 import { ArrowRight, Check, Minus } from "lucide-react";
-import { openBookingModal } from "../constants/booking";
+import { CONSULTATION_BOOKING_URL, openBookingModal } from "../constants/booking";
 import { phoneTitle } from "../components/industry/phone/headingSize";
 import PhoneRow from "../components/phone/PhoneRow";
 import { paymentLink } from "../constants/payment";
@@ -149,7 +149,7 @@ function AIAddonServices() {
       <ServiceHeroVideo
         videoUrl={serviceData.video}
         overlayTitle="Ready to Enhance Your Tools with AI?"
-        ctaLink="https://crm.eurodigital.ae/widget/bookings/web-booking-euro"
+        ctaLink={CONSULTATION_BOOKING_URL}
       />
       {/* Service Content */}
       <section
@@ -249,7 +249,11 @@ function AIAddonServices() {
             </div>
             <a
               className="ph-expert pricing-heading-link"
-              href="https://crm.eurodigital.ae/widget/bookings/web-booking-euro"
+              href={CONSULTATION_BOOKING_URL}
+              onClick={(event) => {
+                event.preventDefault();
+                openBookingModal();
+              }}
             >
               Talk to an expert <ArrowRight size={17} />
             </a>
@@ -288,7 +292,7 @@ function AIAddonServices() {
                       )}
                       <a
                         className="pricing-demo"
-                        href="https://crm.eurodigital.ae/widget/bookings/web-booking-euro"
+                        href={CONSULTATION_BOOKING_URL}
                         onClick={(event) => {
                           event.preventDefault();
                           openBookingModal();
