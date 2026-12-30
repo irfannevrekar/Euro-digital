@@ -33,8 +33,8 @@ export type Region = {
   /** Visitors from this country who open "/" are taken to this region (vercel.json). */
   country?: string;
   /** Picture for the Our Presence page. */
-  image?: string;
-  imageAlt?: string;
+  image: string;
+  imageAlt: string;
   /** The words of the region's homepage. */
   home: {
     heading: string;
@@ -65,6 +65,8 @@ export const regions: Region[] = [
     lang: "en-AE",
     hreflang: "en-AE",
     country: "AE",
+    image: "/presence/uae.jpg",
+    imageAlt: "Sheikh Zayed Grand Mosque under a clear blue sky",
     home: {
       heading: "Best AI Automation Company in the UAE for Enterprises",
       paragraphs: [
@@ -160,6 +162,8 @@ export const regions: Region[] = [
     lang: "en-GB",
     hreflang: "en-GB",
     country: "GB",
+    image: "/presence/uk.jpg",
+    imageAlt: "Big Ben and Westminster Bridge on the River Thames in London",
     home: {
       heading: "AI Automation Services in the UK",
       paragraphs: [
@@ -183,6 +187,8 @@ export const regions: Region[] = [
     lang: "en-AU",
     hreflang: "en-AU",
     country: "AU",
+    image: "/presence/australia.jpg",
+    imageAlt: "Sydney Harbour Bridge across the harbour",
     home: {
       heading: "AI Automation Services in Australia",
       paragraphs: [
@@ -206,6 +212,8 @@ export const regions: Region[] = [
     lang: "en-NZ",
     hreflang: "en-NZ",
     country: "NZ",
+    image: "/presence/new-zealand.jpg",
+    imageAlt: "Auckland skyline with the Sky Tower, seen from the water",
     home: {
       heading: "AI Automation Services in New Zealand",
       paragraphs: [
@@ -229,6 +237,8 @@ export const regions: Region[] = [
     lang: "en-CA",
     hreflang: "en-CA",
     country: "CA",
+    image: "/presence/canada.jpg",
+    imageAlt: "Parliament of Canada with the Canadian flag in Ottawa",
     home: {
       heading: "AI Automation Services in Canada",
       paragraphs: [
