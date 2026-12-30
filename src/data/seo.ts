@@ -21,7 +21,7 @@ const homepage = (region: Region): PageSeo => ({
   author: "Euro Digi",
   image: `${SITE_URL}/logo/euro-digital-navbar.png`,
   siteName: "Euro Digi",
-  locale: region === defaultRegion ? "en_UAE" : region.lang.replace("-", "_"),
+  locale: region.lang.replace("-", "_"),
 });
 
 /** The default region (UAE), by page address. */
