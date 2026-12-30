@@ -238,7 +238,7 @@ export const regions: Region[] = [
     hreflang: "en-CA",
     country: "CA",
     image: "/presence/canada.jpg",
-    imageAlt: "Parliament of Canada with the Canadian flag in Ottawa",
+    imageAlt: "CN Tower and the Toronto skyline on Lake Ontario",
     home: {
       heading: "AI Automation Services in Canada",
       paragraphs: [
