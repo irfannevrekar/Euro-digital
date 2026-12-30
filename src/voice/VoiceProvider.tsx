@@ -4,6 +4,7 @@ import { VOICE_STORAGE_KEY, defaultVoiceId, personaFor, voiceOption, voices } fr
 import { pageForPath, pageMarker } from "./config/site-map";
 import { pageNote, runTool, type ToolOutcome, type WhatsappAnswer } from "./navigation";
 import { MicCapture, type MicError } from "./realtime/audio-in";
+import { closedMouth } from "./character/mouth";
 import { SpeakerOutput } from "./realtime/audio-out";
 import { BargeDetector } from "./realtime/barge";
 import { hedgedFetch } from "./realtime/hedged-fetch";
@@ -612,6 +613,7 @@ export function VoiceProvider({ children }: { children: ReactNode }) {
   );
 
   const levels = useCallback(() => ({ mic: micLevelRef.current, out: speakerRef.current?.level() ?? 0 }), []);
+  const mouth = useCallback(() => speakerRef.current?.mouth() ?? closedMouth, []);
   const spokenShare = useCallback((turnId: string) => speakerRef.current?.spokenShare(turnId.replace(/^assistant:/, "")) ?? null, []);
 
   const value = useMemo<VoiceContextValue>(
@@ -628,11 +630,12 @@ export function VoiceProvider({ children }: { children: ReactNode }) {
       toggleMute,
       setVoice,
       levels,
+      mouth,
       spokenShare,
       setCardVisible,
       cardVisible,
     }),
-    [state, voiceId, engine, start, stop, dismiss, sendText, toggleMute, setVoice, levels, spokenShare, cardVisible],
+    [state, voiceId, engine, start, stop, dismiss, sendText, toggleMute, setVoice, levels, mouth, spokenShare, cardVisible],
   );
 
   const page = pageForPath(location.pathname);

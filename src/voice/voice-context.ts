@@ -1,4 +1,5 @@
 import { createContext, useContext } from "react";
+import type { MouthShape } from "./character/mouth";
 import type { ToolOutcome } from "./navigation";
 import type { MicError } from "./realtime/audio-in";
 import type { AgentState, EndReason } from "./realtime/client";
@@ -48,6 +49,8 @@ export interface VoiceContextValue extends VoiceState {
   toggleMute(): void;
   setVoice(voiceId: string): void;
   levels(): { mic: number; out: number };
+  /** The shape of a mouth saying what the visitor hears at this moment, for the character. */
+  mouth(): MouthShape;
   /** How far the voice is into the reply with this turn id, 0 to 1; null when that is not known. */
   spokenShare(turnId: string): number | null;
   /** The live demo card tells the dock whether it is on screen, so only one of them shows. */
