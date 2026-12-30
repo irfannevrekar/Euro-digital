@@ -126,7 +126,7 @@ const defaultSeo: Record<string, PageSeo> = {
       "Read the terms and conditions governing the use of EuroDigital services and website.",
   },
   [PRESENCE_PATH]: {
-    title: "Our Presence | AI Automation in Abu Dhabi, Dubai & India - Euro Digi",
+    title: "Our Presence | AI Automation in UAE, India, UK & More - Euro Digi",
     description: `Euro Digi provides AI automation services for businesses in ${allRegions}. Choose your region to explore our AI business automation, chatbot, voice agent and promotion services.`,
     keywords:
       "ai automation company in abu dhabi, ai automation company in dubai, AI Automation Agency in India, ai automation services in uae",
