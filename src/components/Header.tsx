@@ -96,6 +96,8 @@ function Header() {
   // The voice assistant lives in the header on phones, so the header stays while it is open or a call is going on.
   const isVoiceInUse = voice.open || voice.calling;
   const lastScrollYRef = useRef(0);
+  /** Whether scrolling has the header showing, and how far up (showing) or down (hidden) the page has been since. */
+  const headerScrollRef = useRef({ showing: true, furthest: 0 });
   const servicesCloseTimerRef = useRef<number | null>(null);
   const aiToolsCloseTimerRef = useRef<number | null>(null);
   const solutionsCloseTimerRef = useRef<number | null>(null);
@@ -116,11 +118,17 @@ function Header() {
     const handleScroll = () => {
       const currentScrollY = window.scrollY;
       const scrollDelta = currentScrollY - lastScrollYRef.current;
+      const header = headerScrollRef.current;
+      // A finger trembles by a few pixels while it scrolls. Without this the header, and all that follows it, went in and out each time.
+      const tremble = window.innerWidth < 768 ? 12 : 0;
+      header.furthest = header.showing ? Math.min(header.furthest, currentScrollY) : Math.max(header.furthest, currentScrollY);
 
-      if (currentScrollY <= 24 || scrollDelta < 0) {
-        setIsHeaderVisible(true);
-      } else if (scrollDelta > 4 && !isMobileMenuOpen) {
-        setIsHeaderVisible(false);
+      const wantsHeader = currentScrollY <= 24 || header.furthest - currentScrollY > tremble;
+      const leavesHeader = scrollDelta > 4 && currentScrollY - header.furthest >= tremble && !isMobileMenuOpen;
+      if (header.showing ? !wantsHeader && leavesHeader : wantsHeader) {
+        header.showing = !header.showing;
+        header.furthest = currentScrollY;
+        setIsHeaderVisible(header.showing);
       }
 
       lastScrollYRef.current = currentScrollY;

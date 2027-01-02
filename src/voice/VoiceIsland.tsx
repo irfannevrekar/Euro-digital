@@ -7,7 +7,7 @@ import { pageForPath } from "./config/site-map";
 import { JiniFace } from "./JiniFace";
 import { endText, micHint, stateLabel } from "./labels";
 import { useAudioLevel } from "./use-audio-level";
-import { useHeaderOffset } from "./use-header-offset";
+import { useIslandPlace } from "./use-island-place";
 import { ActivityList, Composer, LevelBars, Transcript } from "./VoiceParts";
 import { useVoice } from "./voice-context";
 
@@ -33,7 +33,8 @@ function upTo(text: string, share: number): string {
 export default function VoiceIsland() {
   const voice = useVoice();
   const location = useLocation();
-  const offset = useHeaderOffset(location.pathname);
+  const placeRef = useRef<HTMLDivElement>(null);
+  useIslandPlace(placeRef, location.pathname);
   const islandRef = useRef<HTMLDivElement>(null);
   // The panel is opened per call, so a new call starts as the small pill.
   const [openFor, setOpenFor] = useState<number | null>(null);
@@ -80,10 +81,10 @@ export default function VoiceIsland() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div data-voice-ui className="pointer-events-none fixed inset-x-0 top-0 z-[60] flex justify-center px-3">
+      <div ref={placeRef} data-voice-ui className="pointer-events-none fixed inset-x-0 top-0 z-[60] flex justify-center px-3 will-change-transform">
         <AnimatePresence>
           {show && (
-            <motion.div key="island" initial={{ opacity: 0, scale: 0.84, y: offset - 16 }} animate={{ opacity: 1, scale: 1, y: offset }} exit={{ opacity: 0, scale: 0.9, y: offset - 12, transition: { duration: 0.18 } }} transition={spring}>
+            <motion.div key="island" initial={{ opacity: 0, scale: 0.84, y: -16 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.9, y: -12, transition: { duration: 0.18 } }} transition={spring}>
               <motion.div
                 ref={islandRef}
                 layout
