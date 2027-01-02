@@ -71,6 +71,7 @@ function siteMapText(): string {
     "Regional versions:",
     `- The whole website exists once for each place (${places.join(", ")}), with the same pages and the same sections. To open a page for a place, give navigate_to the plain page id and the place: page ai-agent-talk-time, place dubai (page home for the start of its website). Such a page then has the place at the end of its id: ai-agent-talk-time-dubai.`,
     "- Give the place when the visitor names it or says their business is there. A visitor who is already on the website of one place is kept in that place automatically; place uae takes them back to the plain website. Otherwise leave the place out.",
+    "- A place says where the visitor's business is, never which language to speak. On the India website, the Dubai website or any other, keep the language the call is in: only the visitor's own words, or their request, change it.",
     "",
     "Sections on EVERY industry page (section id: what is there):",
     ...industrySections.map((s) => `- ${s.id}: ${s.description} Asked as: ${words(s.triggers)}.`),
