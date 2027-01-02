@@ -18,13 +18,7 @@ function OurPresence() {
           <ul className={`ph-row ${locationGridClass}`}>
             {regions.map((region) => (
               <li key={region.slug}>
-                <LocationCard
-                  to={region.path}
-                  title={region.name}
-                  image={region.image}
-                  imageAlt={region.imageAlt}
-                  titleAs="h2"
-                />
+                <LocationCard region={region} />
               </li>
             ))}
           </ul>

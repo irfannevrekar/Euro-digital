@@ -1,6 +1,6 @@
 import './App.css'
-import type { ReactNode } from 'react'
-import { Outlet, Routes, Route } from 'react-router-dom'
+import { useMemo, useSyncExternalStore } from 'react'
+import { Outlet, Routes, Route, useLocation } from 'react-router-dom'
 import Home from './pages/Home'
 import Services from './pages/Services'
 import Contact from './pages/Contact'
@@ -29,44 +29,35 @@ import AITools from './pages/AITools'
 import DigitalMarketingSolutions from './pages/DigitalMarketingSolutions'
 import AICustomerEngagementSolutions from './pages/AICustomerEngagementSolutions'
 import AIBusinessAutomationSolutions from './pages/AIBusinessAutomationSolutions'
-import RegionalServicesPage from './pages/RegionalServicesPage'
 import OurPresence from './pages/OurPresence'
 import NotFound from './pages/NotFound'
-import RegionalServiceRoute from './components/RegionalServiceRoute'
-import { PRESENCE_PATH, regions, regionalServices, regionalSolutions, regionalTools } from './data/regions'
+import { RegionContext } from './context/RegionContext'
+import { defaultRegion, PRESENCE_PATH, readAddress } from './data/regions'
+import { pagePaths } from './data/seo'
 import { industries } from './data/industries'
 import { industryPaymentPath } from './utils/industryQuote'
 
-// Existing service pages, reused at /services/<service>/<region>.
-const servicePages: Record<string, ReactNode> = {
-  'ai-business-automation': <AIBusinessAutomation />,
-  'ai-business-promotion': <AIBusinessPromotion />,
-  'ai-agent-talk-time': <AIAgentTalkTime />,
-  'ai-automated-chatbot': <AIAutomatedChatbot />,
-  'ai-addon-services': <AIAddonServices />,
-  'industry-specific': <IndustrySpecificAI />,
-}
+const noUpdates = () => () => {}
 
-// Existing product pages, reused at /products/<tool>/<region>.
-const productPages: Record<string, ReactNode> = {
-  'website-builder': <FunnelBuilder />,
-  edcrm: <EDCRM />,
-  emotionai: <AIBuilder />,
-}
-
-// Existing solution pages, reused at /solutions/<solution>/<region>.
-const solutionPages: Record<string, ReactNode> = {
-  'digital-marketing-and-promotions': <DigitalMarketingSolutions />,
-  'ai-customer-engagement': <AICustomerEngagementSolutions />,
-  'ai-business-automation': <AIBusinessAutomationSolutions />,
-}
-
+/**
+ * Every regional website has the same pages, so the routes below are written once, without a region:
+ * for /india/contact they see /contact, and RegionContext says that it is the one of India.
+ */
 function App() {
+  const location = useLocation()
+  const isLive = useSyncExternalStore(noUpdates, () => true, () => false)
+  const page = useMemo(() => {
+    const { region, path } = readAddress(location.pathname)
+    // There is one 404.html for the whole website, built for the UAE. React has to start from
+    // what is in that file; the visitor's own region follows at once.
+    return { region: isLive || pagePaths.includes(path) ? region : defaultRegion, path }
+  }, [location.pathname, isLive])
+
   return (
-    <>
+    <RegionContext.Provider value={page}>
       <ScrollToTop />
       <RememberLinkCodes />
-      <Routes>
+      <Routes location={{ ...location, pathname: page.path }}>
         <Route element={<><Seo /><Outlet /></>}>
           <Route path="/" element={<Home />} />
           <Route path="/about" element={<About />} />
@@ -78,23 +69,7 @@ function App() {
             <Route path="/solutions/digital-marketing-and-promotions" element={<DigitalMarketingSolutions />} />
             <Route path="/solutions/ai-customer-engagement" element={<AICustomerEngagementSolutions />} />
             <Route path="/solutions/ai-business-automation" element={<AIBusinessAutomationSolutions />} />
-            {regions.flatMap((region) =>
-              regionalSolutions.map((solution) => (
-                <Route
-                  key={`${solution.slug}-${region.slug}`}
-                  path={`/solutions/${solution.slug}/${region.slug}`}
-                  element={
-                    <RegionalServiceRoute region={region} service={solution}>
-                      {solutionPages[solution.slug]}
-                    </RegionalServiceRoute>
-                  }
-                />
-              )),
-            )}
             <Route path={PRESENCE_PATH} element={<OurPresence />} />
-            {regions.map((region) => (
-              <Route key={region.slug} path={region.path} element={<RegionalServicesPage slug={region.slug} />} />
-            ))}
             {industries.map((industry) => (
               <Route
                 key={industry.slug}
@@ -120,19 +95,6 @@ function App() {
                 element={<IndustryDetailPage slug={industry.slug} />}
               />
             ))}
-            {regions.flatMap((region) =>
-              regionalServices.map((service) => (
-                <Route
-                  key={`${service.slug}-${region.slug}`}
-                  path={`${service.slug}/${region.slug}`}
-                  element={
-                    <RegionalServiceRoute region={region} service={service}>
-                      {servicePages[service.slug]}
-                    </RegionalServiceRoute>
-                  }
-                />
-              )),
-            )}
           </Route>
 
           {/* Products with Nested Routes */}
@@ -140,19 +102,6 @@ function App() {
             <Route path="website-builder" element={<FunnelBuilder />} />
             <Route path="edcrm" element={<EDCRM />} />
             <Route path="emotionai" element={<AIBuilder />} />
-            {regions.flatMap((region) =>
-              regionalTools.map((tool) => (
-                <Route
-                  key={`${tool.slug}-${region.slug}`}
-                  path={`${tool.slug}/${region.slug}`}
-                  element={
-                    <RegionalServiceRoute region={region} service={tool}>
-                      {productPages[tool.slug]}
-                    </RegionalServiceRoute>
-                  }
-                />
-              )),
-            )}
           </Route>
 
           {/* Legal Pages */}
@@ -166,7 +115,7 @@ function App() {
         </Route>
       </Routes>
       <PaymentModal />
-    </>
+    </RegionContext.Provider>
   )
 }
 

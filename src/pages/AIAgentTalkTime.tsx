@@ -5,7 +5,7 @@ import { getFAQsByServiceId } from "../data/faqData";
 import { openBookingModal } from "../constants/booking";
 import { phoneTitle } from "../components/industry/phone/headingSize";
 import PhoneRow from "../components/phone/PhoneRow";
-import { paymentLink } from "../constants/payment";
+import { usePaymentLink } from "../context/usePaymentLink";
 import BillingSelector from "../components/billing/BillingSelector";
 import { RecurringNote, SubscriptionPrice, YearlySaving } from "../components/billing/SubscriptionPrice";
 import { useBillingCycle } from "../components/billing/useBillingCycle";
@@ -60,6 +60,7 @@ function PlansIntro({ monthly, yearly }: { monthly: string; yearly: string }) {
 }
 
 function AIAgentTalkTime() {
+  const paymentLink = usePaymentLink();
   const serviceData = {
     id: "ai-agent-talk-time",
     title: "AI Agent Talk Time",

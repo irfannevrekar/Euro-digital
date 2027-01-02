@@ -1,3 +1,12 @@
+/**
+ * The regional websites. The whole website exists once for each region: the UAE at "/" and every
+ * other region under its own address (/india, /india/services, /india/products/edcrm, ...). The
+ * pages are the same; this file holds what differs. Addresses, menus, titles, language tags, the
+ * sitemap and the voice assistant all read this list.
+ *
+ * To add a region: add it here, and add its country to the redirects of "/" in vercel.json.
+ * tests/regions.test.ts checks that everything fits together.
+ */
 export type SeoEntry = {
   title: string;
   description: string;
@@ -6,286 +15,400 @@ export type SeoEntry = {
 
 export type Region = {
   slug: string;
-  path: string;
+  /** What the region's addresses start with. Empty for the default region. */
+  prefix: string;
+  /** Short name, for the region menu and for titles. */
   name: string;
-  heading: string;
-  intro: string;
+  /** Full name where the short one is an abbreviation. */
+  longName?: string;
+  /** The name as it follows "in": "in the UK", "in Dubai". */
+  inName: string;
+  /** The page language (<html lang>). */
+  lang: string;
+  /**
+   * The language and country search engines show this website to (hreflang). Only for countries:
+   * Google knows no codes for cities, so Abu Dhabi and Dubai stand on their own, without one.
+   */
+  hreflang?: string;
+  /** Visitors from this country who open "/" are taken to this region (vercel.json). */
+  country?: string;
+  /** Picture for the Our Presence page. */
   image: string;
   imageAlt: string;
-  seo: SeoEntry;
+  /** The words of the region's homepage. */
+  home: {
+    heading: string;
+    paragraphs: [string, string];
+    seo: SeoEntry;
+  };
+  /** Title and description written by hand for single pages, by address without the region: { "/contact": {...} }. */
+  pages?: Record<string, SeoEntry>;
 };
 
-export type RegionalService = {
+/** A service, product or solution page that names the region in its title and in the bar on top. */
+export type RegionalPage = {
   slug: string;
   title: string;
-  seo: (regionName: string) => SeoEntry;
+  seo: (region: Pick<Region, "name" | "inName">) => SeoEntry;
 };
+
+export const SITE_URL = "https://www.eurodigi.ai";
 
 export const PRESENCE_PATH = "/our-presence";
 
-export const presenceSeo: SeoEntry = {
-  title: "Our Presence | AI Automation in Abu Dhabi, Dubai & India - Euro Digi",
-  description:
-    "Euro Digi provides AI automation services for businesses in Abu Dhabi, Dubai and India. Choose your region to explore our AI business automation, chatbot, voice agent and promotion services.",
-  keywords:
-    "ai automation company in abu dhabi, ai automation company in dubai, AI Automation Agency in India, ai automation services in uae",
-};
+/** The introduction for every country outside the UAE: the company is based in the UAE, so no other country is named as its home. */
+const introductionFor = (inName: string): Region["home"]["paragraphs"] => [
+  `Euro Digital helps businesses in ${inName} automate business processes, customer conversations and workflows with AI. From AI voice agents and WhatsApp chatbots to custom AI integrations, we plan, build and support automation around the systems you already use.`,
+  "Euro Digital is your one-stop AI Business Solutions Company, helping you manage your business with result-oriented services like AI automated chatbots and AI agent talk time, 100% customized to your business needs.",
+];
+
+/** Heading, title, description and keywords of the UAE homepage with only the country changed, for countries without words of their own. */
+const homeFor = (name: string, inName = name): Region["home"] => ({
+  heading: `Best AI Automation Company in ${inName} for Enterprises`,
+  paragraphs: introductionFor(inName),
+  seo: {
+    title: `Best AI Automation Company in ${name} for Enterprise | AI Business Solutions Company ${name}`,
+    description: `Euro Digi is one of the leading AI Automation Company in ${name} for Small Business & Enterprises. We provide AI Business Solutions, Automation & consulting services in ${name}.`,
+    keywords: `Best AI Automation Company in ${name}, AI Automation Company for Enterprises ${name}, AI Business Solutions Company ${name}, AI Automation Services for Small Businesses ${name}, Affordable AI Automation Services ${name}, AI Automation Consultants ${name}, Custom AI Agent Development ${name}`,
+  },
+});
 
 export const regions: Region[] = [
   {
+    slug: "uae",
+    prefix: "",
+    name: "UAE",
+    inName: "the UAE",
+    lang: "en-AE",
+    hreflang: "en-AE",
+    country: "AE",
+    image: "/presence/uae.jpg",
+    imageAlt: "Sheikh Zayed Grand Mosque under a clear blue sky",
+    home: {
+      heading: "Best AI Automation Company in the UAE for Enterprises",
+      paragraphs: [
+        "Euro Digital Technologies is one of the leading AI Automation Companies based in Abu Dhabi, UAE, offering end-to-end AI Business Automation solutions for various industries, including real estate, healthcare, consultancy firms, SaaS companies, insurance companies, BFSI, solar companies, digital marketing, ecommerce businesses, education, law firms and many more.",
+        "Euro Digital is your one-stop AI Business Solutions Company in the UAE, helping you manage your business with result-oriented services like AI automated chatbots and AI agent talk time, 100% customized to your business needs.",
+      ],
+      seo: {
+        title: "Best AI Automation Company in UAE for Enterprise | AI Business Solutions Company UAE",
+        description:
+          "Euro Digi is one of the leading AI Automation Company in UAE for Small Business & Enterprises. We provide AI Business Solutions, Automation & consulting services in UAE.",
+        keywords:
+          "Best AI Automation Company in UAE, AI Automation Company for Enterprises UAE, AI Business Solutions Company UAE, AI Automation Services for Small Businesses UAE, Affordable AI Automation Services UAE, AI Automation Consultants UAE, Custom AI Agent Development UAE",
+      },
+    },
+  },
+  {
     slug: "abu-dhabi",
-    path: "/ai-automation-company-abu-dhabi",
+    prefix: "/abu-dhabi",
     name: "Abu Dhabi",
-    heading: "AI Automation Company in Abu Dhabi",
-    intro:
-      "EuroDigital is an AI automation company headquartered in Abu Dhabi. We help local businesses automate customer conversations, lead follow-up and internal processes with AI agents, chatbots and voice agents that fit the way their teams already work.",
+    inName: "Abu Dhabi",
+    lang: "en-AE",
     image: "/presence/abu-dhabi.jpg",
     imageAlt: "Aldar Headquarters building in Abu Dhabi",
-    seo: {
-      title: "AI Automation Company in Abu Dhabi | Business Automation Services Abu Dhabi - Euro Digi",
-      description:
-        "Euro Digi is an AI automation company in Abu Dhabi providing AI business automation, AI chatbots, AI voice agents and business automation services for Abu Dhabi businesses.",
-      keywords:
-        "ai automation company in abu dhabi, Business Automation Services Abu Dhabi, ai automation services in abu dhabi, ai business automation company in abu dhabi",
+    home: {
+      heading: "AI Automation Company in Abu Dhabi",
+      paragraphs: [
+        "Euro Digital Technologies is one of the leading AI Automation Companies based in Abu Dhabi, UAE, offering end-to-end AI Business Automation solutions for various industries, including real estate, healthcare, consultancy firms, SaaS companies, insurance companies, BFSI, solar companies, digital marketing, ecommerce businesses, education, law firms and many more.",
+        "Euro Digital is your one-stop AI Business Solutions Company in the UAE, helping you manage your business with result-oriented services like AI automated chatbots and AI agent talk time, 100% customized to your business needs.",
+      ],
+      seo: {
+        title: "AI Automation Company in Abu Dhabi | Business Automation Services Abu Dhabi - Euro Digi",
+        description:
+          "Euro Digi is an AI automation company in Abu Dhabi providing AI business automation, AI chatbots, AI voice agents and business automation services for Abu Dhabi businesses.",
+        keywords:
+          "ai automation company in abu dhabi, Business Automation Services Abu Dhabi, ai automation services in abu dhabi, ai business automation company in abu dhabi",
+      },
     },
   },
   {
     slug: "dubai",
-    path: "/ai-automation-company-dubai",
+    prefix: "/dubai",
     name: "Dubai",
-    heading: "AI Automation Company in Dubai",
-    intro:
-      "EuroDigital is an AI automation agency helping Dubai businesses automate customer conversations, lead follow-up and day-to-day operations. We build AI agents, chatbots and voice agents around the systems you already use, then support them as your business grows.",
+    inName: "Dubai",
+    lang: "en-AE",
     image: "/presence/dubai.jpg",
     imageAlt: "Burj Khalifa and the Dubai skyline at sunset",
-    seo: {
-      title: "AI Automation Company in Dubai | AI Automation Agency Dubai - Euro Digi",
-      description:
-        "Euro Digi is an AI automation company in Dubai offering AI business automation, AI chatbot development, AI voice agents and custom AI development services for Dubai businesses.",
-      keywords:
-        "ai automation company in dubai, AI Automation Agency Dubai, AI Development Company Dubai, ai automation services in dubai, ai business automation company in dubai, AI Chatbot Development Dubai, AI Voice Agent Company Dubai",
+    home: {
+      heading: "AI Automation Company in Dubai",
+      paragraphs: [
+        "Euro Digital Technologies is one of the leading AI automation companies based in the UAE, helping businesses in Dubai streamline their operations through end-to-end AI-powered business automation solutions. We serve a wide range of industries, including real estate, healthcare, consultancy firms, SaaS companies, insurance, BFSI, solar energy, digital marketing, e-commerce, education, law firms, and many more.",
+        "Euro Digital is your one-stop AI Business Solutions Company in the UAE, helping you manage your business with result-oriented services like AI automated chatbots and AI agent talk time, 100% customized to your business needs.",
+      ],
+      seo: {
+        title: "AI Automation Company in Dubai | AI Automation Agency Dubai - Euro Digi",
+        description:
+          "Euro Digi is an AI automation company in Dubai offering AI business automation, AI chatbot development, AI voice agents and custom AI development services for Dubai businesses.",
+        keywords:
+          "ai automation company in dubai, AI Automation Agency Dubai, AI Development Company Dubai, ai automation services in dubai, ai business automation company in dubai, AI Chatbot Development Dubai, AI Voice Agent Company Dubai",
+      },
     },
   },
   {
     slug: "india",
-    path: "/ai-automation-company-india",
+    prefix: "/india",
     name: "India",
-    heading: "AI Automation Agency in India",
-    intro:
-      "EuroDigital helps businesses in India automate business processes, customer conversations and workflows with AI. From AI voice agents and WhatsApp chatbots to custom AI integrations, we plan, build and support automation around the systems you already use.",
+    inName: "India",
+    lang: "en-IN",
+    hreflang: "en-IN",
+    country: "IN",
     image: "/presence/india.jpg",
     imageAlt: "Gateway of India monument on the waterfront",
-    seo: {
-      title: "AI Automation Agency in India | AI Automation Solutions Provider India - Euro Digi",
-      description:
-        "Euro Digi is an AI automation agency serving India with business process automation, AI workflow automation, AI voice agents, WhatsApp AI chatbots and AI integration services.",
-      keywords:
-        "AI Automation Agency in India, AI Automation Solutions Provider India, Business Process Automation India, AI Workflow Automation India, Custom AI Automation Development India, AI Integration Services India, Enterprise AI Automation India, AI Implementation Company India, AI Voice Agent Development India, WhatsApp AI Chatbot Development India, AI Consulting Company India",
+    home: {
+      heading: "AI Automation Agency in India",
+      paragraphs: introductionFor("India"),
+      seo: {
+        title: "AI Automation Agency in India | AI Automation Solutions Provider India - Euro Digi",
+        description:
+          "Euro Digi is an AI automation agency serving India with business process automation, AI workflow automation, AI voice agents, WhatsApp AI chatbots and AI integration services.",
+        keywords:
+          "AI Automation Agency in India, AI Automation Solutions Provider India, Business Process Automation India, AI Workflow Automation India, Custom AI Automation Development India, AI Integration Services India, Enterprise AI Automation India, AI Implementation Company India, AI Voice Agent Development India, WhatsApp AI Chatbot Development India, AI Consulting Company India",
+      },
     },
+  },
+  {
+    slug: "uk",
+    prefix: "/uk",
+    name: "UK",
+    longName: "United Kingdom",
+    inName: "the UK",
+    lang: "en-GB",
+    hreflang: "en-GB",
+    country: "GB",
+    image: "/presence/uk.jpg",
+    imageAlt: "Big Ben and Westminster Bridge on the River Thames in London",
+    home: homeFor("UK", "the UK"),
+  },
+  {
+    slug: "australia",
+    prefix: "/australia",
+    name: "Australia",
+    inName: "Australia",
+    lang: "en-AU",
+    hreflang: "en-AU",
+    country: "AU",
+    image: "/presence/australia.jpg",
+    imageAlt: "Sydney Harbour Bridge and the city on a sunny day",
+    home: homeFor("Australia"),
+  },
+  {
+    slug: "new-zealand",
+    prefix: "/new-zealand",
+    name: "New Zealand",
+    inName: "New Zealand",
+    lang: "en-NZ",
+    hreflang: "en-NZ",
+    country: "NZ",
+    image: "/presence/new-zealand.jpg",
+    imageAlt: "Red Wellington cable car above the city and the harbour",
+    home: homeFor("New Zealand"),
+  },
+  {
+    slug: "canada",
+    prefix: "/canada",
+    name: "Canada",
+    inName: "Canada",
+    lang: "en-CA",
+    hreflang: "en-CA",
+    country: "CA",
+    image: "/presence/canada.jpg",
+    imageAlt: "CN Tower and the Toronto skyline on Lake Ontario",
+    home: homeFor("Canada"),
+  },
+  {
+    slug: "oman",
+    prefix: "/oman",
+    name: "Oman",
+    inName: "Oman",
+    lang: "en-OM",
+    hreflang: "en-OM",
+    country: "OM",
+    image: "/presence/oman.jpg",
+    imageAlt: "Al Jalali Fort above the harbour of Muscat",
+    home: homeFor("Oman"),
+  },
+  {
+    slug: "qatar",
+    prefix: "/qatar",
+    name: "Qatar",
+    inName: "Qatar",
+    lang: "en-QA",
+    hreflang: "en-QA",
+    country: "QA",
+    image: "/presence/qatar.jpg",
+    imageAlt: "Colourful wooden dhow on the bay in front of the Doha skyline",
+    home: homeFor("Qatar"),
+  },
+  {
+    slug: "kuwait",
+    prefix: "/kuwait",
+    name: "Kuwait",
+    inName: "Kuwait",
+    lang: "en-KW",
+    hreflang: "en-KW",
+    country: "KW",
+    image: "/presence/kuwait.jpg",
+    imageAlt: "Kuwait Towers under a clear blue sky in Kuwait City",
+    home: homeFor("Kuwait"),
   },
 ];
 
-export const regionalServices: RegionalService[] = [
+export const defaultRegion = regions[0];
+
+/** Every region but the default one: those with an address of their own in front. */
+export const otherRegions = regions.slice(1);
+
+export function getRegion(slug: unknown) {
+  return regions.find((region) => region.slug === slug);
+}
+
+/** Splits a page address into its region and the address of the page itself: "/india/contact" is "/contact" in India. */
+export function readAddress(pathname: string): { region: Region; path: string } {
+  const address = pathname.replace(/\/+$/, "") || "/";
+  const region = otherRegions.find(({ prefix }) => address === prefix || address.startsWith(`${prefix}/`)) ?? defaultRegion;
+  return { region, path: address.slice(region.prefix.length) || "/" };
+}
+
+/** The address of a page in a region. Links to other websites and to a place on the same page stay as they are. */
+export function regionPath(region: Region, path: string) {
+  if (!path.startsWith("/") || path.startsWith("//")) return path;
+  return path === "/" ? region.prefix || "/" : `${region.prefix}${path}`;
+}
+
+/** The full address, for search engines. */
+export function regionUrl(region: Region, path: string) {
+  return `${SITE_URL}${regionPath(region, path)}`;
+}
+
+/** The same page in each country, for hreflang. The default region is also the one for everybody else. */
+export function languageVersions(path: string) {
+  return [
+    ...regions.flatMap((region) => (region.hreflang ? [{ hreflang: region.hreflang, href: regionUrl(region, path) }] : [])),
+    { hreflang: "x-default", href: regionUrl(defaultRegion, path) },
+  ];
+}
+
+export const regionalServices: RegionalPage[] = [
   {
     slug: "ai-business-automation",
     title: "AI Business Automation",
-    seo: (name) => ({
-      title: `AI Business Automation Services in ${name} | Euro Digi`,
-      description: `Euro Digi provides AI business automation services in ${name} to automate workflows, reduce repetitive work and add AI to the systems your business already uses.`,
+    seo: ({ name, inName }) => ({
+      title: `AI Business Automation Services in ${inName} | Euro Digi`,
+      description: `Euro Digi provides AI business automation services in ${inName} to automate workflows, reduce repetitive work and add AI to the systems your business already uses.`,
       keywords: `ai business automation services in ${name.toLowerCase()}, ai business automation company in ${name.toLowerCase()}, ai automation services in ${name.toLowerCase()}, business process automation ${name.toLowerCase()}`,
     }),
   },
   {
     slug: "ai-business-promotion",
     title: "AI Business Promotion",
-    seo: (name) => ({
-      title: `AI Business Promotion Services in ${name} | Euro Digi`,
-      description: `Get AI business promotion services in ${name} from Euro Digi: professional-quality AI ads and campaigns that grow your brand visibility and reach, quickly and affordably.`,
+    seo: ({ name, inName }) => ({
+      title: `AI Business Promotion Services in ${inName} | Euro Digi`,
+      description: `Get AI business promotion services in ${inName} from Euro Digi: professional-quality AI ads and campaigns that grow your brand visibility and reach, quickly and affordably.`,
       keywords: `ai business promotion services in ${name.toLowerCase()}, ai business promotion company in ${name.toLowerCase()}, ai digital marketing services in ${name.toLowerCase()}`,
     }),
   },
   {
     slug: "ai-agent-talk-time",
     title: "AI Agent Talk Time",
-    seo: (name) => ({
-      title: `AI Agent Talk Time ${name} | AI Voice Agents in ${name} - Euro Digi`,
-      description: `AI voice agents in ${name} with flexible AI agent talk time for inbound calls, lead qualification, appointment booking and customer follow-up.`,
+    seo: ({ name, inName }) => ({
+      title: `AI Agent Talk Time ${name} | AI Voice Agents in ${inName} - Euro Digi`,
+      description: `AI voice agents in ${inName} with flexible AI agent talk time for inbound calls, lead qualification, appointment booking and customer follow-up.`,
       keywords: `ai agent talk time ${name.toLowerCase()}, ai voice agents in ${name.toLowerCase()}, ai calling agents in ${name.toLowerCase()}, ai receptionist ${name.toLowerCase()}`,
     }),
   },
   {
     slug: "ai-automated-chatbot",
     title: "AI Automated Chatbot",
-    seo: (name) => ({
-      title: `AI Chatbot Services in ${name} | AI Chatbot Company ${name} - Euro Digi`,
-      description: `AI chatbot services in ${name} for websites, WhatsApp and social channels to automate customer support, capture leads and answer enquiries 24/7.`,
+    seo: ({ name, inName }) => ({
+      title: `AI Chatbot Services in ${inName} | AI Chatbot Company ${name} - Euro Digi`,
+      description: `AI chatbot services in ${inName} for websites, WhatsApp and social channels to automate customer support, capture leads and answer enquiries 24/7.`,
       keywords: `ai chatbot services in ${name.toLowerCase()}, ai chatbot company in ${name.toLowerCase()}, whatsapp ai chatbot ${name.toLowerCase()}, ai chatbot development ${name.toLowerCase()}`,
     }),
   },
   {
     slug: "ai-addon-services",
     title: "AI Add-on Services",
-    seo: (name) => ({
-      title: `AI Add-on Services in ${name} | Custom AI Integration - Euro Digi`,
-      description: `Custom AI add-ons and integration services in ${name} that bring intelligent follow-ups, reporting and decision support to the tools your business already runs.`,
+    seo: ({ name, inName }) => ({
+      title: `AI Add-on Services in ${inName} | Custom AI Integration - Euro Digi`,
+      description: `Custom AI add-ons and integration services in ${inName} that bring intelligent follow-ups, reporting and decision support to the tools your business already runs.`,
       keywords: `ai add-on services ${name.toLowerCase()}, ai integration services ${name.toLowerCase()}, custom ai development ${name.toLowerCase()}`,
     }),
   },
   {
     slug: "industry-specific",
     title: "Industry Specific AI Use Cases",
-    seo: (name) => ({
-      title: `Industry-Specific AI Solutions in ${name} | Euro Digi`,
-      description: `Industry-specific AI solutions in ${name} for real estate, healthcare, consultancy, retail, logistics and more, tailored to how your business works.`,
+    seo: ({ name, inName }) => ({
+      title: `Industry-Specific AI Solutions in ${inName} | Euro Digi`,
+      description: `Industry-specific AI solutions in ${inName} for real estate, healthcare, consultancy, retail, logistics and more, tailored to how your business works.`,
       keywords: `industry specific ai ${name.toLowerCase()}, ai solutions for real estate ${name.toLowerCase()}, ai solutions for healthcare ${name.toLowerCase()}, ai automation for business ${name.toLowerCase()}`,
     }),
   },
 ];
 
-export const regionalTools: RegionalService[] = [
+export const regionalTools: RegionalPage[] = [
   {
     slug: "website-builder",
     title: "AI Website Builder",
-    seo: (name) => ({
-      title: `AI Website Builder in ${name} | Euro Digi`,
-      description: `Build conversion-focused websites and sales funnels in ${name} with Euro Digi's AI Website Builder.`,
+    seo: ({ name, inName }) => ({
+      title: `AI Website Builder in ${inName} | Euro Digi`,
+      description: `Build conversion-focused websites and sales funnels in ${inName} with Euro Digi's AI Website Builder.`,
       keywords: `ai website builder ${name.toLowerCase()}, website builder in ${name.toLowerCase()}, ai web design ${name.toLowerCase()}`,
     }),
   },
   {
     slug: "edcrm",
     title: "ED-CRM",
-    seo: (name) => ({
-      title: `ED-CRM in ${name} | Sales & Marketing CRM - Euro Digi`,
-      description: `Manage leads, pipelines, customer communication and marketing automation in ${name} with Euro Digi's ED-CRM platform.`,
+    seo: ({ name, inName }) => ({
+      title: `ED-CRM in ${inName} | Sales & Marketing CRM - Euro Digi`,
+      description: `Manage leads, pipelines, customer communication and marketing automation in ${inName} with Euro Digi's ED-CRM platform.`,
       keywords: `ed-crm ${name.toLowerCase()}, ai crm in ${name.toLowerCase()}, sales automation crm ${name.toLowerCase()}`,
     }),
   },
   {
     slug: "emotionai",
     title: "Emotion AI",
-    seo: (name) => ({
-      title: `Emotion AI in ${name} | Customer Sentiment Intelligence - Euro Digi`,
-      description: `Use Emotion AI in ${name} from Euro Digi to understand customer tone and sentiment for more responsive engagement.`,
+    seo: ({ name, inName }) => ({
+      title: `Emotion AI in ${inName} | Customer Sentiment Intelligence - Euro Digi`,
+      description: `Use Emotion AI in ${inName} from Euro Digi to understand customer tone and sentiment for more responsive engagement.`,
       keywords: `emotion ai ${name.toLowerCase()}, customer sentiment ai ${name.toLowerCase()}, ai voice assistant ${name.toLowerCase()}`,
     }),
   },
 ];
 
-export const regionalSolutions: RegionalService[] = [
+export const regionalSolutions: RegionalPage[] = [
   {
     slug: "digital-marketing-and-promotions",
     title: "Digital Marketing and Promotions",
-    seo: (name) => ({
-      title: `Digital Marketing and Promotions in ${name} | Euro Digi`,
-      description: `Bring campaigns, websites, CRM, and WhatsApp follow-up into one practical customer-acquisition system in ${name} with Euro Digi.`,
+    seo: ({ name, inName }) => ({
+      title: `Digital Marketing and Promotions in ${inName} | Euro Digi`,
+      description: `Bring campaigns, websites, CRM, and WhatsApp follow-up into one practical customer-acquisition system in ${inName} with Euro Digi.`,
       keywords: `digital marketing ${name.toLowerCase()}, digital marketing and promotions ${name.toLowerCase()}, ai marketing agency ${name.toLowerCase()}`,
     }),
   },
   {
     slug: "ai-customer-engagement",
     title: "AI Customer Engagement",
-    seo: (name) => ({
-      title: `AI Customer Engagement in ${name} | Euro Digi`,
-      description: `Give customers faster, more consistent help across phone, chat, and messaging channels in ${name} with Euro Digi.`,
+    seo: ({ name, inName }) => ({
+      title: `AI Customer Engagement in ${inName} | Euro Digi`,
+      description: `Give customers faster, more consistent help across phone, chat, and messaging channels in ${inName} with Euro Digi.`,
       keywords: `ai customer engagement ${name.toLowerCase()}, ai support automation ${name.toLowerCase()}, customer engagement solutions ${name.toLowerCase()}`,
     }),
   },
   {
     slug: "ai-business-automation",
     title: "AI Business Automation",
-    seo: (name) => ({
-      title: `AI Business Automation Solutions in ${name} | Euro Digi`,
-      description: `Reduce repetitive work and connect the processes your team relies on every day in ${name} with Euro Digi.`,
+    seo: ({ name, inName }) => ({
+      title: `AI Business Automation Solutions in ${inName} | Euro Digi`,
+      description: `Reduce repetitive work and connect the processes your team relies on every day in ${inName} with Euro Digi.`,
       keywords: `ai business automation solutions ${name.toLowerCase()}, workflow automation ${name.toLowerCase()}, business automation ${name.toLowerCase()}`,
     }),
   },
 ];
 
-export function regionalServicePath(serviceSlug: string, regionSlug: string) {
-  return `/services/${serviceSlug}/${regionSlug}`;
-}
-
-export function regionalToolPath(toolSlug: string, regionSlug: string) {
-  return `/products/${toolSlug}/${regionSlug}`;
-}
-
-export function regionalSolutionPath(solutionSlug: string, regionSlug: string) {
-  return `/solutions/${solutionSlug}/${regionSlug}`;
-}
-
-export type RegionalGroup = {
-  title: string;
-  items: { slug: string; title: string; path: (regionSlug: string) => string }[];
-};
-
-function toRegionalGroup(
-  title: string,
-  entries: RegionalService[],
-  buildPath: (slug: string, regionSlug: string) => string,
-): RegionalGroup {
-  return {
-    title,
-    items: entries.map((entry) => ({
-      slug: entry.slug,
-      title: entry.title,
-      path: (regionSlug) => buildPath(entry.slug, regionSlug),
-    })),
-  };
-}
-
-/** Region-page sections for all regional services, AI tools, and solutions. */
-export const regionalServiceGroups: RegionalGroup[] = [
-  toRegionalGroup("Services", regionalServices, regionalServicePath),
-  toRegionalGroup("AI Tools", regionalTools, regionalToolPath),
-  toRegionalGroup("Solutions", regionalSolutions, regionalSolutionPath),
-];
-
-export function getRegion(slug: string) {
-  return regions.find((region) => region.slug === slug);
-}
-
-const regionalCatalog = [
-  { entries: regionalServices, buildPath: regionalServicePath },
-  { entries: regionalTools, buildPath: regionalToolPath },
-  { entries: regionalSolutions, buildPath: regionalSolutionPath },
-];
-
-/** Every regional URL that should be prerendered and listed in the sitemap. */
-export const regionalPaths: string[] = [
-  PRESENCE_PATH,
-  ...regions.map((region) => region.path),
-  ...regions.flatMap((region) =>
-    regionalCatalog.flatMap(({ entries, buildPath }) =>
-      entries.map((entry) => buildPath(entry.slug, region.slug)),
-    ),
-  ),
-];
-
-const regionalPathSet = new Set(regionalPaths);
-
-/**
- * Returns the regional version of an internal path (for example
- * /services/ai-agent-talk-time -> /services/ai-agent-talk-time/dubai) when that
- * regional page exists, otherwise the original path.
- */
-export function regionalizePath(path: string, regionSlug: string) {
-  const regionalPath = `${path.replace(/\/$/, "")}/${regionSlug}`;
-  return regionalPathSet.has(regionalPath) ? regionalPath : path;
-}
-
-/** SEO entries for the presence page, region pages and regional service/tool/solution pages, keyed by path. */
-export const regionalSeo: Record<string, SeoEntry> = {
-  [PRESENCE_PATH]: presenceSeo,
-  ...Object.fromEntries(regions.map((region) => [region.path, region.seo])),
-  ...Object.fromEntries(
-    regions.flatMap((region) =>
-      regionalCatalog.flatMap(({ entries, buildPath }) =>
-        entries.map((entry) => [
-          buildPath(entry.slug, region.slug),
-          entry.seo(region.name),
-        ]),
-      ),
-    ),
-  ),
-};
+/** Every page that names its region, by address without the region. */
+export const regionalPages: Record<string, RegionalPage> = Object.fromEntries([
+  ...regionalServices.map((page) => [`/services/${page.slug}`, page]),
+  ...regionalTools.map((page) => [`/products/${page.slug}`, page]),
+  ...regionalSolutions.map((page) => [`/solutions/${page.slug}`, page]),
+]);

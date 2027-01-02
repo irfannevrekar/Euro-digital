@@ -40,7 +40,8 @@ The development server runs at `http://localhost:5173`.
 
 ## Routing and content
 
-- Add new routes in `src/App.tsx` and update `react-router.config.ts` when the route should be prerendered.
+- The website exists once for each region in `src/data/regions.ts` (UAE at `/`, the others at `/dubai`, `/india`, ...). Add new routes in `src/App.tsx` without a region, and give the page its title and description in `src/data/seo.ts`: the prerendered pages and `sitemap.xml` of every region follow from there.
+- Link to pages with `src/components/region/Link.tsx`, which keeps visitors in their region. After changing pages or regions, run `npm run build && npm run test:regions`.
 - Use `ServicesLayout` for service and solution routes and `ProductsLayout` for product routes.
 - Keep page-specific data near the page unless it is shared across multiple screens; shared service metadata belongs in `src/data/solutions.ts`.
 - Preserve existing external URLs and Bunny Stream video IDs unless the task explicitly changes them.

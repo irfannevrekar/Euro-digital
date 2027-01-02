@@ -1,5 +1,5 @@
 import { ArrowLeft } from "lucide-react";
-import { Link } from "react-router-dom";
+import Link from "../components/region/Link";
 import { phoneTitle } from "../components/industry/phone/headingSize";
 
 const TITLE = "Page not found";

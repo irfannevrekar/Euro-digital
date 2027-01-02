@@ -1,5 +1,5 @@
 import { ArrowLeft, ArrowRight, Check, PhoneCall, Tag } from "lucide-react";
-import { Link } from "react-router-dom";
+import Link from "../components/region/Link";
 import Breadcrumbs from "../components/Breadcrumbs";
 import { phoneTitle } from "../components/industry/phone/headingSize";
 import IndustryStory from "../components/industry/IndustryStory";

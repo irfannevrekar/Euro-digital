@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { getIndustryBySlug } from "../../src/data/industries.js";
 import { getPlan, isPlanId } from "../../src/data/plans.js";
+import { defaultRegion, getRegion, regionPath } from "../../src/data/regions.js";
 import { formatCents, type BillingCycle, type Coupon, type Quote } from "../../src/utils/billing.js";
 import { findSize, formatChatbots, getPrices, industryPaymentPath, isApproved, quoteOrder, type Selection } from "../../src/utils/industryQuote.js";
 import { quotePlan } from "../../src/utils/planQuote.js";
@@ -156,7 +157,8 @@ export default endpoint("POST", async (request) => {
 
   const prices = await findPrices(quote.lines.filter((line) => line.monthly), quote.cycle);
   const orderId = createHash("sha256").update(`${String(body.orderId)}|${JSON.stringify([order.choices, customer])}`).digest("hex");
-  const page = `${siteUrl(request)}${order.page}`;
+  // Back to the page in the region the customer came from.
+  const page = `${siteUrl(request)}${regionPath(getRegion(body.region) ?? defaultRegion, order.page)}`;
 
   const metadata = {
     ...order.metadata,

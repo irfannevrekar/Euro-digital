@@ -12,7 +12,7 @@
  * other phrasings and other languages.
  */
 import { industries } from "../../data/industries.js";
-import { regionalPaths, regions } from "../../data/regions.js";
+import { otherRegions, readAddress, regionPath, regions, type Region } from "../../data/regions.js";
 
 export type TriggerLanguage = "en" | "hi" | "hinglish";
 export type Triggers = Record<TriggerLanguage, string[]>;
@@ -34,7 +34,7 @@ export interface SitePage {
   sections: SiteSection[];
   /** Set on a regional version: the id of the page it is a version of. */
   base?: string;
-  /** Set on a region's landing page and on regional versions: abu-dhabi, dubai or india. */
+  /** Set on a region's homepage and on regional versions: abu-dhabi, dubai, india, uk, ... */
   region?: string;
 }
 
@@ -341,7 +341,7 @@ const basePages: SitePage[] = [
     id: "presence",
     path: "/our-presence",
     title: "Our presence",
-    description: "Where EuroDigital works: Abu Dhabi, Dubai and India.",
+    description: "The regional EuroDigital websites: UAE, Abu Dhabi, Dubai, India, UK, Australia, New Zealand, Canada, Oman, Qatar and Kuwait.",
     triggers: { en: ["locations", "offices", "where are you", "presence", "which countries"], hi: ["ऑफिस कहाँ है", "लोकेशन", "पता"], hinglish: ["office kahan hai", "location", "aap kahan ho"] },
     sections: [],
   },
@@ -378,47 +378,46 @@ const basePages: SitePage[] = [
   },
 ];
 
-const regionWords: Record<string, { hi: string[]; hinglish: string[] }> = {
-  "abu-dhabi": { hi: ["अबू धाबी", "अबू धाबी में"], hinglish: ["Abu Dhabi wala page", "Abu Dhabi mein services"] },
-  dubai: { hi: ["दुबई", "दुबई में"], hinglish: ["Dubai wala page", "Dubai mein services"] },
-  india: { hi: ["भारत", "इंडिया", "भारत में"], hinglish: ["India wala page", "India mein services"] },
-};
+const homePage = basePages[0]!;
 
-/** One landing page per place the company serves (Our Presence links to them). */
-const regionPages: SitePage[] = regions.map((region) => ({
+/** The homepage of each regional website (the region menu and Our Presence lead there). */
+const regionPages: SitePage[] = otherRegions.map((region) => ({
   id: `region-${region.slug}`,
-  path: region.path,
-  title: region.heading,
-  description: `EuroDigital's services for businesses in ${region.name}, with a link to each service's ${region.name} page.`,
-  triggers: { en: [region.name, `services in ${region.name}`, `${region.name} page`], hi: regionWords[region.slug]?.hi ?? [], hinglish: regionWords[region.slug]?.hinglish ?? [] },
-  sections: [],
+  path: regionPath(region, homePage.path),
+  title: region.home.heading,
+  description: `The home page of EuroDigital's website for ${region.inName}: the same services, for businesses there.`,
+  triggers: { en: [`services in ${region.inName}`], hi: [], hinglish: [] },
+  sections: homePage.sections,
   region: region.slug,
 }));
 
-/**
- * The regional versions (/services/<service>/dubai and so on): the same page component, so
- * the same sections, shown with a regional bar on top. Built from the site's own list of
- * regional addresses, so a new place or service there appears here without another edit.
- */
-const regionalPages: SitePage[] = regionalPaths.flatMap((path) => {
-  const region = regions.find((entry) => path.endsWith(`/${entry.slug}`));
-  const base = region ? basePages.find((page) => page.path === path.slice(0, -(region.slug.length + 1))) : undefined;
-  if (!region || !base) return [];
-  return [
-    {
-      id: `${base.id}-${region.slug}`,
-      path,
-      title: `${base.title} in ${region.name}`,
-      description: `The ${base.title} page for ${region.name}: the same content and the same sections.`,
-      triggers: { en: [`${base.title} in ${region.name}`], hi: [], hinglish: [] },
-      sections: base.sections,
-      base: base.id,
-      region: region.slug,
-    },
-  ];
-});
+const versionId = (page: SitePage, slug: string) => (page === homePage ? `region-${slug}` : `${page.id}-${slug}`);
 
-/** Every page the assistant can open: exactly the pages of public/sitemap.xml (tests/site-map.test.ts checks it). */
+/**
+ * All other pages of the regional websites (/dubai/services/<service> and so on): the same page
+ * components, so the same sections. Built from the site's own list of regions, so a new region
+ * there appears here without another edit.
+ */
+const regionalPages: SitePage[] = otherRegions.flatMap((region: Region) =>
+  basePages.slice(1).map((base) => ({
+    id: versionId(base, region.slug),
+    path: regionPath(region, base.path),
+    title: `${base.title} in ${region.inName}`,
+    description: `The ${base.title} page for ${region.inName}: the same content and the same sections.`,
+    triggers: { en: [`${base.title} in ${region.inName}`], hi: [], hinglish: [] },
+    sections: base.sections,
+    base: base.id,
+    region: region.slug,
+  })),
+);
+
+/** The places a page can be opened for. "uae" is the plain website. */
+export const places = regions.map((region) => region.slug);
+
+/** The pages the assistant is told about. Their versions in other places are opened with the page id and the place. */
+export const listedPages: SitePage[] = basePages;
+
+/** Every page the assistant can open: exactly the pages of sitemap.xml (tests/site-map.test.ts checks it). */
 export const siteMap: SitePage[] = [...basePages, ...regionPages, ...regionalPages];
 
 export function findPage(pageId: string): SitePage | null {
@@ -427,8 +426,13 @@ export function findPage(pageId: string): SitePage | null {
 
 /** The site-map page for a browser path, ignoring a trailing slash. Null for pages the assistant does not know. */
 export function pageForPath(pathname: string): SitePage | null {
-  const clean = pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
-  return siteMap.find((page) => page.path === clean) ?? null;
+  const { region, path } = readAddress(pathname);
+  return siteMap.find((page) => page.path === regionPath(region, path)) ?? null;
+}
+
+/** Which page it is, whatever the region: "healthcare" for the healthcare page of every region. */
+export function pageKind(page: SitePage | null | undefined): string | null {
+  return page?.base ?? page?.id ?? null;
 }
 
 export function findSection(page: SitePage, sectionId: string): SiteSection | null {
@@ -442,9 +446,11 @@ export function allSectionIds(): string[] {
 
 /**
  * The page to really open when `target` is asked for by a visitor who is on `current`: someone
- * browsing the Dubai pages gets the Dubai version of the next page, when there is one.
+ * on the Dubai website gets the Dubai version of the next page. A place asked for by name comes first.
  */
-export function pageInRegion(target: SitePage, current: SitePage | null): SitePage {
-  if (!current?.region || target.region) return target;
-  return findPage(`${target.id}-${current.region}`) ?? target;
+export function pageInRegion(target: SitePage, current: SitePage | null, place?: string): SitePage {
+  if (target.region && !place) return target;
+  const wanted = place ?? current?.region;
+  const plain = target.base ? (findPage(target.base) ?? target) : target.region ? homePage : target;
+  return (wanted && findPage(versionId(plain, wanted))) || plain;
 }

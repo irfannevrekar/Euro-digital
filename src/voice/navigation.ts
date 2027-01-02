@@ -4,7 +4,7 @@
  */
 import { z } from "zod";
 import { openBookingModal } from "../constants/booking";
-import { findPage, findSection, pageForPath, pageInRegion, pageMarker, siteMap, type SitePage } from "./config/site-map";
+import { findPage, findSection, listedPages, pageForPath, pageInRegion, pageMarker, places, type SitePage } from "./config/site-map";
 
 /** Height of the fixed site header plus breathing room, so a section is not hidden under it. */
 const HEADER_OFFSET = 104;
@@ -14,7 +14,7 @@ const ALREADY_SHOWN_PX = 60;
 const MAX_TEXT = 1600;
 
 export const toolSchemas = {
-  navigate_to: z.object({ page: z.string().min(1), section: z.string().min(1).optional(), confirmed: z.boolean().optional() }),
+  navigate_to: z.object({ page: z.string().min(1), section: z.string().min(1).optional(), place: z.enum(places as [string, ...string[]]).optional(), confirmed: z.boolean().optional() }),
   scroll_to_section: z.object({ section: z.string().min(1) }),
   highlight_element: z.object({ element_id: z.string().min(1) }),
   open_booking: z.object({}).passthrough(),
@@ -212,7 +212,7 @@ export function pageNote(pathname: string): string {
 async function showSection(page: SitePage, sectionId: string): Promise<ToolOutcome> {
   const section = findSection(page, sectionId);
   if (!section) {
-    const elsewhere = siteMap.filter((other) => !other.base && other.sections.some((s) => s.id === sectionId)).map((other) => other.id);
+    const elsewhere = listedPages.filter((other) => other.sections.some((s) => s.id === sectionId)).map((other) => other.id);
     return {
       ok: false,
       error: "section_not_on_this_page",
@@ -260,9 +260,9 @@ export async function runTool(name: string, rawArguments: string, host: Navigati
   if (tool === "navigate_to") {
     const args = checked.data as z.infer<typeof toolSchemas.navigate_to>;
     const asked = findPage(args.page);
-    if (!asked) return { ok: false, error: "unknown_page", hint: `Use a page id from the site map: ${siteMap.filter((p) => !p.base).map((p) => p.id).join(", ")}.` };
-    // A visitor on the Dubai pages stays on the Dubai pages.
-    const page = pageInRegion(asked, current);
+    if (!asked) return { ok: false, error: "unknown_page", hint: `Use a page id from the site map: ${listedPages.map((p) => p.id).join(", ")}.` };
+    // A visitor on the Dubai website stays on the Dubai website.
+    const page = pageInRegion(asked, current, args.place);
     const leaving = current?.id !== page.id;
     if (leaving && formInProgress() && !args.confirmed) {
       return { ok: false, error: "visitor_is_filling_a_form", hint: "Ask the visitor whether to leave this page. Call again with confirmed true only after they agree." };

@@ -2,6 +2,7 @@ import { motion } from "framer-motion";
 import { FileText } from "lucide-react";
 import Header from "../components/Header";
 import Footer from "../components/Footer";
+import Link from "../components/region/Link";
 
 function TermsAndConditions() {
   return (
@@ -231,13 +232,13 @@ function TermsAndConditions() {
                   <p className="leading-relaxed mb-4" style={{ color: 'var(--text-secondary)' }}>
                     For questions regarding these Terms, please contact us through our website.
                   </p>
-                  <a 
-                    href="/contact"
+                  <Link 
+                    to="/contact"
                     className="inline-block px-6 py-3 rounded-full text-white font-medium transition-all hover:shadow-lg hover:scale-105"
                     style={{ backgroundColor: 'var(--primary-cyan)' }}
                   >
                     Contact Us
-                  </a>
+                  </Link>
                 </motion.div>
                 </div>
               </div>

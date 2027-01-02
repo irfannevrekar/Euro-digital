@@ -8,7 +8,7 @@ import { solutionGroups } from "../../data/solutions.js";
 import type { RealtimeSessionConfig, RealtimeToolDefinition } from "../realtime/types.js";
 import { company, limits, personaFor, voiceOption } from "./agent.js";
 import { defaultDemo, demoFor, type DemoProfile } from "./demos.js";
-import { allSectionIds, industrySections, pageForPath, siteMap, type SitePage, type Triggers } from "./site-map.js";
+import { allSectionIds, industrySections, listedPages, pageForPath, pageKind, places, type SitePage, type Triggers } from "./site-map.js";
 import { leanBusiness, leanReminder, leanSpeech } from "./lean.js";
 import { conversationalIntelligence, websiteNavigation } from "./owner-rules.js";
 import { forSpeaker, speechConditioning, speechReminder } from "./speech.js";
@@ -57,10 +57,7 @@ function pageLine(page: SitePage): string {
 
 function siteMapText(): string {
   // Regional versions are explained as one rule further down, not listed one by one.
-  const listed = siteMap.filter((page) => !page.base);
-  const regional = siteMap.filter((page) => page.base);
-  const places = [...new Set(regional.map((page) => page.region!))];
-  const withVersions = [...new Set(regional.map((page) => page.base!))];
+  const listed = listedPages;
   const industryIds = new Set(listed.filter((page) => page.path.startsWith("/services/industry-specific/")).map((page) => page.id));
   const industries = listed.filter((page) => industryIds.has(page.id));
   const others = listed.filter((page) => !industryIds.has(page.id));
@@ -72,8 +69,8 @@ function siteMapText(): string {
     ...industries.map(pageLine),
     "",
     "Regional versions:",
-    `- These pages also exist once for each place (${places.join(", ")}), with the same content and the same sections: ${withVersions.join(", ")}. The id is the page id, a hyphen, and the place: for example ${regional[0]?.id ?? ""} or ai-agent-talk-time-dubai.`,
-    "- Open a regional version when the visitor names that place or says their business is there. A visitor who is already on a page of one place is kept in that place automatically. Otherwise use the plain page.",
+    `- The whole website exists once for each place (${places.join(", ")}), with the same pages and the same sections. To open a page for a place, give navigate_to the plain page id and the place: page ai-agent-talk-time, place dubai (page home for the start of its website). Such a page then has the place at the end of its id: ai-agent-talk-time-dubai.`,
+    "- Give the place when the visitor names it or says their business is there. A visitor who is already on the website of one place is kept in that place automatically; place uae takes them back to the plain website. Otherwise leave the place out.",
     "",
     "Sections on EVERY industry page (section id: what is there):",
     ...industrySections.map((s) => `- ${s.id}: ${s.description} Asked as: ${words(s.triggers)}.`),
@@ -121,12 +118,12 @@ function whatsappRules(connected: boolean): string {
 
 /** The industry page a call started on ("healthcare"), or "" on any other page. */
 export function industryOf(pagePath: string | null | undefined): string {
-  return demoFor(pagePath ? pageForPath(pagePath)?.id : null)?.slug ?? "";
+  return demoFor(pagePath ? pageKind(pageForPath(pagePath)) : null)?.slug ?? "";
 }
 
 /** The demo the call belongs to: the one of the page it started on, or the default. */
 function demoOf(page: SitePage | null): DemoProfile {
-  return demoFor(page?.id) ?? defaultDemo;
+  return demoFor(pageKind(page)) ?? defaultDemo;
 }
 
 export function buildInstructions(input: SessionInput): string {
@@ -238,7 +235,7 @@ ${input.manner ? input.manner.closing : lean ? leanReminder(persona) : speechRem
 }
 
 export function buildTools(options: { whatsapp?: boolean } = {}): RealtimeToolDefinition[] {
-  const pageIds = siteMap.map((page) => page.id);
+  const pageIds = listedPages.map((page) => page.id);
   const sectionIds = allSectionIds();
   return [
     {
@@ -251,6 +248,7 @@ export function buildTools(options: { whatsapp?: boolean } = {}): RealtimeToolDe
         properties: {
           page: { type: "string", enum: pageIds, description: "Page id from the site map." },
           section: { type: "string", enum: sectionIds, description: "Optional section id on that page." },
+          place: { type: "string", enum: places, description: "Optional: the place whose version of the page to open." },
           confirmed: { type: "boolean", description: "Set true only after the visitor agreed to leave a form they were filling in." },
         },
         required: ["page"],
@@ -351,7 +349,7 @@ export function buildSession(input: SessionInput): BuiltSession {
   const persona = personaFor(voice.id);
   const page = input.pagePath ? pageForPath(input.pagePath) : null;
   const demo = demoOf(page);
-  const openings = demoFor(page?.id)?.greetings ?? greetings.other;
+  const openings = demoFor(pageKind(page))?.greetings ?? greetings.other;
   const greeting = forSpeaker(openings[Math.abs(Math.trunc(input.greetingPick ?? 0)) % openings.length]!, persona.gender).replace("{{persona}}", persona.name);
 
   const session: RealtimeSessionConfig = {

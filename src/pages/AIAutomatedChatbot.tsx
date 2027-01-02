@@ -8,7 +8,7 @@ import { phoneTitle } from "../components/industry/phone/headingSize";
 import { usePhoneLayout } from "../components/industry/phone/usePhoneLayout";
 import { useFold } from "../components/phone/foldContext";
 import PhoneRow from "../components/phone/PhoneRow";
-import { paymentLink } from "../constants/payment";
+import { usePaymentLink } from "../context/usePaymentLink";
 import BillingSelector from "../components/billing/BillingSelector";
 import { ByBilling, RegularPrice, SubscriptionPrice, YearlySaving } from "../components/billing/SubscriptionPrice";
 import { getPlan, type PlanId } from "../data/plans";
@@ -57,6 +57,7 @@ type ChatbotPlan = {
 };
 
 function AIAutomatedChatbot() {
+  const paymentLink = usePaymentLink();
   const prefersReducedMotion = useReducedMotion();
   const serviceData = {
     id: "ai-automated-chatbot",

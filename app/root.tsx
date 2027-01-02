@@ -1,15 +1,18 @@
-import { Links, Meta, Outlet, Scripts, ScrollRestoration } from "react-router";
+import { Links, Meta, Outlet, Scripts, ScrollRestoration, useLocation } from "react-router";
 import { createElement, type ReactNode } from "react";
 import "../src/index.css";
 import VoiceIsland from "../src/voice/VoiceIsland";
+import { readAddress } from "../src/data/regions";
 import { VoiceProvider } from "../src/voice/VoiceProvider";
 import "../src/phone.css";
 
 const GA_MEASUREMENT_ID = "G-J0GMS15LJ0";
 
 export function Layout({ children }: { children: ReactNode }) {
+  const { region } = readAddress(useLocation().pathname);
+
   return (
-    <html lang="en">
+    <html lang={region.lang}>
       <head>
         <meta charSet="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />

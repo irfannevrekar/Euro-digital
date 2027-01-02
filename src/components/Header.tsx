@@ -1,6 +1,7 @@
 import { Bot, Building2, ChevronDown, ContactRound, HeartHandshake, LogIn, Megaphone, MessageCircle, PanelsTopLeft, PhoneCall, Puzzle, Workflow, Menu, X, type LucideIcon } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import Link from "./region/Link";
+import { RegionMenu, RegionRow } from "./region/RegionMenu";
 import { CUSTOMER_LOGIN_URL } from "../constants/account";
 import { BOOKING_MODAL_EVENT, CONSULTATION_BOOKING_URL } from "../constants/booking";
 import { solutionGroups, type SolutionService } from "../data/solutions";
@@ -203,7 +204,7 @@ function Header() {
   return (
     <>
       <header
-        className={`fixed inset-x-0 top-0 z-50 border-b border-slate-200/80 bg-white/90 px-4 py-2.5 shadow-[0_8px_30px_rgba(15,31,56,0.06)] transition-transform duration-300 md:px-10 md:py-3.5 md:supports-[backdrop-filter]:backdrop-blur-xl ${
+        className={`fixed inset-x-0 top-0 z-50 border-b border-slate-200/80 bg-white/90 px-4 py-2.5 shadow-[0_8px_30px_rgba(15,31,56,0.06)] transition-transform duration-300 md:px-10 md:py-3.5 lg:max-xl:px-6 md:supports-[backdrop-filter]:backdrop-blur-xl ${
           isHeaderVisible || isMobileMenuOpen || isVoiceInUse
             ? "translate-y-0 supports-[backdrop-filter]:backdrop-blur-xl"
             : // Phones draw the blur again on every frame of a scroll, even up here, so there it goes once the header has left the screen.
@@ -219,8 +220,8 @@ function Header() {
           />
         </Link>
 
-        <nav className="hidden items-center gap-1 md:flex" aria-label="Primary navigation">
-          <Link className="touch-target inline-flex items-center rounded-full px-3 py-2 text-sm font-semibold tracking-wide text-slate-700 transition-colors hover:bg-slate-50 hover:text-blue-700" to="/">
+        <nav className="hidden items-center gap-1 md:flex lg:max-xl:gap-0" aria-label="Primary navigation">
+          <Link className="touch-target inline-flex items-center rounded-full px-3 py-2 text-sm font-semibold tracking-wide lg:max-xl:px-1.5 text-slate-700 transition-colors hover:bg-slate-50 hover:text-blue-700" to="/">
             Home
           </Link>
           <div
@@ -234,7 +235,7 @@ function Header() {
           >
             <button
               type="button"
-              className="touch-target flex items-center gap-1 rounded-full px-3 py-2 text-sm! font-semibold! tracking-wide lg:whitespace-nowrap text-slate-700 transition-colors hover:bg-slate-50 hover:text-blue-700"
+              className="touch-target flex items-center gap-1 rounded-full px-3 py-2 text-sm! font-semibold! tracking-wide lg:whitespace-nowrap lg:max-xl:px-1.5 text-slate-700 transition-colors hover:bg-slate-50 hover:text-blue-700"
               aria-haspopup="true"
               aria-expanded={isServicesOpen}
               onClick={() => setIsServicesOpen((open) => !open)}
@@ -269,7 +270,7 @@ function Header() {
           >
             <button
               type="button"
-              className="touch-target flex items-center gap-1 rounded-full px-3 py-2 text-sm! font-semibold! tracking-wide lg:whitespace-nowrap text-slate-700 transition-colors hover:bg-slate-50 hover:text-blue-700"
+              className="touch-target flex items-center gap-1 rounded-full px-3 py-2 text-sm! font-semibold! tracking-wide lg:whitespace-nowrap lg:max-xl:px-1.5 text-slate-700 transition-colors hover:bg-slate-50 hover:text-blue-700"
               aria-haspopup="true"
               aria-expanded={isAiToolsOpen}
               onClick={() => setIsAiToolsOpen((open) => !open)}
@@ -305,7 +306,7 @@ function Header() {
           >
             <button
               type="button"
-              className="touch-target flex items-center gap-1 rounded-full px-3 py-2 text-sm! font-semibold! tracking-wide lg:whitespace-nowrap text-slate-700 transition-colors hover:bg-slate-50 hover:text-blue-700"
+              className="touch-target flex items-center gap-1 rounded-full px-3 py-2 text-sm! font-semibold! tracking-wide lg:whitespace-nowrap lg:max-xl:px-1.5 text-slate-700 transition-colors hover:bg-slate-50 hover:text-blue-700"
               aria-expanded={isSolutionsOpen}
               aria-haspopup="true"
               onPointerDown={(event) => {
@@ -351,17 +352,18 @@ function Header() {
             </div>
           </div>
 
-          <Link className="touch-target inline-flex items-center rounded-full px-3 py-2 text-sm font-semibold tracking-wide text-slate-700 transition-colors hover:bg-slate-50 hover:text-blue-700" to="/contact">
+          <Link className="touch-target inline-flex items-center rounded-full px-3 py-2 text-sm font-semibold tracking-wide lg:max-xl:px-1.5 text-slate-700 transition-colors hover:bg-slate-50 hover:text-blue-700" to="/contact">
             Contact
           </Link>
         </nav>
 
-        <div className="hidden items-center gap-3 lg:flex">
+        <div className="hidden items-center gap-3 lg:flex lg:max-xl:gap-2">
+          <RegionMenu />
           {/* The customer account page (sign in with the email used to pay), not ED-CRM. A plain link: the page is served by the Partners platform under this address (vercel.json). */}
           <a
             href={CUSTOMER_LOGIN_URL}
             data-testid="customer-login"
-            className="touch-target touch-feedback inline-flex items-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-bold text-slate-800 transition-all hover:-translate-y-0.5 hover:bg-slate-50"
+            className="touch-target touch-feedback inline-flex items-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-bold text-slate-800 lg:max-xl:px-3 transition-all hover:-translate-y-0.5 hover:bg-slate-50"
             style={{ borderColor: "var(--primary-blue)" }}
           >
             <LogIn className="h-4 w-4" />
@@ -370,7 +372,7 @@ function Header() {
           <button
             type="button"
             onClick={() => setIsBookingOpen(true)}
-            className="touch-target touch-feedback rounded-xl px-5 py-2.5 text-sm font-bold text-white shadow-[0_8px_18px_rgba(24,182,227,0.28)] transition-all hover:-translate-y-0.5 hover:brightness-110"
+            className="touch-target touch-feedback rounded-xl px-5 py-2.5 text-sm font-bold whitespace-nowrap text-white lg:max-xl:px-3 shadow-[0_8px_18px_rgba(24,182,227,0.28)] transition-all hover:-translate-y-0.5 hover:brightness-110"
             style={{ backgroundColor: "var(--primary-blue)" }}
           >
             Book Consultation
@@ -400,6 +402,7 @@ function Header() {
       >
         <div className="h-full overflow-y-auto bg-slate-50/80 px-5 pb-10 pt-24">
           <nav className="mx-auto flex max-w-md flex-col gap-2 text-lg font-medium" aria-label="Mobile navigation">
+            <RegionRow onChoose={closeMobileMenu} />
             <Link to="/" onClick={closeMobileMenu} className="touch-target flex items-center rounded-xl bg-white px-4 py-3 text-slate-800 shadow-sm ring-1 ring-slate-200/70">
               Home
             </Link>

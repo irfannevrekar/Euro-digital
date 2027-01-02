@@ -1,11 +1,9 @@
 import { Linkedin, Facebook, Youtube, Twitter, X, MapPin, Mail, Phone, House, BriefcaseBusiness, Bot, Megaphone, MessagesSquare, Workflow, Contact } from "lucide-react";
-import { Link, useLocation } from "react-router-dom";
 import { useState, useEffect } from "react";
 import FooterCallToAction from "./FooterCallToAction";
-import { PRESENCE_PATH, regions } from "../data/regions";
-
-// These pages end with their own ImageBand, so the footer call-to-action is hidden there.
-const pathsWithoutFooterCta = new Set([PRESENCE_PATH, ...regions.map((region) => region.path)]);
+import Link from "./region/Link";
+import { useRegionPage } from "../context/RegionContext";
+import { PRESENCE_PATH } from "../data/regions";
 
 const quickLinks = [
   { name: "Home", path: "/", Icon: House },
@@ -51,8 +49,8 @@ const addresses = [
 ];
 
 function Footer() {
-  const { pathname } = useLocation();
-  const showCallToAction = !pathsWithoutFooterCta.has(pathname.replace(/\/$/, "") || "/");
+  // Our Presence ends without the footer call-to-action.
+  const showCallToAction = useRegionPage().path !== PRESENCE_PATH;
   const [selectedCert, setSelectedCert] = useState<string | null>(null);
 
   useEffect(() => {

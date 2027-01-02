@@ -351,20 +351,20 @@ test.describe("voice navigation", () => {
     await startTyping(page);
     let before = await turnCount(page);
     await say(page, "Dubai ke liye AI agent talk time wala page dikhao.");
-    await expect(page).toHaveURL(/\/services\/ai-agent-talk-time\/dubai$/, { timeout: 60_000 });
+    await expect(page).toHaveURL(/\/dubai\/services\/ai-agent-talk-time$/, { timeout: 60_000 });
     await answerAfter(page, before);
 
     // Asked for without the place: the visitor is kept on the Dubai pages.
     before = await turnCount(page);
     await say(page, "Aur ED-CRM dikhao.");
-    await expect(page).toHaveURL(/\/products\/edcrm\/dubai$/, { timeout: 60_000 });
+    await expect(page).toHaveURL(/\/dubai\/products\/edcrm$/, { timeout: 60_000 });
     await answerAfter(page, before);
 
     // A place by name, with no service: its own landing page. ("The page for India" alone,
     // said on the ED-CRM page, opens ED-CRM for India, which is a fair reading.)
     before = await turnCount(page);
     await say(page, "Open the main India page, the one that lists all your services in India.");
-    await expect(page).toHaveURL(/\/ai-automation-company-india$/, { timeout: 60_000 });
+    await expect(page).toHaveURL(/\/india$/, { timeout: 60_000 });
     await answerAfter(page, before);
     await expectStillTalking(page);
   });

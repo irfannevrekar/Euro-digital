@@ -1,15 +1,16 @@
 import { ArrowRight } from "lucide-react";
-import { Link, useLocation } from "react-router-dom";
 import { openBookingModal } from "../constants/booking";
+import { useRegionPage } from "../context/RegionContext";
 import { industries, industryPath } from "../data/industries";
 import { industryPaymentPath } from "../utils/industryQuote";
 import { phoneTitle } from "./industry/phone/headingSize";
+import Link from "./region/Link";
 
 const buttonClass =
   "ph-button touch-target touch-feedback inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-lg bg-cyan-400 px-5 py-3 text-sm font-bold text-slate-950 shadow-sm transition hover:-translate-y-0.5 hover:bg-cyan-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-700 focus-visible:ring-offset-2";
 
 function FooterCallToAction() {
-  const path = useLocation().pathname.replace(/\/+$/, "");
+  const { path } = useRegionPage();
   const industry = industries.find(({ slug }) => industryPath(slug) === path);
 
   const consultation = (

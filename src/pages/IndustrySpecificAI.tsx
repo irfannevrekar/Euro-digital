@@ -1,6 +1,6 @@
 import { motion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
-import { Link } from "react-router-dom";
+import Link from "../components/region/Link";
 import FAQ from "../components/FAQ";
 import { phoneTitle } from "../components/industry/phone/headingSize";
 import SmallPicture from "../components/phone/SmallPicture";

@@ -6,7 +6,7 @@ import { ArrowRight, Check, Minus } from "lucide-react";
 import { CONSULTATION_BOOKING_URL, openBookingModal } from "../constants/booking";
 import { phoneTitle } from "../components/industry/phone/headingSize";
 import PhoneRow from "../components/phone/PhoneRow";
-import { paymentLink } from "../constants/payment";
+import { usePaymentLink } from "../context/usePaymentLink";
 import BillingSelector from "../components/billing/BillingSelector";
 import { RecurringNote, SubscriptionPrice, YearlySaving } from "../components/billing/SubscriptionPrice";
 import { getPlan } from "../data/plans";
@@ -89,6 +89,7 @@ const avatarFeatures: [string, ...boolean[]][] = [
 
 /** The comparison table below doesn't fit a phone, so there each plan is a card with its own list. */
 function AvatarPlanCards() {
+  const paymentLink = usePaymentLink();
   return (
     <div className="mt-6 md:hidden">
       <PhoneRow label="Real time avatar plans">
@@ -125,6 +126,7 @@ function AvatarPlanCards() {
 }
 
 function AIAddonServices() {
+  const paymentLink = usePaymentLink();
   const serviceData = {
     id: "ai-addon-services",
     title: "AI Add-on Services",
