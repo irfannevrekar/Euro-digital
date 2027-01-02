@@ -39,7 +39,7 @@ test("the assistant can open exactly the pages of the site's sitemap.xml, no mor
   const known = siteMap.map((page) => page.path);
   assert.deepEqual(listed.filter((path) => !known.includes(path)), [], "in sitemap.xml, but the assistant cannot open it");
   assert.deepEqual(known.filter((path) => !listed.includes(path)), [], "the assistant can open it, but it is not in sitemap.xml");
-  assert.equal(known.length, 8 * 33);
+  assert.equal(known.length, 10 * 33);
 });
 
 test("regional pages: every page once per place, with the same sections, and the visitor stays in their place", () => {
@@ -50,8 +50,8 @@ test("regional pages: every page once per place, with the same sections, and the
   assert.equal(dubai.base, "ai-agent-talk-time");
   assert.equal(dubai.region, "dubai");
   assert.deepEqual(dubai.sections, plain.sections, "the same page with the same sections");
-  assert.equal(siteMap.filter((page) => page.base).length, 7 * 32);
-  const homes = ["abu-dhabi", "dubai", "india", "uk", "australia", "new-zealand", "canada"].map((place) => `region-${place}`);
+  assert.equal(siteMap.filter((page) => page.base).length, 9 * 32);
+  const homes = ["abu-dhabi", "dubai", "india", "uk", "australia", "new-zealand", "canada", "oman", "qatar"].map((place) => `region-${place}`);
   assert.deepEqual(siteMap.filter((page) => page.region && !page.base).map((page) => page.id), homes);
   assert.equal(pageKind(pageForPath("/uk/services/industry-specific/healthcare")), "healthcare", "the same industry in every region");
 

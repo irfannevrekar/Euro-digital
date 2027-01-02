@@ -18,8 +18,8 @@ const decode = (text: string) => text.replace(/&quot;/g, '"').replace(/&#x27;/g,
 const addresses = regions.flatMap((region) => pagePaths.map((path) => ({ region, path, address: regionPath(region, path) })));
 const pages = new Set(addresses.map(({ address }) => address));
 
-test("eight regions, each with an address of its own except the UAE", () => {
-  assert.deepEqual(regions.map((region) => region.prefix), ["", "/abu-dhabi", "/dubai", "/india", "/uk", "/australia", "/new-zealand", "/canada"]);
+test("ten regions, each with an address of its own except the UAE", () => {
+  assert.deepEqual(regions.map((region) => region.prefix), ["", "/abu-dhabi", "/dubai", "/india", "/uk", "/australia", "/new-zealand", "/canada", "/oman", "/qatar"]);
   assert.equal(pages.size, regions.length * pagePaths.length, "no two pages share an address");
 });
 

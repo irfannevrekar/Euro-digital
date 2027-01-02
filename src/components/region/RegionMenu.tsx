@@ -12,7 +12,7 @@ type RegionListProps = {
   currentClassName: string;
 };
 
-/** The eight regional websites. Each link opens the page that is on screen in that region, or its homepage if there is no such page. */
+/** The regional websites. Each link opens the page that is on screen in that region, or its homepage if there is no such page. */
 function RegionList({ onChoose, className, currentClassName }: RegionListProps) {
   const { region: current, path } = useRegionPage();
   const page = pagePaths.includes(path) ? path : "/";

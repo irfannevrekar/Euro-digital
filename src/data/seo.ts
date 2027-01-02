@@ -11,7 +11,7 @@ export type PageSeo = SeoEntry & {
   locale?: string;
 };
 
-/** "UAE, Abu Dhabi, Dubai, India, the UK, Australia, New Zealand and Canada" */
+/** "the UAE, Abu Dhabi, Dubai, India, the UK, Australia, New Zealand, Canada, Oman and Qatar" */
 const allRegions = regions.map((region) => region.inName).join(", ").replace(/, ([^,]*)$/, " and $1");
 
 /** What every homepage has on top of its own title, description and keywords (regions.ts). */

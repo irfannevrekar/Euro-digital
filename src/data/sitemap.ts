@@ -2,7 +2,7 @@ import { languageVersions, regions, regionUrl } from "./regions";
 import { indexedPaths } from "./seo";
 
 /** The day the pages last changed. Set it when their content changes. */
-const LAST_CHANGED = "2026-12-30";
+const LAST_CHANGED = "2027-01-02";
 
 /** sitemap.xml: every page of every region that search engines should show, with its version for each country. The build writes it. */
 export function buildSitemap() {

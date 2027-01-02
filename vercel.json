@@ -58,7 +58,7 @@
         {
           "type": "cookie",
           "key": "ed_region",
-          "value": "(?<region>abu-dhabi|dubai|india|uk|australia|new-zealand|canada)"
+          "value": "(?<region>abu-dhabi|dubai|india|uk|australia|new-zealand|canada|oman|qatar)"
         }
       ],
       "destination": "/:region",
@@ -180,6 +180,52 @@
       "permanent": false
     },
     {
+      "source": "/",
+      "has": [
+        {
+          "type": "header",
+          "key": "x-vercel-ip-country",
+          "value": "OM"
+        }
+      ],
+      "missing": [
+        {
+          "type": "cookie",
+          "key": "ed_region"
+        },
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*([Bb]ot|[Cc]rawl|[Ss]pider|[Ss]lurp|facebookexternalhit|WhatsApp|Lighthouse|Google-InspectionTool|GoogleOther|Mediapartners).*"
+        }
+      ],
+      "destination": "/oman",
+      "permanent": false
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "header",
+          "key": "x-vercel-ip-country",
+          "value": "QA"
+        }
+      ],
+      "missing": [
+        {
+          "type": "cookie",
+          "key": "ed_region"
+        },
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*([Bb]ot|[Cc]rawl|[Ss]pider|[Ss]lurp|facebookexternalhit|WhatsApp|Lighthouse|Google-InspectionTool|GoogleOther|Mediapartners).*"
+        }
+      ],
+      "destination": "/qatar",
+      "permanent": false
+    },
+    {
       "source": "/payment",
       "destination": "/services/industry-specific",
       "permanent": false
@@ -195,12 +241,12 @@
       "permanent": false
     },
     {
-      "source": "/:region(abu-dhabi|dubai|india|uk|australia|new-zealand|canada)/payment",
+      "source": "/:region(abu-dhabi|dubai|india|uk|australia|new-zealand|canada|oman|qatar)/payment",
       "destination": "/:region/services/industry-specific",
       "permanent": false
     },
     {
-      "source": "/:region(abu-dhabi|dubai|india|uk|australia|new-zealand|canada)/payment/",
+      "source": "/:region(abu-dhabi|dubai|india|uk|australia|new-zealand|canada|oman|qatar)/payment/",
       "destination": "/:region/services/industry-specific",
       "permanent": false
     }

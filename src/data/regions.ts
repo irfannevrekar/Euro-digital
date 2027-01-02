@@ -254,6 +254,56 @@ export const regions: Region[] = [
       },
     },
   },
+  {
+    slug: "oman",
+    prefix: "/oman",
+    name: "Oman",
+    inName: "Oman",
+    lang: "en-OM",
+    hreflang: "en-OM",
+    country: "OM",
+    image: "/presence/oman.jpg",
+    imageAlt: "Al Jalali Fort above the harbour of Muscat",
+    home: {
+      heading: "AI Automation Services in Oman",
+      paragraphs: [
+        "EuroDigital helps businesses in Oman answer enquiries faster and follow up with every lead. We build AI voice agents, chatbots and automated workflows around the phone, WhatsApp and CRM systems you already use, and support them after they go live.",
+        "Euro Digital is your one-stop AI Business Solutions Company for businesses in Oman, helping you manage your business with result-oriented services like AI automated chatbots and AI agent talk time, 100% customized to your business needs.",
+      ],
+      seo: {
+        title: "AI Automation Services Oman | AI Voice Agents & Chatbots - Euro Digi",
+        description:
+          "Euro Digi provides AI automation services for businesses in Oman: AI voice agents, website and WhatsApp chatbots, lead follow-up and business process automation.",
+        keywords:
+          "ai automation services oman, ai business automation oman, ai automation company for omani businesses, ai voice agents oman, ai chatbot development oman, whatsapp ai chatbot oman, business process automation oman",
+      },
+    },
+  },
+  {
+    slug: "qatar",
+    prefix: "/qatar",
+    name: "Qatar",
+    inName: "Qatar",
+    lang: "en-QA",
+    hreflang: "en-QA",
+    country: "QA",
+    image: "/presence/qatar.jpg",
+    imageAlt: "Colourful wooden dhow on the bay in front of the Doha skyline",
+    home: {
+      heading: "AI Automation Services in Qatar",
+      paragraphs: [
+        "EuroDigital helps businesses in Qatar take care of customer conversations and routine work with AI. Our voice agents and chatbots answer enquiries, qualify leads and book appointments, while automation carries the details into the systems your team already uses.",
+        "Euro Digital is your one-stop AI Business Solutions Company for businesses in Qatar, helping you manage your business with result-oriented services like AI automated chatbots and AI agent talk time, 100% customized to your business needs.",
+      ],
+      seo: {
+        title: "AI Automation Services Qatar | AI Voice Agents & Chatbots - Euro Digi",
+        description:
+          "Euro Digi provides AI automation services for businesses in Qatar, including AI voice agents, AI chatbots, appointment booking and CRM automation.",
+        keywords:
+          "ai automation services qatar, ai business automation qatar, ai automation company for qatari businesses, ai voice agents qatar, ai chatbot development qatar, whatsapp ai chatbot qatar, crm automation qatar",
+      },
+    },
+  },
 ];
 
 export const defaultRegion = regions[0];
