@@ -56,13 +56,16 @@ export const SITE_URL = "https://www.eurodigi.ai";
 
 export const PRESENCE_PATH = "/our-presence";
 
-/** The words of the UAE homepage with only the country changed, for countries without words of their own. */
+/** The introduction for every country outside the UAE: the company is based in the UAE, so no other country is named as its home. */
+const introductionFor = (inName: string): Region["home"]["paragraphs"] => [
+  `Euro Digital helps businesses in ${inName} automate business processes, customer conversations and workflows with AI. From AI voice agents and WhatsApp chatbots to custom AI integrations, we plan, build and support automation around the systems you already use.`,
+  "Euro Digital is your one-stop AI Business Solutions Company, helping you manage your business with result-oriented services like AI automated chatbots and AI agent talk time, 100% customized to your business needs.",
+];
+
+/** Heading, title, description and keywords of the UAE homepage with only the country changed, for countries without words of their own. */
 const homeFor = (name: string, inName = name): Region["home"] => ({
   heading: `Best AI Automation Company in ${inName} for Enterprises`,
-  paragraphs: [
-    `Euro Digital Technologies is one of the leading AI Automation Companies in ${inName}, offering end-to-end AI Business Automation solutions for various industries, including real estate, healthcare, consultancy firms, SaaS companies, insurance companies, BFSI, solar companies, digital marketing, ecommerce businesses, education, law firms and many more.`,
-    `Euro Digital is your one-stop AI Business Solutions Company in ${inName}, helping you manage your business with result-oriented services like AI automated chatbots and AI agent talk time, 100% customized to your business needs.`,
-  ],
+  paragraphs: introductionFor(inName),
   seo: {
     title: `Best AI Automation Company in ${name} for Enterprise | AI Business Solutions Company ${name}`,
     description: `Euro Digi is one of the leading AI Automation Company in ${name} for Small Business & Enterprises. We provide AI Business Solutions, Automation & consulting services in ${name}.`,
@@ -107,8 +110,8 @@ export const regions: Region[] = [
     home: {
       heading: "AI Automation Company in Abu Dhabi",
       paragraphs: [
-        "EuroDigital is an AI automation company headquartered in Abu Dhabi. We help local businesses automate customer conversations, lead follow-up and internal processes with AI agents, chatbots and voice agents that fit the way their teams already work.",
-        "Euro Digital is your one-stop AI Business Solutions Company in Abu Dhabi, helping you manage your business with result-oriented services like AI automated chatbots and AI agent talk time, 100% customized to your business needs.",
+        "Euro Digital Technologies is one of the leading AI Automation Companies based in Abu Dhabi, UAE, offering end-to-end AI Business Automation solutions for various industries, including real estate, healthcare, consultancy firms, SaaS companies, insurance companies, BFSI, solar companies, digital marketing, ecommerce businesses, education, law firms and many more.",
+        "Euro Digital is your one-stop AI Business Solutions Company in the UAE, helping you manage your business with result-oriented services like AI automated chatbots and AI agent talk time, 100% customized to your business needs.",
       ],
       seo: {
         title: "AI Automation Company in Abu Dhabi | Business Automation Services Abu Dhabi - Euro Digi",
@@ -130,8 +133,8 @@ export const regions: Region[] = [
     home: {
       heading: "AI Automation Company in Dubai",
       paragraphs: [
-        "EuroDigital is an AI automation agency helping Dubai businesses automate customer conversations, lead follow-up and day-to-day operations. We build AI agents, chatbots and voice agents around the systems you already use, then support them as your business grows.",
-        "Euro Digital is your one-stop AI Business Solutions Company in Dubai, helping you manage your business with result-oriented services like AI automated chatbots and AI agent talk time, 100% customized to your business needs.",
+        "Euro Digital Technologies is one of the leading AI automation companies based in the UAE, helping businesses in Dubai streamline their operations through end-to-end AI-powered business automation solutions. We serve a wide range of industries, including real estate, healthcare, consultancy firms, SaaS companies, insurance, BFSI, solar energy, digital marketing, e-commerce, education, law firms, and many more.",
+        "Euro Digital is your one-stop AI Business Solutions Company in the UAE, helping you manage your business with result-oriented services like AI automated chatbots and AI agent talk time, 100% customized to your business needs.",
       ],
       seo: {
         title: "AI Automation Company in Dubai | AI Automation Agency Dubai - Euro Digi",
@@ -154,10 +157,7 @@ export const regions: Region[] = [
     imageAlt: "Gateway of India monument on the waterfront",
     home: {
       heading: "AI Automation Agency in India",
-      paragraphs: [
-        "EuroDigital helps businesses in India automate business processes, customer conversations and workflows with AI. From AI voice agents and WhatsApp chatbots to custom AI integrations, we plan, build and support automation around the systems you already use.",
-        "Euro Digital is your one-stop AI Business Solutions Company in India, helping you manage your business with result-oriented services like AI automated chatbots and AI agent talk time, 100% customized to your business needs.",
-      ],
+      paragraphs: introductionFor("India"),
       seo: {
         title: "AI Automation Agency in India | AI Automation Solutions Provider India - Euro Digi",
         description:
