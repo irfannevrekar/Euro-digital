@@ -138,7 +138,7 @@ function PhoneSolutions({ industry, visuals }: { industry: IndustryItem; visuals
       <PhoneHeading eyebrow="What we build for you" title="Three solutions, set up, trained and managed by our team" />
 
       <div ref={start} className="mt-4" aria-hidden="true" />
-      {/* While stuck, the icons fold away. The margin grows by the same 28px, so the text below never jumps. */}
+      {/* While stuck, the icons fold away. The margin grows by the same 28px (FOLD in use-island-place.ts), so the text below never jumps. */}
       <div ref={sticky} className="ind-tabs pointer-events-none z-30 -mx-5 flow-root">
         <div
           ref={tabs}
