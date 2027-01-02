@@ -58,7 +58,7 @@
         {
           "type": "cookie",
           "key": "ed_region",
-          "value": "(?<region>abu-dhabi|dubai|india|uk|australia|new-zealand|canada|oman|qatar)"
+          "value": "(?<region>abu-dhabi|dubai|india|uk|australia|new-zealand|canada|oman|qatar|kuwait)"
         }
       ],
       "destination": "/:region",
@@ -226,6 +226,29 @@
       "permanent": false
     },
     {
+      "source": "/",
+      "has": [
+        {
+          "type": "header",
+          "key": "x-vercel-ip-country",
+          "value": "KW"
+        }
+      ],
+      "missing": [
+        {
+          "type": "cookie",
+          "key": "ed_region"
+        },
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*([Bb]ot|[Cc]rawl|[Ss]pider|[Ss]lurp|facebookexternalhit|WhatsApp|Lighthouse|Google-InspectionTool|GoogleOther|Mediapartners).*"
+        }
+      ],
+      "destination": "/kuwait",
+      "permanent": false
+    },
+    {
       "source": "/payment",
       "destination": "/services/industry-specific",
       "permanent": false
@@ -241,12 +264,12 @@
       "permanent": false
     },
     {
-      "source": "/:region(abu-dhabi|dubai|india|uk|australia|new-zealand|canada|oman|qatar)/payment",
+      "source": "/:region(abu-dhabi|dubai|india|uk|australia|new-zealand|canada|oman|qatar|kuwait)/payment",
       "destination": "/:region/services/industry-specific",
       "permanent": false
     },
     {
-      "source": "/:region(abu-dhabi|dubai|india|uk|australia|new-zealand|canada|oman|qatar)/payment/",
+      "source": "/:region(abu-dhabi|dubai|india|uk|australia|new-zealand|canada|oman|qatar|kuwait)/payment/",
       "destination": "/:region/services/industry-specific",
       "permanent": false
     }

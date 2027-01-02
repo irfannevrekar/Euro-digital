@@ -341,7 +341,7 @@ const basePages: SitePage[] = [
     id: "presence",
     path: "/our-presence",
     title: "Our presence",
-    description: "The regional EuroDigital websites: UAE, Abu Dhabi, Dubai, India, UK, Australia, New Zealand, Canada, Oman and Qatar.",
+    description: "The regional EuroDigital websites: UAE, Abu Dhabi, Dubai, India, UK, Australia, New Zealand, Canada, Oman, Qatar and Kuwait.",
     triggers: { en: ["locations", "offices", "where are you", "presence", "which countries"], hi: ["ऑफिस कहाँ है", "लोकेशन", "पता"], hinglish: ["office kahan hai", "location", "aap kahan ho"] },
     sections: [],
   },

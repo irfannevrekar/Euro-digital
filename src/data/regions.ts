@@ -304,6 +304,31 @@ export const regions: Region[] = [
       },
     },
   },
+  {
+    slug: "kuwait",
+    prefix: "/kuwait",
+    name: "Kuwait",
+    inName: "Kuwait",
+    lang: "en-KW",
+    hreflang: "en-KW",
+    country: "KW",
+    image: "/presence/kuwait.jpg",
+    imageAlt: "Kuwait Towers under a clear blue sky in Kuwait City",
+    home: {
+      heading: "AI Automation Services in Kuwait",
+      paragraphs: [
+        "EuroDigital helps businesses in Kuwait give every customer a quick answer, day and night. We set up AI voice agents for calls, chatbots for your website and WhatsApp, and automation that takes repetitive tasks off your team, all connected to the tools you already use.",
+        "Euro Digital is your one-stop AI Business Solutions Company for businesses in Kuwait, helping you manage your business with result-oriented services like AI automated chatbots and AI agent talk time, 100% customized to your business needs.",
+      ],
+      seo: {
+        title: "AI Automation Services Kuwait | AI Voice Agents & Chatbots - Euro Digi",
+        description:
+          "Euro Digi provides AI automation services for businesses in Kuwait: AI voice agents for calls, AI chatbots for websites and WhatsApp, and workflow automation.",
+        keywords:
+          "ai automation services kuwait, ai business automation kuwait, ai automation company for kuwaiti businesses, ai voice agents kuwait, ai chatbot development kuwait, whatsapp ai chatbot kuwait, workflow automation kuwait",
+      },
+    },
+  },
 ];
 
 export const defaultRegion = regions[0];
