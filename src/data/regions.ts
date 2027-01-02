@@ -56,13 +56,18 @@ export const SITE_URL = "https://www.eurodigi.ai";
 
 export const PRESENCE_PATH = "/our-presence";
 
-/** The introduction of the UAE homepage with only the country changed, for countries without an introduction of their own. */
-const introductionFor = (inName: string): Pick<Region["home"], "heading" | "paragraphs"> => ({
+/** The words of the UAE homepage with only the country changed, for countries without words of their own. */
+const homeFor = (name: string, inName = name): Region["home"] => ({
   heading: `Best AI Automation Company in ${inName} for Enterprises`,
   paragraphs: [
     `Euro Digital Technologies is one of the leading AI Automation Companies in ${inName}, offering end-to-end AI Business Automation solutions for various industries, including real estate, healthcare, consultancy firms, SaaS companies, insurance companies, BFSI, solar companies, digital marketing, ecommerce businesses, education, law firms and many more.`,
     `Euro Digital is your one-stop AI Business Solutions Company in ${inName}, helping you manage your business with result-oriented services like AI automated chatbots and AI agent talk time, 100% customized to your business needs.`,
   ],
+  seo: {
+    title: `Best AI Automation Company in ${name} for Enterprise | AI Business Solutions Company ${name}`,
+    description: `Euro Digi is one of the leading AI Automation Company in ${name} for Small Business & Enterprises. We provide AI Business Solutions, Automation & consulting services in ${name}.`,
+    keywords: `Best AI Automation Company in ${name}, AI Automation Company for Enterprises ${name}, AI Business Solutions Company ${name}, AI Automation Services for Small Businesses ${name}, Affordable AI Automation Services ${name}, AI Automation Consultants ${name}, Custom AI Agent Development ${name}`,
+  },
 });
 
 export const regions: Region[] = [
@@ -173,16 +178,7 @@ export const regions: Region[] = [
     country: "GB",
     image: "/presence/uk.jpg",
     imageAlt: "Big Ben and Westminster Bridge on the River Thames in London",
-    home: {
-      ...introductionFor("the UK"),
-      seo: {
-        title: "AI Automation Services UK | AI Voice Agents & Chatbots - Euro Digi",
-        description:
-          "Euro Digi provides AI automation services for businesses in the UK: AI voice agents, AI chatbots, CRM automation and business process automation.",
-        keywords:
-          "ai automation services uk, ai business automation uk, ai automation agency for uk businesses, ai voice agents uk, ai chatbot development uk, business process automation uk, whatsapp ai chatbot uk",
-      },
-    },
+    home: homeFor("UK", "the UK"),
   },
   {
     slug: "australia",
@@ -194,16 +190,7 @@ export const regions: Region[] = [
     country: "AU",
     image: "/presence/australia.jpg",
     imageAlt: "Sydney Harbour Bridge and the city on a sunny day",
-    home: {
-      ...introductionFor("Australia"),
-      seo: {
-        title: "AI Automation Services Australia | AI Voice Agents & Chatbots - Euro Digi",
-        description:
-          "Euro Digi provides AI automation services for businesses in Australia, from AI voice agents and AI chatbots to CRM and workflow automation.",
-        keywords:
-          "ai automation services australia, ai business automation australia, ai automation agency for australian businesses, ai voice agents australia, ai chatbot development australia, workflow automation australia",
-      },
-    },
+    home: homeFor("Australia"),
   },
   {
     slug: "new-zealand",
@@ -215,16 +202,7 @@ export const regions: Region[] = [
     country: "NZ",
     image: "/presence/new-zealand.jpg",
     imageAlt: "Red Wellington cable car above the city and the harbour",
-    home: {
-      ...introductionFor("New Zealand"),
-      seo: {
-        title: "AI Automation Services New Zealand | AI Agents & Chatbots - Euro Digi",
-        description:
-          "Euro Digi provides AI automation services for businesses in New Zealand: AI agents for calls and chats, lead follow-up and business process automation.",
-        keywords:
-          "ai automation services new zealand, ai business automation nz, ai automation agency for nz businesses, ai voice agents new zealand, ai chatbot development new zealand, business process automation nz",
-      },
-    },
+    home: homeFor("New Zealand"),
   },
   {
     slug: "canada",
@@ -236,16 +214,7 @@ export const regions: Region[] = [
     country: "CA",
     image: "/presence/canada.jpg",
     imageAlt: "CN Tower and the Toronto skyline on Lake Ontario",
-    home: {
-      ...introductionFor("Canada"),
-      seo: {
-        title: "AI Automation Services Canada | AI Voice Agents & Chatbots - Euro Digi",
-        description:
-          "Euro Digi provides AI automation services for businesses in Canada, including AI voice agents, AI chatbots, lead qualification and workflow automation.",
-        keywords:
-          "ai automation services canada, ai business automation canada, ai automation agency for canadian businesses, ai voice agents canada, ai chatbot development canada, workflow automation canada",
-      },
-    },
+    home: homeFor("Canada"),
   },
   {
     slug: "oman",
@@ -257,16 +226,7 @@ export const regions: Region[] = [
     country: "OM",
     image: "/presence/oman.jpg",
     imageAlt: "Al Jalali Fort above the harbour of Muscat",
-    home: {
-      ...introductionFor("Oman"),
-      seo: {
-        title: "AI Automation Services Oman | AI Voice Agents & Chatbots - Euro Digi",
-        description:
-          "Euro Digi provides AI automation services for businesses in Oman: AI voice agents, website and WhatsApp chatbots, lead follow-up and business process automation.",
-        keywords:
-          "ai automation services oman, ai business automation oman, ai automation company for omani businesses, ai voice agents oman, ai chatbot development oman, whatsapp ai chatbot oman, business process automation oman",
-      },
-    },
+    home: homeFor("Oman"),
   },
   {
     slug: "qatar",
@@ -278,16 +238,7 @@ export const regions: Region[] = [
     country: "QA",
     image: "/presence/qatar.jpg",
     imageAlt: "Colourful wooden dhow on the bay in front of the Doha skyline",
-    home: {
-      ...introductionFor("Qatar"),
-      seo: {
-        title: "AI Automation Services Qatar | AI Voice Agents & Chatbots - Euro Digi",
-        description:
-          "Euro Digi provides AI automation services for businesses in Qatar, including AI voice agents, AI chatbots, appointment booking and CRM automation.",
-        keywords:
-          "ai automation services qatar, ai business automation qatar, ai automation company for qatari businesses, ai voice agents qatar, ai chatbot development qatar, whatsapp ai chatbot qatar, crm automation qatar",
-      },
-    },
+    home: homeFor("Qatar"),
   },
   {
     slug: "kuwait",
@@ -299,16 +250,7 @@ export const regions: Region[] = [
     country: "KW",
     image: "/presence/kuwait.jpg",
     imageAlt: "Kuwait Towers under a clear blue sky in Kuwait City",
-    home: {
-      ...introductionFor("Kuwait"),
-      seo: {
-        title: "AI Automation Services Kuwait | AI Voice Agents & Chatbots - Euro Digi",
-        description:
-          "Euro Digi provides AI automation services for businesses in Kuwait: AI voice agents for calls, AI chatbots for websites and WhatsApp, and workflow automation.",
-        keywords:
-          "ai automation services kuwait, ai business automation kuwait, ai automation company for kuwaiti businesses, ai voice agents kuwait, ai chatbot development kuwait, whatsapp ai chatbot kuwait, workflow automation kuwait",
-      },
-    },
+    home: homeFor("Kuwait"),
   },
 ];
 
