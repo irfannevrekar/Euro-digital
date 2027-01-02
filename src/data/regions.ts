@@ -56,6 +56,15 @@ export const SITE_URL = "https://www.eurodigi.ai";
 
 export const PRESENCE_PATH = "/our-presence";
 
+/** The introduction of the UAE homepage with only the country changed, for countries without an introduction of their own. */
+const introductionFor = (inName: string): Pick<Region["home"], "heading" | "paragraphs"> => ({
+  heading: `Best AI Automation Company in ${inName} for Enterprises`,
+  paragraphs: [
+    `Euro Digital Technologies is one of the leading AI Automation Companies in ${inName}, offering end-to-end AI Business Automation solutions for various industries, including real estate, healthcare, consultancy firms, SaaS companies, insurance companies, BFSI, solar companies, digital marketing, ecommerce businesses, education, law firms and many more.`,
+    `Euro Digital is your one-stop AI Business Solutions Company in ${inName}, helping you manage your business with result-oriented services like AI automated chatbots and AI agent talk time, 100% customized to your business needs.`,
+  ],
+});
+
 export const regions: Region[] = [
   {
     slug: "uae",
@@ -117,7 +126,7 @@ export const regions: Region[] = [
       heading: "AI Automation Company in Dubai",
       paragraphs: [
         "EuroDigital is an AI automation agency helping Dubai businesses automate customer conversations, lead follow-up and day-to-day operations. We build AI agents, chatbots and voice agents around the systems you already use, then support them as your business grows.",
-        "Euro Digital is your one-stop AI Business Solutions Company for businesses in Dubai, helping you manage your business with result-oriented services like AI automated chatbots and AI agent talk time, 100% customized to your business needs.",
+        "Euro Digital is your one-stop AI Business Solutions Company in Dubai, helping you manage your business with result-oriented services like AI automated chatbots and AI agent talk time, 100% customized to your business needs.",
       ],
       seo: {
         title: "AI Automation Company in Dubai | AI Automation Agency Dubai - Euro Digi",
@@ -142,7 +151,7 @@ export const regions: Region[] = [
       heading: "AI Automation Agency in India",
       paragraphs: [
         "EuroDigital helps businesses in India automate business processes, customer conversations and workflows with AI. From AI voice agents and WhatsApp chatbots to custom AI integrations, we plan, build and support automation around the systems you already use.",
-        "Euro Digital is your one-stop AI Business Solutions Company for businesses in India, helping you manage your business with result-oriented services like AI automated chatbots and AI agent talk time, 100% customized to your business needs.",
+        "Euro Digital is your one-stop AI Business Solutions Company in India, helping you manage your business with result-oriented services like AI automated chatbots and AI agent talk time, 100% customized to your business needs.",
       ],
       seo: {
         title: "AI Automation Agency in India | AI Automation Solutions Provider India - Euro Digi",
@@ -165,11 +174,7 @@ export const regions: Region[] = [
     image: "/presence/uk.jpg",
     imageAlt: "Big Ben and Westminster Bridge on the River Thames in London",
     home: {
-      heading: "AI Automation Services in the UK",
-      paragraphs: [
-        "EuroDigital helps businesses in the UK answer more enquiries and spend less time on routine work with AI. We build AI voice agents, chatbots and automated follow-up around the CRM, website and phone systems you already use, and support them after they go live.",
-        "Euro Digital is your one-stop AI Business Solutions Company for businesses in the UK, helping you manage your business with result-oriented services like AI automated chatbots and AI agent talk time, 100% customized to your business needs.",
-      ],
+      ...introductionFor("the UK"),
       seo: {
         title: "AI Automation Services UK | AI Voice Agents & Chatbots - Euro Digi",
         description:
@@ -190,11 +195,7 @@ export const regions: Region[] = [
     image: "/presence/australia.jpg",
     imageAlt: "Sydney Harbour Bridge and the city on a sunny day",
     home: {
-      heading: "AI Automation Services in Australia",
-      paragraphs: [
-        "EuroDigital helps businesses in Australia respond to every lead and keep everyday processes moving with AI. AI voice agents take and make calls, chatbots answer customers around the clock, and custom automation connects the systems your team already works in.",
-        "Euro Digital is your one-stop AI Business Solutions Company for businesses in Australia, helping you manage your business with result-oriented services like AI automated chatbots and AI agent talk time, 100% customized to your business needs.",
-      ],
+      ...introductionFor("Australia"),
       seo: {
         title: "AI Automation Services Australia | AI Voice Agents & Chatbots - Euro Digi",
         description:
@@ -215,11 +216,7 @@ export const regions: Region[] = [
     image: "/presence/new-zealand.jpg",
     imageAlt: "Red Wellington cable car above the city and the harbour",
     home: {
-      heading: "AI Automation Services in New Zealand",
-      paragraphs: [
-        "EuroDigital helps businesses in New Zealand do more with the team they have. Our AI agents handle calls, chats and follow-up, and our automation takes over repetitive steps between your existing systems, so your people can concentrate on customers.",
-        "Euro Digital is your one-stop AI Business Solutions Company for businesses in New Zealand, helping you manage your business with result-oriented services like AI automated chatbots and AI agent talk time, 100% customized to your business needs.",
-      ],
+      ...introductionFor("New Zealand"),
       seo: {
         title: "AI Automation Services New Zealand | AI Agents & Chatbots - Euro Digi",
         description:
@@ -240,11 +237,7 @@ export const regions: Region[] = [
     image: "/presence/canada.jpg",
     imageAlt: "CN Tower and the Toronto skyline on Lake Ontario",
     home: {
-      heading: "AI Automation Services in Canada",
-      paragraphs: [
-        "EuroDigital helps businesses in Canada automate customer conversations, lead qualification and day-to-day operations with AI. We plan, build and support AI voice agents, chatbots and custom integrations that fit the tools your business already runs on.",
-        "Euro Digital is your one-stop AI Business Solutions Company for businesses in Canada, helping you manage your business with result-oriented services like AI automated chatbots and AI agent talk time, 100% customized to your business needs.",
-      ],
+      ...introductionFor("Canada"),
       seo: {
         title: "AI Automation Services Canada | AI Voice Agents & Chatbots - Euro Digi",
         description:
@@ -265,11 +258,7 @@ export const regions: Region[] = [
     image: "/presence/oman.jpg",
     imageAlt: "Al Jalali Fort above the harbour of Muscat",
     home: {
-      heading: "AI Automation Services in Oman",
-      paragraphs: [
-        "EuroDigital helps businesses in Oman answer enquiries faster and follow up with every lead. We build AI voice agents, chatbots and automated workflows around the phone, WhatsApp and CRM systems you already use, and support them after they go live.",
-        "Euro Digital is your one-stop AI Business Solutions Company for businesses in Oman, helping you manage your business with result-oriented services like AI automated chatbots and AI agent talk time, 100% customized to your business needs.",
-      ],
+      ...introductionFor("Oman"),
       seo: {
         title: "AI Automation Services Oman | AI Voice Agents & Chatbots - Euro Digi",
         description:
@@ -290,11 +279,7 @@ export const regions: Region[] = [
     image: "/presence/qatar.jpg",
     imageAlt: "Colourful wooden dhow on the bay in front of the Doha skyline",
     home: {
-      heading: "AI Automation Services in Qatar",
-      paragraphs: [
-        "EuroDigital helps businesses in Qatar take care of customer conversations and routine work with AI. Our voice agents and chatbots answer enquiries, qualify leads and book appointments, while automation carries the details into the systems your team already uses.",
-        "Euro Digital is your one-stop AI Business Solutions Company for businesses in Qatar, helping you manage your business with result-oriented services like AI automated chatbots and AI agent talk time, 100% customized to your business needs.",
-      ],
+      ...introductionFor("Qatar"),
       seo: {
         title: "AI Automation Services Qatar | AI Voice Agents & Chatbots - Euro Digi",
         description:
@@ -315,11 +300,7 @@ export const regions: Region[] = [
     image: "/presence/kuwait.jpg",
     imageAlt: "Kuwait Towers under a clear blue sky in Kuwait City",
     home: {
-      heading: "AI Automation Services in Kuwait",
-      paragraphs: [
-        "EuroDigital helps businesses in Kuwait give every customer a quick answer, day and night. We set up AI voice agents for calls, chatbots for your website and WhatsApp, and automation that takes repetitive tasks off your team, all connected to the tools you already use.",
-        "Euro Digital is your one-stop AI Business Solutions Company for businesses in Kuwait, helping you manage your business with result-oriented services like AI automated chatbots and AI agent talk time, 100% customized to your business needs.",
-      ],
+      ...introductionFor("Kuwait"),
       seo: {
         title: "AI Automation Services Kuwait | AI Voice Agents & Chatbots - Euro Digi",
         description:
